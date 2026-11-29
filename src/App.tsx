@@ -10,15 +10,30 @@ import type {
 import { supabase } from './lib/supabase';
 import { db, getTodaySplitDayIndex } from './services/db';
 import {
+  evaluateRolloverLifecycle,
+  formatLocalDateKey,
+  getSplitDayIndexForDateKey,
+  hasStreakPopupShownToday,
+  markMissedPromptShownToday,
+  markStreakPopupShownToday,
+  saveDaySnapshot,
+  type DailyLogSummary,
+  type DaySnapshot,
+} from './services/dateStreakEngine';
+import {
   checkSupabaseConnection,
+  fetchLogsByDateMapForUser,
+  flushDebouncedDailyLogSync,
   hydrateAuthenticatedUserFromSupabase,
   restoreSupabaseSession,
+  scheduleDebouncedDailyLogSync,
   signInWithSupabase,
   signOutFromSupabase,
   signUpWithSupabase,
   syncDailyLogToSupabase,
   syncProfileToSupabase,
   syncUserPlanToSupabase,
+  upsertDailyLogFromSnapshot,
   type SupabaseConnectionStatus,
   type SupabaseWriteResult,
 } from './services/supabaseSync';
@@ -41,6 +56,7 @@ import {
   playTimerChime,
   type GlobalRestTimerState,
 } from './components/FloatingRestTimer';
+import { MissedDayModal, StreakMilestoneModal } from './components/StreakModals';
 import { ToastOverlay } from './components/ToastOverlay';
 
 export default function App() {
@@ -52,9 +68,20 @@ export default function App() {
     password?: string;
   }>({});
   const [activeTab, setActiveTab] = useState<TabKey>('home');
+  const [todayDateKey, setTodayDateKey] = useState<string>(() => formatLocalDateKey());
+  const todayDayIndex = getSplitDayIndexForDateKey(todayDateKey);
   const [selectedWorkoutDay, setSelectedWorkoutDay] = useState<number>(() =>
     getTodaySplitDayIndex()
   );
+  const [missedDayModal, setMissedDayModal] = useState<{
+    open: boolean;
+    todayDayName: string;
+    missedDayName: string;
+  } | null>(null);
+  const [streakMilestoneModal, setStreakMilestoneModal] = useState<{
+    open: boolean;
+    streakDays: number;
+  } | null>(null);
   const [restTimer, setRestTimer] = useState<GlobalRestTimerState>({
     active: false,
     running: false,
@@ -73,6 +100,12 @@ export default function App() {
     detail: 'Supabase client active (https://jjiiqxflepnsaybotsdx.supabase.co).',
   });
   const manualAuthInFlightRef = useRef(false);
+  const activeUserRef = useRef<UserProfile | null>(null);
+  const todayDateKeyRef = useRef<string>(todayDateKey);
+  const rolloverInFlightRef = useRef(false);
+
+  activeUserRef.current = activeUser;
+  todayDateKeyRef.current = todayDateKey;
 
   // Never compute gender theme while auth is loading; wait for profile row
   const theme = resolveTheme(
@@ -227,14 +260,67 @@ export default function App() {
     }));
   };
 
+  const runRolloverAndStreakCheck = async (
+    cloudUser: UserProfile,
+    logsByDate?: Map<string, DailyLogSummary>,
+    inMemoryPrevSnapshot?: DaySnapshot | null
+  ): Promise<UserProfile> => {
+    const evalRes = evaluateRolloverLifecycle(cloudUser, {
+      logsByDate,
+      inMemoryPreviousSnapshot: inMemoryPrevSnapshot,
+    });
+
+    setTodayDateKey(evalRes.todayDateKey);
+    todayDateKeyRef.current = evalRes.todayDateKey;
+    setSelectedWorkoutDay(evalRes.todayDayIndex);
+
+    const finalUser = db.upsertSyncedUser(evalRes.updatedUser, true);
+    setUsers(db.getUsers());
+    setActiveUser(finalUser);
+
+    if (evalRes.archivedPreviousDay) {
+      void upsertDailyLogFromSnapshot(finalUser.id, evalRes.archivedPreviousDay);
+    }
+    if (evalRes.didWeeklyReset) {
+      void Promise.all([
+        syncUserPlanToSupabase(finalUser),
+        syncDailyLogToSupabase(finalUser, evalRes.todayDayIndex),
+      ]);
+    } else if (evalRes.didDayRollover) {
+      void syncDailyLogToSupabase(finalUser, evalRes.todayDayIndex);
+    }
+    if (evalRes.didStreakReset) {
+      void syncProfileToSupabase(finalUser);
+    }
+
+    if (evalRes.shouldShowMissedModal && evalRes.missedDayInfo) {
+      markMissedPromptShownToday(finalUser.id, evalRes.todayDateKey);
+      setMissedDayModal({
+        open: true,
+        todayDayName: evalRes.missedDayInfo.todayDayName,
+        missedDayName: evalRes.missedDayInfo.missedDayName,
+      });
+    } else if (evalRes.shouldShowStreakModal) {
+      markStreakPopupShownToday(finalUser.id, evalRes.todayDateKey);
+      setStreakMilestoneModal({
+        open: true,
+        streakDays: finalUser.streakDays,
+      });
+    }
+
+    return finalUser;
+  };
+
   // Boot session restoration & real-time Supabase onAuthStateChange listener
   useEffect(() => {
     let cancelled = false;
 
-    const applyHydratedUser = (cloudUser: UserProfile) => {
-      setUsers(db.getUsers());
-      setActiveUser(cloudUser);
-      setSelectedWorkoutDay(getTodaySplitDayIndex());
+    const applyHydratedUser = async (
+      cloudUser: UserProfile,
+      logsByDate?: Map<string, DailyLogSummary>
+    ) => {
+      await runRolloverAndStreakCheck(cloudUser, logsByDate);
+      if (cancelled) return;
       setViewMode('app');
     };
 
@@ -249,13 +335,13 @@ export default function App() {
     void verifyCloud();
 
     restoreSupabaseSession()
-      .then((res) => {
+      .then(async (res) => {
         if (cancelled) return;
         if (res.error) {
           setSupabaseErrorBanner(res.error);
         }
         if (res.user) {
-          applyHydratedUser(res.user);
+          await applyHydratedUser(res.user, res.logsByDate);
         } else {
           db.signOut();
           setActiveUser(null);
@@ -272,6 +358,8 @@ export default function App() {
       if (event === 'SIGNED_OUT') {
         db.signOut();
         setActiveUser(null);
+        setMissedDayModal(null);
+        setStreakMilestoneModal(null);
         setViewMode('auth');
         setIsAuthLoading(false);
         return;
@@ -284,13 +372,13 @@ export default function App() {
       ) {
         setIsAuthLoading(true);
         hydrateAuthenticatedUserFromSupabase(session.user)
-          .then((res) => {
+          .then(async (res) => {
             if (cancelled) return;
             if (res.error) {
               setSupabaseErrorBanner(res.error);
             }
             if (res.user) {
-              applyHydratedUser(res.user);
+              await applyHydratedUser(res.user, res.logsByDate);
             }
           })
           .finally(() => {
@@ -304,6 +392,72 @@ export default function App() {
       authListener.subscription.unsubscribe();
     };
   }, []);
+
+  // Midnight calendar rollover watcher & visibility auto-flush
+  useEffect(() => {
+    if (viewMode !== 'app' || !activeUser?.id) return;
+
+    const checkDateChange = async () => {
+      if (rolloverInFlightRef.current) return;
+      const currentUser = activeUserRef.current;
+      if (!currentUser) return;
+
+      const latestDateKey = formatLocalDateKey();
+      if (latestDateKey === todayDateKeyRef.current) return;
+
+      rolloverInFlightRef.current = true;
+      try {
+        await flushDebouncedDailyLogSync();
+        const prevSnapshot: DaySnapshot | null =
+          currentUser.dailyLog?.dateKey && currentUser.dailyLog.dateKey !== latestDateKey
+            ? {
+                dateKey: currentUser.dailyLog.dateKey,
+                dayIndex: getSplitDayIndexForDateKey(currentUser.dailyLog.dateKey),
+                dailyLog: { ...currentUser.dailyLog },
+                split: currentUser.split,
+                weightKg: currentUser.metrics.weightKg,
+                goal: currentUser.goal,
+              }
+            : null;
+
+        const logsByDate = await fetchLogsByDateMapForUser(currentUser.id);
+        await runRolloverAndStreakCheck(currentUser, logsByDate, prevSnapshot);
+      } finally {
+        rolloverInFlightRef.current = false;
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        void flushDebouncedDailyLogSync();
+      } else {
+        void checkDateChange();
+      }
+    };
+
+    const handleFocus = () => {
+      void checkDateChange();
+    };
+
+    const handlePageHide = () => {
+      void flushDebouncedDailyLogSync();
+    };
+
+    const interval = setInterval(() => {
+      void checkDateChange();
+    }, 30000);
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('focus', handleFocus);
+    window.addEventListener('pagehide', handlePageHide);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, [viewMode, activeUser?.id]);
 
   useEffect(() => {
     const cleanInjected = () => {
@@ -389,8 +543,7 @@ export default function App() {
       if (res.error) {
         setSupabaseErrorBanner(res.error);
       }
-      syncUsers(res.user);
-      setSelectedWorkoutDay(getTodaySplitDayIndex());
+      await runRolloverAndStreakCheck(res.user, res.logsByDate);
       setActiveTab('home');
       setViewMode('app');
       void checkSupabaseConnection().then((status) => {
@@ -435,9 +588,7 @@ export default function App() {
       if (res.error) {
         setSupabaseErrorBanner(res.error);
       }
-      const created = res.user;
-      syncUsers(created);
-      setSelectedWorkoutDay(getTodaySplitDayIndex());
+      const created = await runRolloverAndStreakCheck(res.user, new Map());
       setActiveTab('home');
       setViewMode('app');
       void checkSupabaseConnection().then((status) => {
@@ -458,8 +609,12 @@ export default function App() {
   };
 
   const handleSignOut = () => {
-    void signOutFromSupabase();
+    void flushDebouncedDailyLogSync().finally(() => {
+      void signOutFromSupabase();
+    });
     dismissRestTimer();
+    setMissedDayModal(null);
+    setStreakMilestoneModal(null);
     setActiveUser(null);
     setViewMode('auth');
   };
@@ -620,28 +775,35 @@ export default function App() {
                 <DashboardTab
                   user={activeUser}
                   theme={theme}
-                  onUpdateWater={async (delta, reset) => {
+                  todayDayIndex={todayDayIndex}
+                  onUpdateWater={(delta, reset) => {
                     const updated = db.updateWater(activeUser.id, delta, reset);
                     syncUsers(updated);
                     if (updated) {
-                      const res = await syncDailyLogToSupabase(updated);
-                      trackWriteResult(res, 'water intake');
+                      scheduleDebouncedDailyLogSync(updated, {
+                        contextLabel: 'water intake',
+                        onResult: trackWriteResult,
+                      });
                     }
                   }}
-                  onUpdateSteps={async (delta) => {
+                  onUpdateSteps={(delta) => {
                     const updated = db.updateSteps(activeUser.id, delta);
                     syncUsers(updated);
                     if (updated) {
-                      const res = await syncDailyLogToSupabase(updated);
-                      trackWriteResult(res, 'steps');
+                      scheduleDebouncedDailyLogSync(updated, {
+                        contextLabel: 'steps',
+                        onResult: trackWriteResult,
+                      });
                     }
                   }}
-                  onUpdateSleep={async (delta) => {
+                  onUpdateSleep={(delta) => {
                     const updated = db.updateSleep(activeUser.id, delta);
                     syncUsers(updated);
                     if (updated) {
-                      const res = await syncDailyLogToSupabase(updated);
-                      trackWriteResult(res, 'sleep hours');
+                      scheduleDebouncedDailyLogSync(updated, {
+                        contextLabel: 'sleep hours',
+                        onResult: trackWriteResult,
+                      });
                     }
                   }}
                   onStartSession={async (dayIdx) => {
@@ -665,6 +827,7 @@ export default function App() {
                   user={activeUser}
                   theme={theme}
                   selectedDayIndex={selectedWorkoutDay}
+                  todayDayIndex={todayDayIndex}
                   restTimer={restTimer}
                   onStartRestTimer={startRestTimer}
                   onToggleRestTimer={toggleRestTimer}
@@ -682,29 +845,31 @@ export default function App() {
                       trackWriteResult(res, 'split selection');
                     }
                   }}
-                  onToggleWarmupDrill={async (dayIdx, drillId) => {
+                  onToggleWarmupDrill={(dayIdx, drillId) => {
                     const updated = db.toggleWarmupDrill(activeUser.id, dayIdx, drillId);
                     syncUsers(updated);
                     if (updated) {
-                      const [planRes, logRes] = await Promise.all([
-                        syncUserPlanToSupabase(updated),
-                        syncDailyLogToSupabase(updated, dayIdx),
-                      ]);
-                      trackWriteResult(planRes.ok ? logRes : planRes, 'warmup checklist');
+                      scheduleDebouncedDailyLogSync(updated, {
+                        dayIndex: dayIdx,
+                        includePlan: true,
+                        contextLabel: 'warmup checklist',
+                        onResult: trackWriteResult,
+                      });
                     }
                   }}
-                  onToggleCardioFinisher={async (dayIdx) => {
+                  onToggleCardioFinisher={(dayIdx) => {
                     const updated = db.toggleCardioFinisher(activeUser.id, dayIdx);
                     syncUsers(updated);
                     if (updated) {
-                      const [planRes, logRes] = await Promise.all([
-                        syncUserPlanToSupabase(updated),
-                        syncDailyLogToSupabase(updated, dayIdx),
-                      ]);
-                      trackWriteResult(planRes.ok ? logRes : planRes, 'cardio finisher');
+                      scheduleDebouncedDailyLogSync(updated, {
+                        dayIndex: dayIdx,
+                        includePlan: true,
+                        contextLabel: 'cardio finisher',
+                        onResult: trackWriteResult,
+                      });
                     }
                   }}
-                  onUpdateSet={async (dayIdx, exId, setId, patch) => {
+                  onUpdateSet={(dayIdx, exId, setId, patch) => {
                     const updated = db.updateExerciseSet(
                       activeUser.id,
                       dayIdx,
@@ -714,17 +879,20 @@ export default function App() {
                     );
                     syncUsers(updated);
                     if (updated) {
-                      const [planRes, logRes] = await Promise.all([
-                        syncUserPlanToSupabase(updated),
-                        syncDailyLogToSupabase(updated, dayIdx),
-                      ]);
-                      trackWriteResult(planRes.ok ? logRes : planRes, 'exercise set');
+                      scheduleDebouncedDailyLogSync(updated, {
+                        dayIndex: dayIdx,
+                        includePlan: true,
+                        contextLabel: 'exercise set',
+                        onResult: trackWriteResult,
+                      });
                     }
                   }}
                   onFinishWorkout={async (dayIdx) => {
+                    await flushDebouncedDailyLogSync();
                     const updated = db.completeWorkoutDay(activeUser.id, dayIdx);
                     syncUsers(updated);
                     if (updated) {
+                      saveDaySnapshot(updated, dayIdx);
                       const [logRes, planRes, profRes] = await Promise.all([
                         syncDailyLogToSupabase(updated, dayIdx),
                         syncUserPlanToSupabase(updated),
@@ -732,7 +900,20 @@ export default function App() {
                       ]);
                       const failed = [logRes, planRes, profRes].find((r) => !r.ok);
                       trackWriteResult(failed ?? logRes, 'workout completion');
+
+                      if (
+                        updated.streakDays >= 2 &&
+                        !hasStreakPopupShownToday(updated.id, todayDateKey)
+                      ) {
+                        markStreakPopupShownToday(updated.id, todayDateKey);
+                        setStreakMilestoneModal({
+                          open: true,
+                          streakDays: updated.streakDays,
+                        });
+                        return true;
+                      }
                     }
+                    return false;
                   }}
                 />
               )}
@@ -843,6 +1024,25 @@ export default function App() {
               activeTab={activeTab}
               onSelectTab={setActiveTab}
               theme={theme}
+            />
+
+            <MissedDayModal
+              open={Boolean(missedDayModal?.open)}
+              todayDayName={missedDayModal?.todayDayName ?? 'Today'}
+              missedDayName={missedDayModal?.missedDayName ?? 'Yesterday'}
+              theme={theme}
+              onDismiss={() => {
+                setMissedDayModal(null);
+                setSelectedWorkoutDay(todayDayIndex);
+                setActiveTab('workout');
+              }}
+            />
+
+            <StreakMilestoneModal
+              open={Boolean(streakMilestoneModal?.open)}
+              streakDays={streakMilestoneModal?.streakDays ?? activeUser.streakDays}
+              theme={theme}
+              onDismiss={() => setStreakMilestoneModal(null)}
             />
           </>
         )}

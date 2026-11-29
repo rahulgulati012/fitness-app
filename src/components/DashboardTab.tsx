@@ -19,6 +19,7 @@ import { getTodaySplitDayIndex } from '../services/db';
 interface DashboardTabProps {
   user: UserProfile;
   theme: ThemeTokens;
+  todayDayIndex?: number;
   onUpdateWater: (deltaMl: number, reset?: boolean) => void;
   onUpdateSteps: (deltaSteps: number) => void;
   onUpdateSleep: (deltaHours: number) => void;
@@ -91,6 +92,7 @@ function CircularRing({
 export function DashboardTab({
   user,
   theme,
+  todayDayIndex,
   onUpdateWater,
   onUpdateSteps,
   onUpdateSleep,
@@ -101,7 +103,7 @@ export function DashboardTab({
   const quotes = user.quotes.length > 0 ? user.quotes : [`Own today's standard, ${user.name}.`];
   const activeQuote = quotes[quoteIdx % quotes.length];
 
-  const todayIdx = getTodaySplitDayIndex();
+  const todayIdx = typeof todayDayIndex === 'number' ? todayDayIndex : getTodaySplitDayIndex();
   const todayWorkout = user.split[todayIdx] ?? user.split[0];
   const warmupDoneCount = todayWorkout.warmupDrills.filter((d) => d.completed).length;
   const warmupTotal = todayWorkout.warmupDrills.length;

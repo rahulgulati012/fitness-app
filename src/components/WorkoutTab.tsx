@@ -24,6 +24,7 @@ interface WorkoutTabProps {
   user: UserProfile;
   theme: ThemeTokens;
   selectedDayIndex: number;
+  todayDayIndex: number;
   restTimer: GlobalRestTimerState;
   onStartRestTimer: (durationSeconds: number, exerciseName?: string) => void;
   onToggleRestTimer: () => void;
@@ -38,13 +39,14 @@ interface WorkoutTabProps {
     setId: string,
     patch: { weightKg?: number; reps?: number; completed?: boolean }
   ) => void;
-  onFinishWorkout: (dayIndex: number) => void;
+  onFinishWorkout: (dayIndex: number) => Promise<boolean | void> | boolean | void;
 }
 
 export function WorkoutTab({
   user,
   theme,
   selectedDayIndex,
+  todayDayIndex,
   restTimer,
   onStartRestTimer,
   onToggleRestTimer,
@@ -112,9 +114,11 @@ export function WorkoutTab({
   const timerCompleted = restTimer.active && restTimer.completed;
   const timerRunning = restTimer.active && restTimer.running;
 
-  const handleFinish = () => {
-    onFinishWorkout(currentDay.dayIndex);
-    setCelebrationOpen(true);
+  const handleFinish = async () => {
+    const streakModalOpened = await onFinishWorkout(currentDay.dayIndex);
+    if (!streakModalOpened) {
+      setCelebrationOpen(true);
+    }
   };
 
   const warmupHeaderTitle = currentDay.warmupTitle?.startsWith('Warm-Up Session')
@@ -125,23 +129,40 @@ export function WorkoutTab({
     <div className="pb-44 space-y-4">
       {/* 1. Horizontal 7-Day Split Selector (Mon-Sun Mapped) */}
       <div className="px-4 pt-3 space-y-2">
-        <div className="flex items-center justify-between text-[11px]">
-          <span className="font-semibold text-white/60">
+        <div className="flex items-center justify-between text-[11px] gap-2">
+          <span className="font-semibold text-white/60 truncate">
             {user.gender === 'female' ? 'Female Split' : 'Male Split'} · {user.goal}
           </span>
-          <span className="font-mono-tabular text-white/45">
-            Plan v{user.planVersion ?? 1}
-          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            {selectedDayIndex !== todayDayIndex && (
+              <button
+                type="button"
+                onClick={() => onSelectDay(todayDayIndex)}
+                className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider text-white transition-transform active:scale-95"
+                style={{
+                  backgroundColor: theme.softBg,
+                  color: theme.secondary,
+                  border: `1px solid ${theme.borderAccent}`,
+                }}
+              >
+                Jump to Today
+              </button>
+            )}
+            <span className="font-mono-tabular text-white/45">
+              Plan v{user.planVersion ?? 1}
+            </span>
+          </div>
         </div>
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           {user.split.map((day) => {
             const active = day.dayIndex === currentDay.dayIndex;
+            const isToday = day.dayIndex === todayDayIndex;
             return (
               <button
                 key={day.dayIndex}
                 type="button"
                 onClick={() => onSelectDay(day.dayIndex)}
-                className={`shrink-0 min-h-[54px] px-3.5 py-2 rounded-2xl border text-left transition-all ${
+                className={`shrink-0 min-h-[58px] px-3.5 py-2 rounded-2xl border text-left transition-all ${
                   active
                     ? 'bg-[#12141C] text-white'
                     : 'bg-[#12141C]/60 border-white/[0.08] text-white/65 hover:text-white'
@@ -152,18 +173,30 @@ export function WorkoutTab({
                         borderColor: theme.primary,
                         boxShadow: `0 4px 18px ${theme.glow}`,
                       }
-                    : undefined
+                    : isToday
+                      ? {
+                          borderColor: theme.borderAccent,
+                        }
+                      : undefined
                 }
               >
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-bold whitespace-nowrap">
                     {day.dayLabel} · Day {day.dayIndex + 1}
                   </span>
+                  {isToday && (
+                    <span
+                      className="px-1.5 py-0.5 rounded text-[9px] font-extrabold tracking-wider uppercase leading-none text-white shrink-0"
+                      style={{ background: theme.gradientCss }}
+                    >
+                      TODAY
+                    </span>
+                  )}
                   {day.completedToday && (
                     <Check className="w-3.5 h-3.5 shrink-0" style={{ color: theme.secondary }} />
                   )}
                 </div>
-                <p className="text-[10px] text-white/55 truncate max-w-[125px] mt-0.5">
+                <p className="text-[10px] text-white/55 truncate max-w-[140px] mt-0.5">
                   {day.isRestDay ? 'Rest & Recovery' : day.targetMuscle}
                 </p>
               </button>

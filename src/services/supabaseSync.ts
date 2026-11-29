@@ -20,6 +20,7 @@ import {
   getTodayDateKey,
   getTodaySplitDayIndex,
 } from './db';
+import type { DailyLogSummary, DaySnapshot } from './dateStreakEngine';
 
 export interface SupabaseConnectionStatus {
   connected: true;
@@ -186,20 +187,14 @@ function resolveGoalStrict(gender: Gender, rawGoal: unknown): PhysiqueGoal {
   return match ? match.title : allowedGoals[0].title;
 }
 
-function extractCompletedExercisesPayload(
-  user: UserProfile,
-  targetDayIndex?: number
+function extractCompletedExercisesFromSplit(
+  split: WorkoutDay[],
+  targetDayIndex: number
 ): CompletedExercisesSnapshot {
-  const dayIdx =
-    typeof targetDayIndex === 'number'
-      ? targetDayIndex
-      : typeof user.currentSplitDay === 'number'
-        ? user.currentSplitDay
-        : getTodaySplitDayIndex();
-  const day = user.split[dayIdx] ?? user.split[getTodaySplitDayIndex()] ?? user.split[0];
+  const day = split[targetDayIndex] ?? split[0];
   if (!day) {
     return {
-      dayIndex: dayIdx,
+      dayIndex: targetDayIndex,
       completedSetIds: [],
       completedWarmupIds: [],
       cardioFinisherCompleted: false,
@@ -225,6 +220,42 @@ function extractCompletedExercisesPayload(
     cardioFinisherCompleted: Boolean(day.cardioFinisher?.completed),
     setValues,
   };
+}
+
+function extractCompletedExercisesPayload(
+  user: UserProfile,
+  targetDayIndex?: number
+): CompletedExercisesSnapshot {
+  const dayIdx =
+    typeof targetDayIndex === 'number'
+      ? targetDayIndex
+      : typeof user.currentSplitDay === 'number'
+        ? user.currentSplitDay
+        : getTodaySplitDayIndex();
+  return extractCompletedExercisesFromSplit(user.split, dayIdx);
+}
+
+function buildDailyLogsSummaryMap(logs: DailyLogRow[]): Map<string, DailyLogSummary> {
+  const map = new Map<string, DailyLogSummary>();
+  for (const row of logs) {
+    const dateKey = (row.date || row.log_date || '').slice(0, 10);
+    if (!dateKey) continue;
+    const snap = row.completed_exercises;
+    const completedSetCount = Array.isArray(snap)
+      ? snap.length
+      : snap && typeof snap === 'object' && Array.isArray(snap.completedSetIds)
+        ? snap.completedSetIds.length
+        : 0;
+    map.set(dateKey, {
+      dateKey,
+      workoutCompleted: Boolean(row.workout_completed),
+      completedSetCount,
+      waterMl: Number(row.water_ml) || 0,
+      steps: Number(row.steps_count) || 0,
+      sleepHours: Number(row.sleep_hours) || 0,
+    });
+  }
+  return map;
 }
 
 function applyTodayCompletedExercises(
@@ -463,7 +494,12 @@ function mapSupabaseRowsToUserProfile(
       bedTime: profile.bed_time || scopedCache?.schedule.bedTime || '22:30',
       vibe,
     },
-    streakDays: Number(profile.streak) || scopedCache?.streakDays || 1,
+    streakDays:
+      typeof profile.streak === 'number' && !Number.isNaN(profile.streak)
+        ? Math.max(0, profile.streak)
+        : typeof scopedCache?.streakDays === 'number'
+          ? Math.max(0, scopedCache.streakDays)
+          : 1,
     hypeReceived: scopedCache?.hypeReceived ?? 0,
     squadIds,
     split,
@@ -675,9 +711,25 @@ function buildUserProfileFromAuthUser(authUser: SupabaseAuthUser): UserProfile {
   });
 }
 
+export async function fetchLogsByDateMapForUser(
+  userId: string
+): Promise<Map<string, DailyLogSummary>> {
+  if (!isUuid(userId)) return new Map();
+  try {
+    const logs = await fetch30DayLogsForUsers([userId]);
+    return buildDailyLogsSummaryMap(logs);
+  } catch {
+    return new Map();
+  }
+}
+
 export async function hydrateAuthenticatedUserFromSupabase(
   authUser: SupabaseAuthUser
-): Promise<{ user: UserProfile | null; error?: string }> {
+): Promise<{
+  user: UserProfile | null;
+  logsByDate?: Map<string, DailyLogSummary>;
+  error?: string;
+}> {
   if (!isUuid(authUser.id)) {
     return { user: null, error: 'Supabase Error: Invalid athlete UUID (INVALID_ID)' };
   }
@@ -714,15 +766,20 @@ export async function hydrateAuthenticatedUserFromSupabase(
       planRow,
       logs
     );
+    const logsByDate = buildDailyLogsSummaryMap(logs);
 
     if (!planRow || !Array.isArray(planRow.workout_json) || planRow.workout_json.length === 0) {
       const planWrite = await syncUserPlanToSupabase(hydrated);
       if (!planWrite.ok) {
-        return { user: db.upsertSyncedUser(hydrated, true), error: planWrite.error };
+        return {
+          user: db.upsertSyncedUser(hydrated, true),
+          logsByDate,
+          error: planWrite.error,
+        };
       }
     }
 
-    return { user: db.upsertSyncedUser(hydrated, true) };
+    return { user: db.upsertSyncedUser(hydrated, true), logsByDate };
   }
 
   // First login without an existing profiles row: create and upsert profile, plan, and initial log
@@ -731,12 +788,14 @@ export async function hydrateAuthenticatedUserFromSupabase(
   const syncRes = await syncAllUserTablesToSupabase(created);
   return {
     user: db.upsertSyncedUser(created, true),
+    logsByDate: new Map(),
     error: syncRes.ok ? undefined : syncRes.error,
   };
 }
 
 export async function restoreSupabaseSession(): Promise<{
   user: UserProfile | null;
+  logsByDate?: Map<string, DailyLogSummary>;
   error?: string;
 }> {
   try {
@@ -760,7 +819,7 @@ export async function restoreSupabaseSession(): Promise<{
 export async function signInWithSupabase(
   email: string,
   password: string
-): Promise<{ user?: UserProfile; error?: string }> {
+): Promise<{ user?: UserProfile; logsByDate?: Map<string, DailyLogSummary>; error?: string }> {
   const cleanEmail = email.trim().toLowerCase();
 
   try {
@@ -781,7 +840,7 @@ export async function signInWithSupabase(
     if (!hydrated.user) {
       return { error: hydrated.error || 'Supabase Error: Unable to load athlete profile (PROFILE_LOAD)' };
     }
-    return { user: hydrated.user, error: hydrated.error };
+    return { user: hydrated.user, logsByDate: hydrated.logsByDate, error: hydrated.error };
   } catch (err) {
     return {
       error:
@@ -959,16 +1018,19 @@ export async function syncUserPlanToSupabase(user: UserProfile): Promise<Supabas
   }
 }
 
-export async function syncDailyLogToSupabase(
-  user: UserProfile,
-  activeDayIndex?: number
-): Promise<SupabaseWriteResult> {
-  db.saveUserCache(user);
-  if (!isUuid(user.id)) {
-    return { ok: false, error: 'Supabase Error: Invalid athlete UUID (INVALID_ID)' };
-  }
+async function upsertDailyLogPayloadToSupabase(payload: {
+  user_id: string;
+  date: string;
+  workout_completed: boolean;
+  completed_exercises: CompletedExercisesSnapshot;
+  water_ml: number;
+  steps_count: number;
+  sleep_hours: number;
+  body_weight?: number;
+  split_name?: string;
+  updated_at: string;
+}): Promise<SupabaseWriteResult> {
   try {
-    const payload = toDailyLogPayload(user, activeDayIndex);
     const { error } = await supabase
       .from('daily_logs')
       .upsert(payload, { onConflict: 'user_id,date' });
@@ -988,13 +1050,13 @@ export async function syncDailyLogToSupabase(
       .from('daily_logs')
       .upsert(
         {
-          user_id: user.id,
+          user_id: payload.user_id,
           date: dateVal,
-          workout_completed: user.dailyLog.workoutCompleted,
+          workout_completed: payload.workout_completed,
           completed_exercises: payload.completed_exercises,
-          water_ml: user.dailyLog.waterMl,
-          steps_count: user.dailyLog.steps,
-          sleep_hours: user.dailyLog.sleepHours,
+          water_ml: payload.water_ml,
+          steps_count: payload.steps_count,
+          sleep_hours: payload.sleep_hours,
         },
         { onConflict: 'user_id,date' }
       );
@@ -1018,6 +1080,98 @@ export async function syncDailyLogToSupabase(
           : 'Supabase Error: Daily log sync failed (LOG_UPSERT)',
     };
   }
+}
+
+export async function syncDailyLogToSupabase(
+  user: UserProfile,
+  activeDayIndex?: number
+): Promise<SupabaseWriteResult> {
+  db.saveUserCache(user);
+  if (!isUuid(user.id)) {
+    return { ok: false, error: 'Supabase Error: Invalid athlete UUID (INVALID_ID)' };
+  }
+  const payload = toDailyLogPayload(user, activeDayIndex);
+  return upsertDailyLogPayloadToSupabase(payload);
+}
+
+export async function upsertDailyLogFromSnapshot(
+  userId: string,
+  snapshot: DaySnapshot
+): Promise<SupabaseWriteResult> {
+  if (!isUuid(userId)) {
+    return { ok: false, error: 'Supabase Error: Invalid athlete UUID (INVALID_ID)' };
+  }
+  const activeDay = snapshot.split[snapshot.dayIndex] ?? snapshot.split[0];
+  const payload = {
+    user_id: userId,
+    date: snapshot.dateKey,
+    workout_completed: Boolean(snapshot.dailyLog.workoutCompleted),
+    completed_exercises: extractCompletedExercisesFromSplit(snapshot.split, snapshot.dayIndex),
+    water_ml: snapshot.dailyLog.waterMl,
+    steps_count: snapshot.dailyLog.steps,
+    sleep_hours: snapshot.dailyLog.sleepHours,
+    body_weight: snapshot.weightKg,
+    split_name: activeDay?.title ?? `${snapshot.goal} Session`,
+    updated_at: new Date().toISOString(),
+  };
+  return upsertDailyLogPayloadToSupabase(payload);
+}
+
+interface PendingDailyLogSyncJob {
+  user: UserProfile;
+  dayIndex?: number;
+  includePlan: boolean;
+  contextLabel: string;
+  onResult?: (res: SupabaseWriteResult, contextLabel: string) => void;
+}
+
+let pendingDailyLogTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingDailyLogJob: PendingDailyLogSyncJob | null = null;
+
+export async function flushDebouncedDailyLogSync(): Promise<SupabaseWriteResult | null> {
+  if (pendingDailyLogTimer) {
+    clearTimeout(pendingDailyLogTimer);
+    pendingDailyLogTimer = null;
+  }
+  const job = pendingDailyLogJob;
+  pendingDailyLogJob = null;
+  if (!job) return null;
+
+  const logRes = await syncDailyLogToSupabase(job.user, job.dayIndex);
+  let finalRes = logRes;
+  if (job.includePlan) {
+    const planRes = await syncUserPlanToSupabase(job.user);
+    if (!planRes.ok) finalRes = planRes;
+  }
+  job.onResult?.(finalRes, job.contextLabel);
+  return finalRes;
+}
+
+export function scheduleDebouncedDailyLogSync(
+  user: UserProfile,
+  options: {
+    dayIndex?: number;
+    includePlan?: boolean;
+    contextLabel: string;
+    delayMs?: number;
+    onResult?: (res: SupabaseWriteResult, contextLabel: string) => void;
+  }
+): void {
+  db.saveUserCache(user);
+  const prevIncludePlan = pendingDailyLogJob?.user.id === user.id ? pendingDailyLogJob.includePlan : false;
+  pendingDailyLogJob = {
+    user,
+    dayIndex: options.dayIndex,
+    includePlan: Boolean(options.includePlan || prevIncludePlan),
+    contextLabel: options.contextLabel,
+    onResult: options.onResult,
+  };
+  if (pendingDailyLogTimer) {
+    clearTimeout(pendingDailyLogTimer);
+  }
+  pendingDailyLogTimer = setTimeout(() => {
+    void flushDebouncedDailyLogSync();
+  }, options.delayMs ?? 400);
 }
 
 export async function syncAllUserTablesToSupabase(

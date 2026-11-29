@@ -11,6 +11,7 @@ import type {
   WorkoutDay,
 } from '../types/kinetix';
 import { buildVariedQuotes, buildVariedSplit } from '../data/workoutEngine';
+import { loadDaySnapshot, saveDaySnapshot } from './dateStreakEngine';
 
 const STORAGE_KEY = 'kinetix_db_v1';
 const USER_CACHE_PREFIX = 'kinetix_user_';
@@ -18,6 +19,9 @@ const USER_CACHE_PREFIX = 'kinetix_user_';
 function saveUserScopedCache(user: UserProfile): void {
   try {
     localStorage.setItem(`${USER_CACHE_PREFIX}${user.id}`, JSON.stringify(user));
+    if (user.dailyLog?.dateKey) {
+      saveDaySnapshot(user);
+    }
   } catch {
     // Ignore storage quota issues gracefully
   }
@@ -597,6 +601,12 @@ function loadState(): KinetixDbState {
       if (hydrated.changed) changed = true;
       let u = hydrated.user;
       if (!u.dailyLog || u.dailyLog.dateKey !== today) {
+        if (u.dailyLog?.dateKey && u.dailyLog.dateKey < today) {
+          const existingSnap = loadDaySnapshot(u.id);
+          if (!existingSnap || existingSnap.dateKey < u.dailyLog.dateKey) {
+            saveDaySnapshot(u);
+          }
+        }
         changed = true;
         const freshLog = {
           dateKey: today,
