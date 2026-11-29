@@ -1,4 +1,5 @@
 import type {
+  CardioFinisher,
   ExercisePlan,
   Gender,
   MotivationVibe,
@@ -17,6 +18,8 @@ interface ExerciseVariant {
   setsCount: number;
   targetReps: number;
   baseWeightKg: number;
+  repRange?: string;
+  restLabel?: string;
 }
 
 interface DayBlueprint {
@@ -33,6 +36,7 @@ interface DayBlueprint {
     { name: string; prescription: string }[],
   ];
   exerciseSlots: [ExerciseVariant, ExerciseVariant, ExerciseVariant][];
+  cardioFinisher?: Omit<CardioFinisher, 'completed'>;
 }
 
 function roundWeight(val: number): number {
@@ -63,7 +67,9 @@ function ex(
   restSeconds: number,
   setsCount: number,
   targetReps: number,
-  baseWeightKg: number
+  baseWeightKg: number,
+  repRange?: string,
+  restLabel?: string
 ): ExerciseVariant {
   return {
     name,
@@ -74,6 +80,8 @@ function ex(
     setsCount,
     targetReps,
     baseWeightKg,
+    repRange,
+    restLabel,
   };
 }
 
@@ -2442,460 +2450,477 @@ const MALE_HYPERTROPHY_MASS_SPLIT: DayBlueprint[] = [
 ];
 
 const MALE_ATHLETIC_SHRED_SPLIT: DayBlueprint[] = [
+  // MONDAY — Push (Upper Chest, Capped Delts, Triceps) + Abs A
   {
     dayIndex: 0,
     dayLabel: 'Mon',
     titleVariants: [
-      'Push A: Upper Chest Density & Shred Power',
-      'Push A: Explosive Pressing & 3D Delts',
-      'Push A: Clavicular Push & Metabolic Finish',
+      'Push (Upper Chest, Capped Delts, Triceps) + Abs A',
+      'Push (Upper Chest, Capped Delts, Triceps) + Abs A',
+      'Push (Upper Chest, Capped Delts, Triceps) + Abs A',
     ],
-    targetMuscle: 'Push · Chest, Shoulders & Conditioning',
-    durationMin: 52,
+    targetMuscle: 'Upper Chest, Capped Delts, Triceps & Abs A',
+    durationMin: 68,
     isRestDay: false,
     warmupTitleVariants: [
-      '5-Min TVA Vacuum & Dynamic Push Primer',
-      '5-Min Plyo Push, Cuff & Stomach Vacuum',
-      '5-Min Athletic Shoulder Wake-Up',
+      'Warm-Up Session (6–8 mins) · Upper Push & Shoulder Cuff',
+      'Warm-Up Session (6–8 mins) · Upper Push & Shoulder Cuff',
+      'Warm-Up Session (6–8 mins) · Upper Push & Shoulder Cuff',
     ],
     warmupPools: [
       [
-        { name: 'TVA Rib-Tuck & Stomach Vacuum Hold', prescription: '3 x 20s holds' },
-        { name: 'Explosive Incline Push-Ups', prescription: '2 x 8 crisp reps' },
-        { name: 'Band Pull-Aparts', prescription: '2 x 15 reps' },
-        { name: 'Cable External Rotations', prescription: '12 per arm' },
+        { name: 'Arm Circles (Forward & Backward)', prescription: '2 x 15 reps' },
+        { name: 'Band Pull-Aparts (or Scapular Push-Ups)', prescription: '2 x 15 reps' },
+        { name: 'External Shoulder Rotations (Light DB or Cable)', prescription: '2 x 12 reps/side' },
+        { name: 'Incline Dumbbell Press (Warm-up sets)', prescription: '2 sets x 12 reps at 40–50% working weight' },
       ],
       [
-        { name: 'Supine TVA Engagement & Stomach Vacuum', prescription: '3 x 20s holds' },
-        { name: 'Inchworm to Push-Up', prescription: '6 reps' },
-        { name: 'Jumping Jacks', prescription: '45 seconds' },
-        { name: 'Band Dislocates', prescription: '12 passes' },
+        { name: 'Arm Circles (Forward & Backward)', prescription: '2 x 15 reps' },
+        { name: 'Band Pull-Aparts (or Scapular Push-Ups)', prescription: '2 x 15 reps' },
+        { name: 'External Shoulder Rotations (Light DB or Cable)', prescription: '2 x 12 reps/side' },
+        { name: 'Incline Dumbbell Press (Warm-up sets)', prescription: '2 sets x 12 reps at 40–50% working weight' },
       ],
       [
-        { name: 'Dead Bug TVA Brace + Stomach Vacuum', prescription: '12 reps + 2 x 20s vacuum' },
-        { name: 'Scapular Push-Ups', prescription: '2 x 12 reps' },
-        { name: 'Light Kettlebell Halos', prescription: '8 each direction' },
-        { name: 'Thoracic Rotations', prescription: '8 per side' },
+        { name: 'Arm Circles (Forward & Backward)', prescription: '2 x 15 reps' },
+        { name: 'Band Pull-Aparts (or Scapular Push-Ups)', prescription: '2 x 15 reps' },
+        { name: 'External Shoulder Rotations (Light DB or Cable)', prescription: '2 x 12 reps/side' },
+        { name: 'Incline Dumbbell Press (Warm-up sets)', prescription: '2 sets x 12 reps at 40–50% working weight' },
       ],
     ],
     exerciseSlots: [
       [
-        ex('Incline Dumbbell Press', 'Upper Chest', '2s controlled lower, crisp drive upward. Increase weight by 2.5kg when you hit max reps.', '2-1-X-0', 90, 4, 10, 28),
-        ex('Explosive Barbell Bench Press', 'Chest & Power', 'Controlled 2s descent, fast bar speed up. Add 2.5kg at 8 crisp reps.', '2-1-X-0', 90, 4, 8, 72.5),
-        ex('Weighted Bar Dips', 'Chest & Triceps', 'Strong athletic lockout every rep. Add 2.5kg belt load at 12 clean reps.', '2-1-1-0', 75, 4, 12, 12.5),
+        ex('Incline Dumbbell Press', 'Upper Chest', 'Focus on upper-chest shelf. Controlled descent to deep upper-pec stretch; increase weight by 2.5kg at top reps.', '2-1-1-0', 150, 3, 10, 28, '8–10 reps', '2–3 min'),
+        ex('Incline Dumbbell Press', 'Upper Chest', 'Focus on upper-chest shelf. Controlled descent to deep upper-pec stretch; increase weight by 2.5kg at top reps.', '2-1-1-0', 150, 3, 10, 28, '8–10 reps', '2–3 min'),
+        ex('Incline Dumbbell Press', 'Upper Chest', 'Focus on upper-chest shelf. Controlled descent to deep upper-pec stretch; increase weight by 2.5kg at top reps.', '2-1-1-0', 150, 3, 10, 28, '8–10 reps', '2–3 min'),
       ],
       [
-        ex('Dumbbell Push Press', 'Explosive Shoulders', 'Short athletic knee dip; drive weights overhead. Increase weight by 2.5kg at 10 reps.', 'Explosive', 75, 4, 10, 20),
-        ex('Standing Overhead Barbell Press', 'Shoulders & Core', 'Brace glutes & TVA hard; press straight up. Add 2.5kg at 8 clean reps.', '2-1-1-0', 90, 4, 8, 50),
-        ex('Landmine Single-Arm Press', 'Shoulders & Core', 'Drive from rear foot through braced core. Increase load by 2.5kg at max reps.', '2-1-X-0', 60, 3, 10, 22.5),
+        ex('Weighted Dips (or Flat Machine Chest Press)', 'Chest & Triceps', 'Slight forward torso lean for deep chest tension and crisp lockout. Add 2.5kg when hitting 12 clean reps.', '2-1-1-0', 120, 3, 10, 12.5, '8–12 reps', '2 min'),
+        ex('Weighted Dips (or Flat Machine Chest Press)', 'Chest & Triceps', 'Slight forward torso lean for deep chest tension and crisp lockout. Add 2.5kg when hitting 12 clean reps.', '2-1-1-0', 120, 3, 10, 12.5, '8–12 reps', '2 min'),
+        ex('Weighted Dips (or Flat Machine Chest Press)', 'Chest & Triceps', 'Slight forward torso lean for deep chest tension and crisp lockout. Add 2.5kg when hitting 12 clean reps.', '2-1-1-0', 120, 3, 10, 12.5, '8–12 reps', '2 min'),
       ],
       [
-        ex('Low-to-High Cable Chest Fly', 'Upper Chest Shred', 'Keep chest tall; short 45s rest. Increase stack by 2.5kg when hitting 15 reps.', '2-1-1-1', 45, 3, 15, 15),
-        ex('Pec-Deck Chest Squeeze', 'Pecs', 'Strong 1s hold at peak contraction. Add 2.5kg once hitting 14 clean reps.', '2-1-1-1', 45, 3, 14, 45),
-        ex('Decline Explosive Push-Up', 'Chest & Speed', 'Drive hands briskly off floor or bench; add 2 reps weekly.', 'Explosive', 45, 3, 12, 0),
+        ex('Cable or Dumbbell Lateral Raises', 'Capped Side Delts', 'Strict form for shoulder width. Lead with elbows in scapular plane with zero torso swing.', '2-1-1-0', 75, 4, 14, 10, '12–15 reps', '60–90 sec'),
+        ex('Cable or Dumbbell Lateral Raises', 'Capped Side Delts', 'Strict form for shoulder width. Lead with elbows in scapular plane with zero torso swing.', '2-1-1-0', 75, 4, 14, 10, '12–15 reps', '60–90 sec'),
+        ex('Cable or Dumbbell Lateral Raises', 'Capped Side Delts', 'Strict form for shoulder width. Lead with elbows in scapular plane with zero torso swing.', '2-1-1-0', 75, 4, 14, 10, '12–15 reps', '60–90 sec'),
       ],
       [
-        ex('Cable Lateral Raise (High Density)', 'Side Delts', 'Short 45s rest for metabolic shoulder cap. Increase stack by 2.5kg at 15 reps.', '2-0-1-0', 45, 4, 15, 7.5),
-        ex('Dumbbell Lateral Raise', 'Side Delts', 'Control lowering with soft elbows. Increase dumbbells when hitting 15 clean reps.', '2-1-1-0', 45, 4, 15, 10),
-        ex('Behind-Back Cable Lateral Raise', 'Side Delts', 'Continuous tension sweeping outward. Add 2.5kg at 15 clean reps.', '2-1-1-0', 45, 4, 15, 7.5),
+        ex('Overhead Cable Tricep Extension', 'Triceps · Long Head', 'Long-head stretch. Keep elbows tucked forward and drive smoothly to full overhead lockout.', '2-1-1-0', 75, 3, 12, 22.5, '10–12 reps', '60–90 sec'),
+        ex('Overhead Cable Tricep Extension', 'Triceps · Long Head', 'Long-head stretch. Keep elbows tucked forward and drive smoothly to full overhead lockout.', '2-1-1-0', 75, 3, 12, 22.5, '10–12 reps', '60–90 sec'),
+        ex('Overhead Cable Tricep Extension', 'Triceps · Long Head', 'Long-head stretch. Keep elbows tucked forward and drive smoothly to full overhead lockout.', '2-1-1-0', 75, 3, 12, 22.5, '10–12 reps', '60–90 sec'),
       ],
       [
-        ex('Overhead Rope Tricep Extension', 'Triceps & Conditioning', 'Full stretch overhead; snappy lockout. Increase stack by 2.5kg at 15 reps.', '2-1-1-0', 45, 3, 15, 22.5),
-        ex('Rope Tricep Pushdown', 'Triceps', 'Split rope cleanly at bottom. Add 2.5kg when all sets hit 15 clean reps.', '2-1-1-1', 45, 3, 15, 25),
-        ex('Close-Grip Push-Ups (Weighted/Tempo)', 'Triceps Density', '3s lowering, crisp lockout; increase reps weekly.', '3-0-1-0', 45, 3, 15, 0),
+        ex('Cable Tricep Pushdowns', 'Triceps', 'Pin upper arms to sides, flare rope or press bar cleanly, and hold peak squeeze.', '2-1-1-1', 75, 3, 12, 25, '10–12 reps', '60–90 sec'),
+        ex('Cable Tricep Pushdowns', 'Triceps', 'Pin upper arms to sides, flare rope or press bar cleanly, and hold peak squeeze.', '2-1-1-1', 75, 3, 12, 25, '10–12 reps', '60–90 sec'),
+        ex('Cable Tricep Pushdowns', 'Triceps', 'Pin upper arms to sides, flare rope or press bar cleanly, and hold peak squeeze.', '2-1-1-1', 75, 3, 12, 25, '10–12 reps', '60–90 sec'),
       ],
       [
-        ex('Assault Bike 20/40 Intervals', 'Metabolic Shred', '20s all-out sprint, 40s steady spin; increase peak wattage weekly.', '20s Sprint', 60, 5, 1, 0),
-        ex('Battle Rope / Sled Push Circuit', 'Metabolic Output', '30s maximal sprint / 30s active march; increase sled load weekly.', '30s Sprint', 60, 4, 1, 0),
-        ex('Hanging Knee Raise + TVA Vacuum', 'Core Shred', 'Curl pelvis upward without swinging; add 2 reps every week.', '2-1-2-0', 45, 3, 14, 0),
+        ex('Weighted Cable Crunches (Abs A)', 'Core · Abs A', 'Curl ribs cleanly toward pelvis on full exhale; keep hips locked motionless.', '2-1-2-0', 75, 3, 12, 32.5, '10–15 reps', '60–90 sec'),
+        ex('Weighted Cable Crunches (Abs A)', 'Core · Abs A', 'Curl ribs cleanly toward pelvis on full exhale; keep hips locked motionless.', '2-1-2-0', 75, 3, 12, 32.5, '10–15 reps', '60–90 sec'),
+        ex('Weighted Cable Crunches (Abs A)', 'Core · Abs A', 'Curl ribs cleanly toward pelvis on full exhale; keep hips locked motionless.', '2-1-2-0', 75, 3, 12, 32.5, '10–15 reps', '60–90 sec'),
+      ],
+      [
+        ex('Hanging Leg/Knee Raises (Abs A)', 'Lower Abs · Abs A', 'Tilt pelvis up at top cleanly without swinging torso; control lowering phase.', '2-1-2-0', 75, 3, 12, 0, '10–15 reps', '60–90 sec'),
+        ex('Hanging Leg/Knee Raises (Abs A)', 'Lower Abs · Abs A', 'Tilt pelvis up at top cleanly without swinging torso; control lowering phase.', '2-1-2-0', 75, 3, 12, 0, '10–15 reps', '60–90 sec'),
+        ex('Hanging Leg/Knee Raises (Abs A)', 'Lower Abs · Abs A', 'Tilt pelvis up at top cleanly without swinging torso; control lowering phase.', '2-1-2-0', 75, 3, 12, 0, '10–15 reps', '60–90 sec'),
       ],
     ],
+    cardioFinisher: {
+      name: 'Incline Treadmill Walk',
+      duration: '15–20 mins',
+      details: '10–12% incline, 4.5–5.5 km/h',
+    },
   },
+
+  // TUESDAY — Pull (Back Width, Traps, Rear Delts, Arms)
   {
     dayIndex: 1,
     dayLabel: 'Tue',
     titleVariants: [
-      'Pull A: Pull-Ups, Rows & Conditioning',
-      'Pull A: Wide Lats & Explosive Back Density',
-      'Pull A: Athletic Pull & Grip Power',
+      'Pull (Back Width, Traps, Rear Delts, Arms)',
+      'Pull (Back Width, Traps, Rear Delts, Arms)',
+      'Pull (Back Width, Traps, Rear Delts, Arms)',
     ],
-    targetMuscle: 'Pull · Lats, Back, Biceps & Conditioning',
-    durationMin: 52,
+    targetMuscle: 'Back Width, Traps, Rear Delts & Arms',
+    durationMin: 70,
     isRestDay: false,
     warmupTitleVariants: [
-      '5-Min TVA Vacuum & Lat Wake-Up',
-      '5-Min Dynamic Pull & Stomach Vacuum',
-      '5-Min Posterior & Thoracic Prep',
+      'Warm-Up Session (6–8 mins) · Lats, Traps & Elbows',
+      'Warm-Up Session (6–8 mins) · Lats, Traps & Elbows',
+      'Warm-Up Session (6–8 mins) · Lats, Traps & Elbows',
     ],
     warmupPools: [
       [
-        { name: 'TVA Rib-Tuck & Stomach Vacuum Hold', prescription: '3 x 20s holds' },
-        { name: 'Dead Hang Scapular Pulls', prescription: '2 x 10 reps' },
-        { name: 'Kettlebell Swings (Light)', prescription: '2 x 15 reps' },
-        { name: 'Band Face Pulls', prescription: '2 x 15 reps' },
+        { name: 'Dead Hang on Pull-Up Bar', prescription: '2 x 20–30 sec' },
+        { name: 'Scapular Pull-Ups (or Light Lat Pulldowns)', prescription: '2 x 12 reps' },
+        { name: 'Band Pull-Aparts / Thoracic Rotations', prescription: '2 x 15 reps' },
+        { name: 'Light Hammer Curls (Elbow warm-up)', prescription: '1 x 15 reps' },
       ],
       [
-        { name: 'Supine TVA Engagement & Stomach Vacuum', prescription: '3 x 20s holds' },
-        { name: 'Rowing Erg Warm-Up', prescription: '2 minutes easy' },
-        { name: 'Band Pull-Aparts', prescription: '2 x 15 reps' },
-        { name: 'Thoracic Rotations', prescription: '8 per side' },
+        { name: 'Dead Hang on Pull-Up Bar', prescription: '2 x 20–30 sec' },
+        { name: 'Scapular Pull-Ups (or Light Lat Pulldowns)', prescription: '2 x 12 reps' },
+        { name: 'Band Pull-Aparts / Thoracic Rotations', prescription: '2 x 15 reps' },
+        { name: 'Light Hammer Curls (Elbow warm-up)', prescription: '1 x 15 reps' },
       ],
       [
-        { name: 'Dead Bug TVA Brace + Stomach Vacuum', prescription: '12 reps + 2 x 20s vacuum' },
-        { name: 'Inverted Body Rows', prescription: '10 primer reps' },
-        { name: 'Arm Circles', prescription: '30 seconds' },
-        { name: 'Inchworms', prescription: '6 reps' },
+        { name: 'Dead Hang on Pull-Up Bar', prescription: '2 x 20–30 sec' },
+        { name: 'Scapular Pull-Ups (or Light Lat Pulldowns)', prescription: '2 x 12 reps' },
+        { name: 'Band Pull-Aparts / Thoracic Rotations', prescription: '2 x 15 reps' },
+        { name: 'Light Hammer Curls (Elbow warm-up)', prescription: '1 x 15 reps' },
       ],
     ],
     exerciseSlots: [
       [
-        ex('Weighted / Explosive Pull-Ups', 'Lats & Power', 'Accelerate chest cleanly toward bar; 2s lower. Increase weight by 2.5kg at max reps.', '2-0-X-1', 90, 4, 10, 7.5),
-        ex('Wide-Grip Lat Pulldown', 'Lat Width', 'Pull elbows smoothly toward hips. Add 2.5kg when all sets reach 12 clean reps.', '2-1-1-0', 75, 4, 12, 62.5),
-        ex('Pendlay Row (From Floor)', 'Back Power', 'Reset bar cleanly on floor each rep. Increase weight by 2.5kg at 8 clean reps.', 'Explosive', 90, 4, 8, 67.5),
+        ex('Pull-Ups (or Wide-Grip Lat Pulldowns)', 'Back Width · Lats', 'Drive elbows toward hips for maximal lat width. Control full stretch overhead.', '2-1-1-0', 150, 4, 10, 62.5, '8–12 reps', '2–3 min'),
+        ex('Pull-Ups (or Wide-Grip Lat Pulldowns)', 'Back Width · Lats', 'Drive elbows toward hips for maximal lat width. Control full stretch overhead.', '2-1-1-0', 150, 4, 10, 62.5, '8–12 reps', '2–3 min'),
+        ex('Pull-Ups (or Wide-Grip Lat Pulldowns)', 'Back Width · Lats', 'Drive elbows toward hips for maximal lat width. Control full stretch overhead.', '2-1-1-0', 150, 4, 10, 62.5, '8–12 reps', '2–3 min'),
       ],
       [
-        ex('Single-Arm Kettlebell Gorilla Row', 'Back & Core Stability', 'Wide athletic stance; alternate powerful rows. Increase bell weight at 10 reps.', '2-1-X-0', 60, 4, 10, 24),
-        ex('Seated Cable Row (Fast Tempo)', 'Mid-Back Density', '45–60s rest to keep heart rate high. Add 2.5kg when hitting 12 clean reps.', '2-0-1-1', 60, 4, 12, 55),
-        ex('Renegade Dumbbell Row', 'Back & Anti-Rotation', 'Lock hips completely square while rowing. Increase dumbbells by 2.5kg at 12 reps.', '2-1-1-0', 60, 3, 12, 16),
+        ex('Chest-Supported Row (or T-Bar Row)', 'Mid-Back Thickness', 'Mid-back thickness. Pull elbows smoothly back and hold 1s scapular squeeze.', '2-1-1-1', 150, 3, 10, 57.5, '8–10 reps', '2–3 min'),
+        ex('Chest-Supported Row (or T-Bar Row)', 'Mid-Back Thickness', 'Mid-back thickness. Pull elbows smoothly back and hold 1s scapular squeeze.', '2-1-1-1', 150, 3, 10, 57.5, '8–10 reps', '2–3 min'),
+        ex('Chest-Supported Row (or T-Bar Row)', 'Mid-Back Thickness', 'Mid-back thickness. Pull elbows smoothly back and hold 1s scapular squeeze.', '2-1-1-1', 150, 3, 10, 57.5, '8–10 reps', '2–3 min'),
       ],
       [
-        ex('Straight-Arm Cable Pulldown', 'Lats & Serratus', 'Keep core braced and press bar down to thighs. Add 2.5kg at 15 clean reps.', '2-1-1-1', 45, 3, 15, 25),
-        ex('Neutral-Grip Lat Pulldown', 'Lats', 'Pull elbows vertically downward cleanly. Increase stack by 2.5kg at 12 reps.', '2-1-1-0', 60, 3, 12, 57.5),
-        ex('Band-Assisted Strict Pull-Up', 'Back Endurance', 'High-rep strict dead-hang pulls; reduce band tension weekly.', '2-1-1-0', 60, 3, 12, 0),
+        ex('Single-Arm Lat Pulldown (or Cable Pullover)', 'Lower Lats · V-Taper', 'Lower lat V-taper. Keep torso tall and drive elbow straight into hip pocket.', '2-1-1-1', 90, 3, 12, 27.5, '10–12 reps', '90 sec'),
+        ex('Single-Arm Lat Pulldown (or Cable Pullover)', 'Lower Lats · V-Taper', 'Lower lat V-taper. Keep torso tall and drive elbow straight into hip pocket.', '2-1-1-1', 90, 3, 12, 27.5, '10–12 reps', '90 sec'),
+        ex('Single-Arm Lat Pulldown (or Cable Pullover)', 'Lower Lats · V-Taper', 'Lower lat V-taper. Keep torso tall and drive elbow straight into hip pocket.', '2-1-1-1', 90, 3, 12, 27.5, '10–12 reps', '90 sec'),
       ],
       [
-        ex('Cable Face Pulls', 'Rear Delts & Posture', 'Pull rope wide beside temples. Increase stack by 2.5kg when hitting 15 reps.', '2-1-1-1', 45, 3, 15, 20),
-        ex('Chest-Supported Rear Delt Fly', 'Posterior Delts', 'High-density sets with strict form. Add 2.5kg when hitting 15 clean reps.', '2-1-1-1', 45, 3, 15, 10),
-        ex('Reverse Pec-Deck Fly', 'Rear Delts', 'Sweep handles back without shrugging. Increase stack by 2.5kg at max reps.', '2-1-1-1', 45, 3, 15, 37.5),
+        ex('Heavy Dumbbell Shrugs', 'Upper Traps', 'Pause at top for traps. Elevate smoothly without rolling shoulders; lower under control.', '2-2-1-0', 75, 3, 14, 30, '12–15 reps', '60–90 sec'),
+        ex('Heavy Dumbbell Shrugs', 'Upper Traps', 'Pause at top for traps. Elevate smoothly without rolling shoulders; lower under control.', '2-2-1-0', 75, 3, 14, 30, '12–15 reps', '60–90 sec'),
+        ex('Heavy Dumbbell Shrugs', 'Upper Traps', 'Pause at top for traps. Elevate smoothly without rolling shoulders; lower under control.', '2-2-1-0', 75, 3, 14, 30, '12–15 reps', '60–90 sec'),
       ],
       [
-        ex('Alternating Dumbbell Hammer Curl', 'Biceps & Forearms', 'Keep upper arms pinned; crisp tempo. Increase dumbbells by 2.5kg at 14 reps.', '2-1-1-0', 45, 3, 14, 16),
-        ex('EZ-Bar Bicep Curl', 'Biceps', 'Controlled 3s eccentric on every rep. Add 2.5kg when all sets reach 12 reps.', '3-1-1-0', 45, 3, 12, 30),
-        ex('Incline Dumbbell Bicep Curl', 'Bicep Long Head', 'Full stretch behind torso. Increase weight by 2.5kg at 12 clean reps.', '3-1-1-0', 45, 3, 12, 12.5),
+        ex('Face Pulls (or Rear Delt Fly)', 'Rear Delts', 'Pull rope beside temples with external rotation; keep upper traps relaxed.', '2-1-1-1', 75, 3, 14, 20, '12–15 reps', '60–90 sec'),
+        ex('Face Pulls (or Rear Delt Fly)', 'Rear Delts', 'Pull rope beside temples with external rotation; keep upper traps relaxed.', '2-1-1-1', 75, 3, 14, 20, '12–15 reps', '60–90 sec'),
+        ex('Face Pulls (or Rear Delt Fly)', 'Rear Delts', 'Pull rope beside temples with external rotation; keep upper traps relaxed.', '2-1-1-1', 75, 3, 14, 20, '12–15 reps', '60–90 sec'),
       ],
       [
-        ex('500m Rowing Ergometer Sprints', 'Pull Conditioning', 'Drive hard with legs, finish with crisp row; beat split pace weekly.', '500m', 75, 3, 1, 0),
-        ex('Heavy Farmer Dumbbell Carry', 'Grip, Traps & Core', '40m fast stride with tall braced posture. Increase load by 2.5kg weekly.', '40m Walk', 60, 4, 1, 28),
-        ex('Hollow-Body Hold + TVA Vacuum', 'Core Shred', 'Keep lower spine pinned flat; extend hold by 5s every week.', '30s Work', 45, 3, 1, 0),
+        ex('Incline Dumbbell Curls', 'Biceps · Long Head', 'Full stretch behind torso on 45° bench; keep elbows fixed and avoid shoulder swing.', '3-1-1-0', 75, 3, 12, 12.5, '10–12 reps', '60–90 sec'),
+        ex('Incline Dumbbell Curls', 'Biceps · Long Head', 'Full stretch behind torso on 45° bench; keep elbows fixed and avoid shoulder swing.', '3-1-1-0', 75, 3, 12, 12.5, '10–12 reps', '60–90 sec'),
+        ex('Incline Dumbbell Curls', 'Biceps · Long Head', 'Full stretch behind torso on 45° bench; keep elbows fixed and avoid shoulder swing.', '3-1-1-0', 75, 3, 12, 12.5, '10–12 reps', '60–90 sec'),
+      ],
+      [
+        ex('Rope or Dumbbell Hammer Curls', 'Brachialis & Forearms', 'Brachialis & forearms. Keep upper arms pinned motionless at ribs.', '2-1-1-0', 75, 3, 12, 16, '10–12 reps', '60–90 sec'),
+        ex('Rope or Dumbbell Hammer Curls', 'Brachialis & Forearms', 'Brachialis & forearms. Keep upper arms pinned motionless at ribs.', '2-1-1-0', 75, 3, 12, 16, '10–12 reps', '60–90 sec'),
+        ex('Rope or Dumbbell Hammer Curls', 'Brachialis & Forearms', 'Brachialis & forearms. Keep upper arms pinned motionless at ribs.', '2-1-1-0', 75, 3, 12, 16, '10–12 reps', '60–90 sec'),
       ],
     ],
+    cardioFinisher: {
+      name: 'Incline Treadmill Walk',
+      duration: '15–20 mins',
+      details: '10–12% incline, 4.5–5.5 km/h',
+    },
   },
+
+  // WEDNESDAY — Legs (Quads, Hamstrings, Calves) + Abs B
   {
     dayIndex: 2,
     dayLabel: 'Wed',
     titleVariants: [
-      'Legs A: Barbell Squats & Sprint Power',
-      'Legs A: Power Squats & Plyo Conditioning',
-      'Legs A: Lower-Body Drive & Posterior Burn',
+      'Legs (Quads, Hamstrings, Calves) + Abs B',
+      'Legs (Quads, Hamstrings, Calves) + Abs B',
+      'Legs (Quads, Hamstrings, Calves) + Abs B',
     ],
-    targetMuscle: 'Legs · Quads, Hamstrings & Explosive Power',
-    durationMin: 54,
+    targetMuscle: 'Quads, Hamstrings, Calves & Abs B',
+    durationMin: 60,
     isRestDay: false,
     warmupTitleVariants: [
-      '5-Min TVA Vacuum & Squat Mobility',
-      '5-Min Hip, Knee & Stomach Vacuum Prep',
-      '5-Min Athletic Lower Wake-Up',
+      'Warm-Up Session (8 mins) · Hips, Knees & Lower Chain',
+      'Warm-Up Session (8 mins) · Hips, Knees & Lower Chain',
+      'Warm-Up Session (8 mins) · Hips, Knees & Lower Chain',
     ],
     warmupPools: [
       [
-        { name: 'TVA Rib-Tuck & Stomach Vacuum Hold', prescription: '3 x 20s holds' },
-        { name: 'A-Skip March', prescription: '30 seconds' },
-        { name: 'Cossack Squat Shifts', prescription: '10 reps' },
-        { name: 'Box Jump / Pogo Hops', prescription: '2 x 8 soft landings' },
+        { name: 'Treadmill Brisk Walk or Stationary Bike', prescription: '3–4 mins' },
+        { name: 'Leg Swings (Front-to-Back & Side-to-Side)', prescription: '2 x 12 reps/leg' },
+        { name: 'Deep Bodyweight Squat Hold (Hip Opener)', prescription: '2 x 20–30 sec' },
+        { name: 'Glute Bridges', prescription: '2 x 15 reps' },
+        { name: 'Empty Bar / Light Squat Warm-Up', prescription: '2 x 10 reps' },
       ],
       [
-        { name: 'Supine TVA Engagement & Stomach Vacuum', prescription: '3 x 20s holds' },
-        { name: '90/90 Hip Switches', prescription: '10 switches' },
-        { name: 'Walking Lunges + Twist', prescription: '12 steps' },
-        { name: 'Ankle Rocks', prescription: '10 per side' },
+        { name: 'Treadmill Brisk Walk or Stationary Bike', prescription: '3–4 mins' },
+        { name: 'Leg Swings (Front-to-Back & Side-to-Side)', prescription: '2 x 12 reps/leg' },
+        { name: 'Deep Bodyweight Squat Hold (Hip Opener)', prescription: '2 x 20–30 sec' },
+        { name: 'Glute Bridges', prescription: '2 x 15 reps' },
+        { name: 'Empty Bar / Light Squat Warm-Up', prescription: '2 x 10 reps' },
       ],
       [
-        { name: 'Dead Bug TVA Brace + Stomach Vacuum', prescription: '12 reps + 2 x 20s vacuum' },
-        { name: 'World Greatest Stretch', prescription: '6 per side' },
-        { name: 'Glute Bridges', prescription: '20 reps' },
-        { name: 'Bodyweight Squat Jumps', prescription: '8 crisp reps' },
+        { name: 'Treadmill Brisk Walk or Stationary Bike', prescription: '3–4 mins' },
+        { name: 'Leg Swings (Front-to-Back & Side-to-Side)', prescription: '2 x 12 reps/leg' },
+        { name: 'Deep Bodyweight Squat Hold (Hip Opener)', prescription: '2 x 20–30 sec' },
+        { name: 'Glute Bridges', prescription: '2 x 15 reps' },
+        { name: 'Empty Bar / Light Squat Warm-Up', prescription: '2 x 10 reps' },
       ],
     ],
     exerciseSlots: [
       [
-        ex('Barbell Back Squats', 'Legs & Power', 'Control down 2s; drive upward fast. Increase weight by 2.5kg when you hit max reps.', '2-1-X-0', 120, 4, 8, 90),
-        ex('Trap Bar Speed Pull', 'Explosive Lower Body', 'Fast leg drive through floor. Add 5kg when all sets hit 6 crisp reps.', 'Explosive', 90, 4, 6, 85),
-        ex('Bulgarian Split Squat (Explosive)', 'Unilateral Power', '3s lower; crisp powerful drive up. Increase dumbbells by 2.5kg at 10 reps.', '3-0-X-0', 75, 3, 10, 18),
+        ex('Barbell Squat or Hack Squat', 'Quads & Overall Legs', 'Control 3s eccentric to full depth with braced core; drive strongly through mid-foot.', '3-1-1-0', 150, 3, 10, 90, '8–10 reps', '2–3 min'),
+        ex('Barbell Squat or Hack Squat', 'Quads & Overall Legs', 'Control 3s eccentric to full depth with braced core; drive strongly through mid-foot.', '3-1-1-0', 150, 3, 10, 90, '8–10 reps', '2–3 min'),
+        ex('Barbell Squat or Hack Squat', 'Quads & Overall Legs', 'Control 3s eccentric to full depth with braced core; drive strongly through mid-foot.', '3-1-1-0', 150, 3, 10, 90, '8–10 reps', '2–3 min'),
       ],
       [
-        ex('Romanian Deadlifts (RDLs)', 'Hamstrings & Glutes', 'Controlled 3s hinge; crisp lockout. Increase weight by 2.5kg when hitting max reps.', '3-1-1-0', 90, 3, 10, 75),
-        ex('Heavy Kettlebell Swing', 'Posterior Chain', 'Snap hips forcefully; keep abs locked tight. Step up bell weight at 20 clean reps.', 'Explosive', 60, 4, 20, 24),
-        ex('Walking Dumbbell Lunge', 'Leg Conditioning', '20 unbroken steps keeping torso tall. Increase dumbbells by 2.5kg at 16 steps.', 'Athletic', 60, 3, 16, 16),
+        ex('Romanian Deadlift (RDL)', 'Hamstrings & Glutes', 'Push hips straight back keeping bar against shins; stop once hips complete hinge.', '3-1-1-0', 150, 3, 10, 80, '8–10 reps', '2–3 min'),
+        ex('Romanian Deadlift (RDL)', 'Hamstrings & Glutes', 'Push hips straight back keeping bar against shins; stop once hips complete hinge.', '3-1-1-0', 150, 3, 10, 80, '8–10 reps', '2–3 min'),
+        ex('Romanian Deadlift (RDL)', 'Hamstrings & Glutes', 'Push hips straight back keeping bar against shins; stop once hips complete hinge.', '3-1-1-0', 150, 3, 10, 80, '8–10 reps', '2–3 min'),
       ],
       [
-        ex('Seated Leg Curl', 'Hamstrings', 'Fast pull; 3s controlled return. Increase stack by 2.5kg when hitting 12 reps.', '3-1-1-0', 60, 3, 12, 47.5),
-        ex('Leg Extension (Metabolic Burn)', 'Quads', 'Short 45s rest for crisp quad separation. Add 2.5kg at 15 clean reps.', '2-1-1-1', 45, 3, 15, 50),
-        ex('Leg Press (High Cadence)', 'Leg Density', '20 unbroken controlled reps. Increase plates by 5kg at max reps.', '2-0-1-0', 60, 3, 16, 130),
+        ex('Leg Extension', 'Quads', 'Pause 1s at full top lockout and control 3s lowering phase for crisp quad separation.', '3-1-1-1', 75, 3, 14, 50, '12–15 reps', '60–90 sec'),
+        ex('Leg Extension', 'Quads', 'Pause 1s at full top lockout and control 3s lowering phase for crisp quad separation.', '3-1-1-1', 75, 3, 14, 50, '12–15 reps', '60–90 sec'),
+        ex('Leg Extension', 'Quads', 'Pause 1s at full top lockout and control 3s lowering phase for crisp quad separation.', '3-1-1-1', 75, 3, 14, 50, '12–15 reps', '60–90 sec'),
       ],
       [
-        ex('Standing Calf Raise', 'Calves', '2s bottom stretch; explosive drive. Increase weight by 2.5kg at 16 clean reps.', '2-2-1-1', 45, 3, 16, 55),
-        ex('Seated Calf Raise', 'Soleus', 'Full ankle range without bouncing. Add 2.5kg when hitting 16 reps.', '2-2-1-1', 45, 3, 16, 42.5),
-        ex('Jump Rope / Pogo Calf Conditioning', 'Ankle Elasticity', '60s crisp rhythmic jumps; add 10s work weekly.', '60s Work', 45, 3, 1, 0),
+        ex('Seated or Lying Leg Curl', 'Hamstrings', 'Keep hips pressed flat into pad throughout; full stretch and smooth contraction.', '3-1-1-0', 75, 3, 12, 47.5, '10–12 reps', '60–90 sec'),
+        ex('Seated or Lying Leg Curl', 'Hamstrings', 'Keep hips pressed flat into pad throughout; full stretch and smooth contraction.', '3-1-1-0', 75, 3, 12, 47.5, '10–12 reps', '60–90 sec'),
+        ex('Seated or Lying Leg Curl', 'Hamstrings', 'Keep hips pressed flat into pad throughout; full stretch and smooth contraction.', '3-1-1-0', 75, 3, 12, 47.5, '10–12 reps', '60–90 sec'),
       ],
       [
-        ex('Weighted Cable Crunch', 'Abs', 'Curl ribs toward pelvis with strong exhale. Increase stack by 2.5kg at 15 reps.', '2-1-2-0', 45, 3, 15, 35),
-        ex('Reverse Crunch', 'Lower Abs', 'Control 3s lower back to bench; add 2 reps weekly.', '3-1-1-0', 45, 3, 15, 0),
-        ex('Side Plank + TVA Brace', 'Lateral Core', 'Keep body straight as an arrow; extend hold by 5s weekly.', '30s Hold', 45, 3, 1, 0),
+        ex('Standing Calf Raises', 'Calves', 'Full stretch at bottom for 2s before driving cleanly up onto big toe.', '2-2-1-1', 60, 4, 14, 55, '12–15 reps', '60 sec'),
+        ex('Standing Calf Raises', 'Calves', 'Full stretch at bottom for 2s before driving cleanly up onto big toe.', '2-2-1-1', 60, 4, 14, 55, '12–15 reps', '60 sec'),
+        ex('Standing Calf Raises', 'Calves', 'Full stretch at bottom for 2s before driving cleanly up onto big toe.', '2-2-1-1', 60, 4, 14, 55, '12–15 reps', '60 sec'),
       ],
       [
-        ex('Sled Push / Incline Treadmill Sprints', 'Lower Shred', '20s hard drive / 40s walk recovery; increase incline or sled weight weekly.', '20s Sprint', 60, 5, 1, 0),
-        ex('Box Jumps / Step-Up Explosive', 'Athletic Power', 'Land softly in quarter-squat every jump; progress box height carefully.', 'Explosive', 60, 3, 10, 0),
-        ex('Assault Bike Leg Flush', 'Conditioning', '4 minutes steady high-cadence burn; beat total calories weekly.', '4 Mins', 60, 1, 4, 0),
+        ex('Ab Wheel Rollouts (Abs B)', 'Core · Abs B', 'Keep ribs tucked and lumbar spine neutral; roll out only as far as abs stay locked.', '3-1-1-0', 75, 3, 12, 0, '10–12 reps', '60–90 sec'),
+        ex('Ab Wheel Rollouts (Abs B)', 'Core · Abs B', 'Keep ribs tucked and lumbar spine neutral; roll out only as far as abs stay locked.', '3-1-1-0', 75, 3, 12, 0, '10–12 reps', '60–90 sec'),
+        ex('Ab Wheel Rollouts (Abs B)', 'Core · Abs B', 'Keep ribs tucked and lumbar spine neutral; roll out only as far as abs stay locked.', '3-1-1-0', 75, 3, 12, 0, '10–12 reps', '60–90 sec'),
+      ],
+      [
+        ex('Stomach Vacuums (Abs B)', 'Inner Waist · TVA', 'Tighten inner waist. Full exhale drawing navel deeply inward toward spine for 20–30s.', '20–30s Hold', 45, 3, 25, 0, '20–30 sec hold', '45 sec'),
+        ex('Stomach Vacuums (Abs B)', 'Inner Waist · TVA', 'Tighten inner waist. Full exhale drawing navel deeply inward toward spine for 20–30s.', '20–30s Hold', 45, 3, 25, 0, '20–30 sec hold', '45 sec'),
+        ex('Stomach Vacuums (Abs B)', 'Inner Waist · TVA', 'Tighten inner waist. Full exhale drawing navel deeply inward toward spine for 20–30s.', '20–30s Hold', 45, 3, 25, 0, '20–30 sec hold', '45 sec'),
       ],
     ],
   },
+
+  // THURSDAY — Rest Day 1 (Active Recovery)
   {
     dayIndex: 3,
     dayLabel: 'Thu',
     titleVariants: [
-      'Push B: Shoulders, Incline Density & Core',
-      'Push B: Capped Delts & Upper Chest Shred',
-      'Push B: Overhead Power & Push Conditioning',
+      'Rest Day 1 (Active Recovery)',
+      'Rest Day 1 (Active Recovery)',
+      'Rest Day 1 (Active Recovery)',
     ],
-    targetMuscle: 'Push · Shoulders, Upper Chest & Triceps',
-    durationMin: 50,
-    isRestDay: false,
+    targetMuscle: 'Active Recovery · CNS & Muscle Repair',
+    durationMin: 30,
+    isRestDay: true,
     warmupTitleVariants: [
-      '5-Min TVA Vacuum & Shoulder Primer',
-      '5-Min Cuff Activation & Stomach Vacuum',
-      '5-Min Thoracic Wake-Up',
+      'Recovery Checklist',
+      'Recovery Checklist',
+      'Recovery Checklist',
     ],
     warmupPools: [
       [
-        { name: 'TVA Rib-Tuck & Stomach Vacuum Hold', prescription: '3 x 20s holds' },
-        { name: 'Band Pull-Aparts', prescription: '2 x 15 reps' },
-        { name: 'Plank Walkouts', prescription: '8 reps' },
-        { name: 'Push-Ups', prescription: '12 primer reps' },
+        { name: 'No gym lifting', prescription: 'CNS & muscle repair priority' },
+        { name: 'Casual Walking', prescription: '8,000–10,000 steps across the day' },
+        { name: 'Hip & Shoulder Mobility Stretching', prescription: '10 mins relaxed flow' },
+        { name: 'Daily Protein & Calorie Target', prescription: 'Keep daily protein (~170g) & calories identical to training days' },
       ],
       [
-        { name: 'Dead Bug TVA Brace + Stomach Vacuum', prescription: '12 reps + 2 x 20s vacuum' },
-        { name: 'External Rotations', prescription: '12 per arm' },
-        { name: 'Light Lateral Raises', prescription: '15 reps' },
-        { name: 'Wall Slides', prescription: '12 reps' },
+        { name: 'No gym lifting', prescription: 'CNS & muscle repair priority' },
+        { name: 'Casual Walking', prescription: '8,000–10,000 steps across the day' },
+        { name: 'Hip & Shoulder Mobility Stretching', prescription: '10 mins relaxed flow' },
+        { name: 'Daily Protein & Calorie Target', prescription: 'Keep daily protein (~170g) & calories identical to training days' },
       ],
       [
-        { name: 'Supine TVA Engagement & Stomach Vacuum', prescription: '3 x 20s holds' },
-        { name: 'Kettlebell Halos', prescription: '8 each side' },
-        { name: 'Scapular Push-Ups', prescription: '12 reps' },
-        { name: 'Torso Rotations', prescription: '20 reps' },
+        { name: 'No gym lifting', prescription: 'CNS & muscle repair priority' },
+        { name: 'Casual Walking', prescription: '8,000–10,000 steps across the day' },
+        { name: 'Hip & Shoulder Mobility Stretching', prescription: '10 mins relaxed flow' },
+        { name: 'Daily Protein & Calorie Target', prescription: 'Keep daily protein (~170g) & calories identical to training days' },
       ],
     ],
-    exerciseSlots: [
-      [
-        ex('Arnold Press (Standing)', 'Shoulders & Core', 'Brace glutes & TVA tight throughout press. Increase weight by 2.5kg at max reps.', '2-1-1-0', 60, 4, 12, 18),
-        ex('Seated Dumbbell Shoulder Press', 'Deltoids', 'Control 3s eccentric; zero back arch. Add 2.5kg when hitting 10 clean reps.', '3-1-1-0', 75, 4, 10, 22),
-        ex('Landmine Single-Arm Press', 'Shoulders & Core', 'Drive upward at 45° with stacked ribs. Increase load by 2.5kg at 12 reps.', '2-1-X-0', 60, 4, 12, 22.5),
-      ],
-      [
-        ex('Incline Dumbbell Press (30°)', 'Upper Chest Density', 'Full stretch across upper pecs; crisp drive up. Increase weight by 2.5kg at max reps.', '2-1-X-0', 75, 4, 10, 26),
-        ex('Incline Cable Press', 'Upper Chest', 'Keep tempo crisp and heart rate elevated. Add 2.5kg at 12 clean reps.', '2-1-1-0', 60, 4, 12, 22.5),
-        ex('Weighted Ring / Bar Dips', 'Chest & Triceps', 'Lean slightly forward; full lockout. Add 2.5kg belt load at 12 reps.', '2-1-1-0', 75, 4, 12, 12.5),
-      ],
-      [
-        ex('Dumbbell Lateral Raise (High Density)', '3D Shoulder Cap', 'Short 45s rest; increase weight when 15 crisp reps are met.', '2-0-1-0', 45, 4, 15, 10),
-        ex('Behind-Back Cable Lateral Raise', 'Side Delts', 'Continuous tension sweeping outward. Add 2.5kg at 15 clean reps.', '2-1-1-0', 45, 4, 15, 7.5),
-        ex('Upright Cable Row (Wide Grip)', 'Side & Rear Delts', 'Lead with elbows to sternum height. Increase stack by 2.5kg at 14 reps.', '2-1-1-0', 60, 3, 14, 27.5),
-      ],
-      [
-        ex('Cable Chest Cross-Over', 'Pec Definition', 'Sweep hands cleanly together with proud chest. Add 2.5kg at 15 clean reps.', '2-1-1-1', 45, 3, 15, 15),
-        ex('Low-to-High Cable Fly', 'Upper Chest', 'Sweep upward toward collarbones cleanly. Increase load by 2.5kg at 14 reps.', '2-1-1-1', 45, 3, 14, 15),
-        ex('Push-Up + Mountain Climbers', 'Chest & Cardio', '12 crisp push-ups straight into 20 climbers; add 2 push-ups weekly.', 'Athletic', 45, 3, 12, 0),
-      ],
-      [
-        ex('Rope Tricep Pushdown', 'Triceps', 'Spread rope apart smoothly at bottom. Increase stack by 2.5kg at 15 reps.', '2-1-1-1', 45, 3, 15, 25),
-        ex('Overhead Rope Tricep Extension', 'Tricep Long Head', 'Deep overhead stretch; strong lockout. Add 2.5kg at 14 clean reps.', '2-1-1-0', 45, 3, 14, 22.5),
-        ex('Bench / Bar Dip Finisher', 'Triceps', 'Crisp controlled reps to metabolic burn; add 2 reps weekly.', '2-0-1-0', 45, 3, 15, 0),
-      ],
-      [
-        ex('Incline Treadmill Sprint Intervals', 'Shred Finisher', '30s fast run / 30s recover at 6% incline; nudge speed weekly.', '30s Sprint', 45, 4, 1, 0),
-        ex('Battle Rope Alternating Waves', 'Conditioning', '30s maximal rhythm / 30s rest; add 1 round weekly.', '30s Work', 45, 4, 1, 0),
-        ex('TVA Stomach Vacuum + Hanging Knee Raise', 'Core Shred', 'Pair 20s vacuum holds with strict lower-ab curls.', '2-1-2-0', 45, 3, 14, 0),
-      ],
-    ],
+    exerciseSlots: [],
   },
+
+  // FRIDAY — Upper Body (Toji Specialization: Lats, Delts, Arms) + Abs A
   {
     dayIndex: 4,
     dayLabel: 'Fri',
     titleVariants: [
-      'Pull B: Lat Width, Rows & Conditioning',
-      'Pull B: Back Density, Rear Delts & Abs',
-      'Pull B: Pull-Up Power & Athletic Arms',
+      'Upper Body (Toji Specialization: Lats, Delts, Arms) + Abs A',
+      'Upper Body (Toji Specialization: Lats, Delts, Arms) + Abs A',
+      'Upper Body (Toji Specialization: Lats, Delts, Arms) + Abs A',
     ],
-    targetMuscle: 'Pull · Back, Rear Delts & Conditioning',
-    durationMin: 50,
+    targetMuscle: 'Lats, Delts, Arms & Abs A',
+    durationMin: 70,
     isRestDay: false,
     warmupTitleVariants: [
-      '5-Min TVA Vacuum & Pull Density Prep',
-      '5-Min Lat & Stomach Vacuum Activation',
-      '5-Min Thoracic Wake-Up',
+      'Warm-Up Session (6–8 mins) · Lats, Delts & Arms',
+      'Warm-Up Session (6–8 mins) · Lats, Delts & Arms',
+      'Warm-Up Session (6–8 mins) · Lats, Delts & Arms',
     ],
     warmupPools: [
       [
-        { name: 'TVA Rib-Tuck & Stomach Vacuum Hold', prescription: '3 x 20s holds' },
-        { name: 'Scapular Pulls', prescription: '10 reps' },
-        { name: 'Band Pull-Aparts', prescription: '2 x 15 reps' },
-        { name: 'Torso Rotations', prescription: '20 reps' },
+        { name: 'Arm Circles & Band Dislocations', prescription: '2 x 15 reps' },
+        { name: 'Scapular Pull-Ups', prescription: '2 x 10 reps' },
+        { name: 'External Shoulder Rotations', prescription: '2 x 12 reps/side' },
+        { name: 'Light Incline Press', prescription: '1–2 x 12 reps' },
       ],
       [
-        { name: 'Dead Bug TVA Brace + Stomach Vacuum', prescription: '12 reps + 2 x 20s vacuum' },
-        { name: 'Light Band Rows', prescription: '20 reps' },
-        { name: 'Kettlebell Swings (Light)', prescription: '15 reps' },
-        { name: 'Arm Circles', prescription: '30 seconds' },
+        { name: 'Arm Circles & Band Dislocations', prescription: '2 x 15 reps' },
+        { name: 'Scapular Pull-Ups', prescription: '2 x 10 reps' },
+        { name: 'External Shoulder Rotations', prescription: '2 x 12 reps/side' },
+        { name: 'Light Incline Press', prescription: '1–2 x 12 reps' },
       ],
       [
-        { name: 'Supine TVA Engagement & Stomach Vacuum', prescription: '3 x 20s holds' },
-        { name: 'Inverted Body Rows', prescription: '10 primer reps' },
-        { name: 'Inchworms', prescription: '6 reps' },
-        { name: 'High-Knee March', prescription: '45 seconds' },
+        { name: 'Arm Circles & Band Dislocations', prescription: '2 x 15 reps' },
+        { name: 'Scapular Pull-Ups', prescription: '2 x 10 reps' },
+        { name: 'External Shoulder Rotations', prescription: '2 x 12 reps/side' },
+        { name: 'Light Incline Press', prescription: '1–2 x 12 reps' },
       ],
     ],
     exerciseSlots: [
       [
-        ex('Weighted Pull-Up / Lat Pulldown', 'Back Width', 'Full overhead stretch; pull chest to bar. Increase weight by 2.5kg at max reps.', '2-1-1-0', 75, 4, 10, 60),
-        ex('Barbell Bent-Over Row', 'Back Thickness', 'Flat back at 45°, explosive pull to navel. Add 2.5kg when hitting 8 clean reps.', '2-0-X-0', 90, 4, 8, 70),
-        ex('Chest-Supported Dumbbell Row', 'Upper Back', 'Drive elbows high toward hips with 1s squeeze. Increase dumbbells by 2.5kg at 12 reps.', '2-1-1-1', 60, 4, 12, 24),
+        ex('Neutral-Grip Lat Pulldowns (or Weighted Chin-Ups)', 'Lats · Lower & Outer Sweep', 'Pull elbows vertically straight down toward waist; full stretch at top.', '2-1-1-0', 150, 3, 10, 60, '8–12 reps', '2–3 min'),
+        ex('Neutral-Grip Lat Pulldowns (or Weighted Chin-Ups)', 'Lats · Lower & Outer Sweep', 'Pull elbows vertically straight down toward waist; full stretch at top.', '2-1-1-0', 150, 3, 10, 60, '8–12 reps', '2–3 min'),
+        ex('Neutral-Grip Lat Pulldowns (or Weighted Chin-Ups)', 'Lats · Lower & Outer Sweep', 'Pull elbows vertically straight down toward waist; full stretch at top.', '2-1-1-0', 150, 3, 10, 60, '8–12 reps', '2–3 min'),
       ],
       [
-        ex('Single-Arm Kettlebell Row', 'Back & Core', 'Brace hips square while rowing smoothly. Increase bell weight at 12 clean reps.', '2-1-1-0', 60, 3, 12, 22),
-        ex('Neutral-Grip Lat Pulldown', 'Lower Lats', 'Drive elbows vertically downward cleanly. Add 2.5kg when hitting 12 reps.', '2-1-1-0', 60, 3, 12, 57.5),
-        ex('Straight-Arm Pulldown', 'Lats & Core', 'Sweep bar cleanly down to thighs. Increase stack by 2.5kg at 15 clean reps.', '2-1-1-1', 45, 3, 15, 25),
+        ex('Incline Machine or Dumbbell Press', 'Upper Chest & Front Delts', 'Drive upper chest smoothly upward without flaring elbows; 2s eccentric.', '2-1-1-0', 150, 3, 10, 28, '8–10 reps', '2–3 min'),
+        ex('Incline Machine or Dumbbell Press', 'Upper Chest & Front Delts', 'Drive upper chest smoothly upward without flaring elbows; 2s eccentric.', '2-1-1-0', 150, 3, 10, 28, '8–10 reps', '2–3 min'),
+        ex('Incline Machine or Dumbbell Press', 'Upper Chest & Front Delts', 'Drive upper chest smoothly upward without flaring elbows; 2s eccentric.', '2-1-1-0', 150, 3, 10, 28, '8–10 reps', '2–3 min'),
       ],
       [
-        ex('Rope Face Pulls', 'Rear Delts', 'Pull rope beside ears with external rotation. Increase stack by 2.5kg at 15 reps.', '2-1-1-1', 45, 4, 15, 20),
-        ex('Reverse Pec-Deck Fly', 'Posterior Delts', 'Sweep handles wide without shrugging. Add 2.5kg when hitting 15 reps.', '2-1-1-1', 45, 4, 15, 37.5),
-        ex('Dumbbell Shrug + Carry', 'Traps & Conditioning', '12 strict shrugs then 25m brisk carry. Increase weight by 2.5kg weekly.', 'Combo', 60, 3, 12, 26),
+        ex('Seated Cable Row (Wide Grip)', 'Upper & Mid-Back', 'Draw wide bar cleanly to lower chest/ribs squeezing upper back and rear delts.', '2-1-1-1', 120, 3, 12, 55, '10–12 reps', '2 min'),
+        ex('Seated Cable Row (Wide Grip)', 'Upper & Mid-Back', 'Draw wide bar cleanly to lower chest/ribs squeezing upper back and rear delts.', '2-1-1-1', 120, 3, 12, 55, '10–12 reps', '2 min'),
+        ex('Seated Cable Row (Wide Grip)', 'Upper & Mid-Back', 'Draw wide bar cleanly to lower chest/ribs squeezing upper back and rear delts.', '2-1-1-1', 120, 3, 12, 55, '10–12 reps', '2 min'),
       ],
       [
-        ex('Hammer Curl + EZ-Bar Curl', 'Athletic Arms', 'Short 45s rest for crisp arm definition. Increase weight by 2.5kg at 12 reps.', '2-1-1-0', 45, 3, 12, 16),
-        ex('Alternating Dumbbell Curl', 'Biceps', 'Control 2s descent without swaying torso. Add 2.5kg when hitting 14 clean reps.', '2-1-1-0', 45, 3, 14, 14),
-        ex('Cable Curl', 'Biceps', 'Full bottom stretch and 1s peak squeeze. Increase stack by 2.5kg at 14 reps.', '2-1-1-1', 45, 3, 14, 22.5),
+        ex('Cable Lateral Raises', 'Capped Side Delts', 'Maintain constant cable tension sweeping outward at 30°; avoid shrugging.', '2-1-1-0', 75, 4, 14, 7.5, '12–15 reps', '60–90 sec'),
+        ex('Cable Lateral Raises', 'Capped Side Delts', 'Maintain constant cable tension sweeping outward at 30°; avoid shrugging.', '2-1-1-0', 75, 4, 14, 7.5, '12–15 reps', '60–90 sec'),
+        ex('Cable Lateral Raises', 'Capped Side Delts', 'Maintain constant cable tension sweeping outward at 30°; avoid shrugging.', '2-1-1-0', 75, 4, 14, 7.5, '12–15 reps', '60–90 sec'),
       ],
       [
-        ex('Hanging Windshield Wiper / Leg Raise', 'Shredded Core', 'Control rotation smoothly without swinging; add 2 reps weekly.', '2-1-2-0', 45, 4, 12, 0),
-        ex('Cable Woodchop + Plank Hold', 'Rotational Core', 'Explosive pull across body; slow return. Increase stack by 2.5kg at 12 reps.', '2-1-2-0', 45, 3, 12, 20),
-        ex('Hollow-Body Flutter Kicks + TVA', 'Lower Abs', 'Keep lumbar spine glued flat to mat; add 5s work weekly.', '30s Work', 45, 4, 1, 0),
+        ex('Superset — EZ-Bar Curls + Overhead Tricep Extensions', 'Arms Superset · Biceps & Triceps', 'Complete 10–12 strict EZ-Bar Curls straight into 10–12 Overhead Tricep Extensions before resting.', '2-1-1-0', 90, 3, 12, 30, '10–12 reps each', '90 sec after superset'),
+        ex('Superset — EZ-Bar Curls + Overhead Tricep Extensions', 'Arms Superset · Biceps & Triceps', 'Complete 10–12 strict EZ-Bar Curls straight into 10–12 Overhead Tricep Extensions before resting.', '2-1-1-0', 90, 3, 12, 30, '10–12 reps each', '90 sec after superset'),
+        ex('Superset — EZ-Bar Curls + Overhead Tricep Extensions', 'Arms Superset · Biceps & Triceps', 'Complete 10–12 strict EZ-Bar Curls straight into 10–12 Overhead Tricep Extensions before resting.', '2-1-1-0', 90, 3, 12, 30, '10–12 reps each', '90 sec after superset'),
       ],
       [
-        ex('Rowing Machine 250m Sprints', 'Metabolic Finish', 'Explosive leg drive every stroke; lower 250m split weekly.', '250m', 45, 3, 1, 0),
-        ex('SkiErg / Battle Rope Finisher', 'Upper Conditioning', '30s hard pull / 30s recover; beat stroke output weekly.', '30s Work', 60, 4, 1, 0),
-        ex('Farmer Walk + Plank Superset', 'Core & Grip', '40m heavy walk into 30s hard plank. Increase dumbbell weight by 2.5kg weekly.', 'Combo', 45, 3, 1, 26),
+        ex('Weighted Cable Crunches (Abs A)', 'Core · Abs A', 'Curl spine downward toward knees on strong exhale; maintain steady tension.', '2-1-2-0', 75, 3, 12, 32.5, '10–15 reps', '60–90 sec'),
+        ex('Weighted Cable Crunches (Abs A)', 'Core · Abs A', 'Curl spine downward toward knees on strong exhale; maintain steady tension.', '2-1-2-0', 75, 3, 12, 32.5, '10–15 reps', '60–90 sec'),
+        ex('Weighted Cable Crunches (Abs A)', 'Core · Abs A', 'Curl spine downward toward knees on strong exhale; maintain steady tension.', '2-1-2-0', 75, 3, 12, 32.5, '10–15 reps', '60–90 sec'),
+      ],
+      [
+        ex('Hanging Leg/Knee Raises (Abs A)', 'Lower Abs · Abs A', 'Tilt pelvis upward cleanly at top without swinging legs with momentum.', '2-1-2-0', 75, 3, 12, 0, '10–15 reps', '60–90 sec'),
+        ex('Hanging Leg/Knee Raises (Abs A)', 'Lower Abs · Abs A', 'Tilt pelvis upward cleanly at top without swinging legs with momentum.', '2-1-2-0', 75, 3, 12, 0, '10–15 reps', '60–90 sec'),
+        ex('Hanging Leg/Knee Raises (Abs A)', 'Lower Abs · Abs A', 'Tilt pelvis upward cleanly at top without swinging legs with momentum.', '2-1-2-0', 75, 3, 12, 0, '10–15 reps', '60–90 sec'),
       ],
     ],
+    cardioFinisher: {
+      name: 'Incline Treadmill Walk',
+      duration: '15–20 mins',
+      details: '10–12% incline, 4.5–5.5 km/h',
+    },
   },
+
+  // SATURDAY — Lower Body + Core (Athletic Conditioning)
   {
     dayIndex: 5,
     dayLabel: 'Sat',
     titleVariants: [
-      'Legs B: RDLs, Split Squats & Conditioning',
-      'Legs B: Posterior Power & Athletic Engine',
-      'Legs B: Hamstrings, Lunges & Shred Finish',
+      'Lower Body + Core (Athletic Conditioning)',
+      'Lower Body + Core (Athletic Conditioning)',
+      'Lower Body + Core (Athletic Conditioning)',
     ],
-    targetMuscle: 'Legs · Hamstrings, Quads & Conditioning',
-    durationMin: 50,
+    targetMuscle: 'Lower Body, Calves & Abs B',
+    durationMin: 56,
     isRestDay: false,
     warmupTitleVariants: [
-      '5-Min TVA Vacuum & Lower Complex Primer',
-      '5-Min Dynamic Mobility & Stomach Vacuum',
-      '5-Min Kettlebell & Hip Warm-Up',
+      'Warm-Up Session (8 mins) · Lower Joints & Core Prep',
+      'Warm-Up Session (8 mins) · Lower Joints & Core Prep',
+      'Warm-Up Session (8 mins) · Lower Joints & Core Prep',
     ],
     warmupPools: [
       [
-        { name: 'TVA Rib-Tuck & Stomach Vacuum Hold', prescription: '3 x 20s holds' },
-        { name: 'Kettlebell Halos', prescription: '8 each side' },
-        { name: 'Goblet Squat Pry', prescription: '30s' },
-        { name: 'Inchworms', prescription: '6 reps' },
+        { name: 'Brisk Walk / Bike', prescription: '3–4 mins' },
+        { name: 'Walking Knee Hugs & Hip Openers', prescription: '2 x 10 reps/leg' },
+        { name: 'Bodyweight Lunges', prescription: '2 x 10 reps/leg' },
+        { name: 'Light Leg Press Warm-Up', prescription: '2 x 12 reps' },
       ],
       [
-        { name: 'Supine TVA Engagement & Stomach Vacuum', prescription: '3 x 20s holds' },
-        { name: 'World Greatest Stretch', prescription: '6 per side' },
-        { name: 'Single-Leg Hinge Reach', prescription: '8 per side' },
-        { name: 'High-Knee March', prescription: '45 seconds' },
+        { name: 'Brisk Walk / Bike', prescription: '3–4 mins' },
+        { name: 'Walking Knee Hugs & Hip Openers', prescription: '2 x 10 reps/leg' },
+        { name: 'Bodyweight Lunges', prescription: '2 x 10 reps/leg' },
+        { name: 'Light Leg Press Warm-Up', prescription: '2 x 12 reps' },
       ],
       [
-        { name: 'Dead Bug TVA Brace + Stomach Vacuum', prescription: '12 reps + 2 x 20s vacuum' },
-        { name: 'Jumping Jacks', prescription: '45 seconds' },
-        { name: '90/90 Hip Switches', prescription: '10 switches' },
-        { name: 'Ankle Rocks', prescription: '10 per side' },
+        { name: 'Brisk Walk / Bike', prescription: '3–4 mins' },
+        { name: 'Walking Knee Hugs & Hip Openers', prescription: '2 x 10 reps/leg' },
+        { name: 'Bodyweight Lunges', prescription: '2 x 10 reps/leg' },
+        { name: 'Light Leg Press Warm-Up', prescription: '2 x 12 reps' },
       ],
     ],
     exerciseSlots: [
       [
-        ex('Barbell Romanian Deadlift (RDL)', 'Hamstrings & Glutes', 'Slow 3s hip hinge; crisp lockout. Increase weight by 2.5kg when hitting max reps.', '3-1-1-0', 90, 4, 8, 85),
-        ex('Dumbbell Romanian Deadlift', 'Hamstrings & Glutes', 'Keep dumbbells gliding close to shins. Add 2.5kg at 10 clean reps.', '3-1-1-0', 75, 4, 10, 28),
-        ex('Kettlebell Swing', 'Posterior Power', 'Snap hips crisply; keep ribs down. Step up bell weight when 20 reps feel easy.', 'Explosive', 45, 4, 20, 22),
+        ex('Leg Press', 'Quads & Overall Legs', 'Control 3s descent into full knee flexion without lower back rounding off pad.', '3-1-1-0', 150, 3, 12, 130, '10–12 reps', '2–3 min'),
+        ex('Leg Press', 'Quads & Overall Legs', 'Control 3s descent into full knee flexion without lower back rounding off pad.', '3-1-1-0', 150, 3, 12, 130, '10–12 reps', '2–3 min'),
+        ex('Leg Press', 'Quads & Overall Legs', 'Control 3s descent into full knee flexion without lower back rounding off pad.', '3-1-1-0', 150, 3, 12, 130, '10–12 reps', '2–3 min'),
       ],
       [
-        ex('Bulgarian Split Squat', 'Quads & Glutes', '3s controlled lower; drive hard through front heel. Increase by 2.5kg at max reps.', '3-1-1-0', 75, 3, 10, 18),
-        ex('Walking Dumbbell Lunge', 'Leg Conditioning', 'Smooth upright torso step by step. Add 2.5kg when hitting 14 clean steps.', '2-0-1-0', 60, 3, 14, 14),
-        ex('Barbell Front Squat / Goblet Squat', 'Quads & Core', 'Stay upright; full depth cleanly. Increase weight by 2.5kg at 10 reps.', '3-1-1-0', 90, 4, 10, 70),
+        ex('Bulgarian Split Squats (or Walking Lunges)', 'Unilateral Quads & Glutes', 'Control 3s descent; drive strongly through full lead foot with upright posture.', '3-1-1-0', 120, 3, 10, 18, '10 reps/leg', '2 min'),
+        ex('Bulgarian Split Squats (or Walking Lunges)', 'Unilateral Quads & Glutes', 'Control 3s descent; drive strongly through full lead foot with upright posture.', '3-1-1-0', 120, 3, 10, 18, '10 reps/leg', '2 min'),
+        ex('Bulgarian Split Squats (or Walking Lunges)', 'Unilateral Quads & Glutes', 'Control 3s descent; drive strongly through full lead foot with upright posture.', '3-1-1-0', 120, 3, 10, 18, '10 reps/leg', '2 min'),
       ],
       [
-        ex('Lying Leg Curl', 'Hamstrings', '3s controlled descent; 1s squeeze. Increase pin by 2.5kg at 12 clean reps.', '3-1-1-0', 60, 3, 12, 42.5),
-        ex('Seated Leg Curl', 'Hamstrings', 'Full top stretch; smooth return. Add 2.5kg when hitting 12 clean reps.', '3-1-1-1', 60, 3, 12, 47.5),
-        ex('Leg Extension', 'Quad Separation', 'Short 45s rest; 1s top lockout. Increase stack by 2.5kg at 15 reps.', '2-1-1-1', 45, 3, 15, 50),
+        ex('Lying Leg Curls', 'Hamstrings', 'Keep hips pressed flat into bench; squeeze 1s at peak contraction.', '3-1-1-1', 75, 3, 12, 42.5, '10–12 reps', '60–90 sec'),
+        ex('Lying Leg Curls', 'Hamstrings', 'Keep hips pressed flat into bench; squeeze 1s at peak contraction.', '3-1-1-1', 75, 3, 12, 42.5, '10–12 reps', '60–90 sec'),
+        ex('Lying Leg Curls', 'Hamstrings', 'Keep hips pressed flat into bench; squeeze 1s at peak contraction.', '3-1-1-1', 75, 3, 12, 42.5, '10–12 reps', '60–90 sec'),
       ],
       [
-        ex('Standing Calf Raise', 'Calves', 'Full bottom stretch, crisp pause. Increase weight by 2.5kg at 16 clean reps.', '2-2-1-1', 45, 3, 16, 55),
-        ex('Seated Calf Raise', 'Soleus', '2s bottom stretch without bouncing. Add 2.5kg at 16 clean reps.', '2-2-1-1', 45, 3, 16, 42.5),
-        ex('Jump Rope Conditioning', 'Ankle Power & Shred', '60s crisp rhythmic jumps; add 10s work weekly.', '60s Work', 45, 3, 1, 0),
+        ex('Standing Calf Raises', 'Calves', 'Full 2s stretch at bottom before pressing strongly up through balls of feet.', '2-2-1-1', 60, 4, 14, 55, '12–15 reps', '60 sec'),
+        ex('Standing Calf Raises', 'Calves', 'Full 2s stretch at bottom before pressing strongly up through balls of feet.', '2-2-1-1', 60, 4, 14, 55, '12–15 reps', '60 sec'),
+        ex('Standing Calf Raises', 'Calves', 'Full 2s stretch at bottom before pressing strongly up through balls of feet.', '2-2-1-1', 60, 4, 14, 55, '12–15 reps', '60 sec'),
       ],
       [
-        ex('Mountain Climber Sprints', 'Conditioning & Abs', '30s fast drive keeping shoulders stacked; add 5s work weekly.', '30s Work', 45, 4, 1, 0),
-        ex('V-Up + Plank Finisher', 'Core Definition', '15 crisp V-ups straight into 30s plank; add 2 V-ups weekly.', 'Controlled', 45, 3, 15, 0),
-        ex('TVA Stomach Vacuum + Dead Bug', 'Waistline Control', 'Full exhale drawing navel inward; extend hold by 5s weekly.', '3-1-2-0', 45, 3, 12, 0),
+        ex('Ab Wheel Rollouts (Abs B)', 'Core · Abs B', 'Keep ribs tucked down and glutes squeezed; extend only while core stays rigid.', '3-1-1-0', 75, 3, 12, 0, '10–12 reps', '60–90 sec'),
+        ex('Ab Wheel Rollouts (Abs B)', 'Core · Abs B', 'Keep ribs tucked down and glutes squeezed; extend only while core stays rigid.', '3-1-1-0', 75, 3, 12, 0, '10–12 reps', '60–90 sec'),
+        ex('Ab Wheel Rollouts (Abs B)', 'Core · Abs B', 'Keep ribs tucked down and glutes squeezed; extend only while core stays rigid.', '3-1-1-0', 75, 3, 12, 0, '10–12 reps', '60–90 sec'),
       ],
       [
-        ex('Assault Bike 10-Min Tempo Finish', 'Aerobic Shred', 'Keep steady high wattage throughout finish; beat calorie target weekly.', '10 Mins', 60, 1, 10, 0),
-        ex('Barbell / Dumbbell Thruster', 'Legs, Delts & Engine', 'Use squat drive directly into overhead lockout. Add 2.5kg at 10 clean reps.', 'Athletic', 75, 4, 10, 40),
-        ex('Incline Treadmill Power Walk', 'Step & Calorie Floor', '10 mins at 8% incline; nudge pace upward every week.', '10 Mins', 60, 1, 10, 0),
+        ex('Stomach Vacuums (Abs B)', 'Inner Waist · TVA', 'Exhale completely and draw stomach inward tightly for 20–30 sec per set.', '20–30s Hold', 45, 3, 25, 0, '20–30 sec hold', '45 sec'),
+        ex('Stomach Vacuums (Abs B)', 'Inner Waist · TVA', 'Exhale completely and draw stomach inward tightly for 20–30 sec per set.', '20–30s Hold', 45, 3, 25, 0, '20–30 sec hold', '45 sec'),
+        ex('Stomach Vacuums (Abs B)', 'Inner Waist · TVA', 'Exhale completely and draw stomach inward tightly for 20–30 sec per set.', '20–30s Hold', 45, 3, 25, 0, '20–30 sec hold', '45 sec'),
       ],
     ],
   },
+
+  // SUNDAY — Rest Day 2 (Full Recovery & Prep)
   {
     dayIndex: 6,
     dayLabel: 'Sun',
     titleVariants: [
-      'Day 7: Active Recovery & Step Floor',
-      'Day 7: Complete CNS Reset',
-      'Day 7: Outdoor Recovery Walk',
+      'Rest Day 2 (Full Recovery & Prep)',
+      'Rest Day 2 (Full Recovery & Prep)',
+      'Rest Day 2 (Full Recovery & Prep)',
     ],
-    targetMuscle: 'Rest & Mobility',
-    durationMin: 25,
+    targetMuscle: 'Full Recovery & Weekly Prep',
+    durationMin: 30,
     isRestDay: true,
     warmupTitleVariants: [
-      '5-Min TVA Breath & Recovery Stretch',
-      '5-Min Joint Decompression',
-      '5-Min Calm Breathwork',
+      'Recovery Checklist',
+      'Recovery Checklist',
+      'Recovery Checklist',
     ],
     warmupPools: [
       [
-        { name: 'Supine TVA Stomach Vacuum Breath', prescription: '3 x 20s holds' },
-        { name: 'Pigeon Hip Opener', prescription: '60s per side' },
-        { name: 'Chest Doorway Stretch', prescription: '45s' },
+        { name: 'Complete gym rest', prescription: 'Zero heavy lifting; full systemic reset' },
+        { name: 'Sleep: 8+ hours priority', prescription: 'Lock in deep overnight recovery' },
+        { name: 'Light casual walk', prescription: 'Gentle outdoor daylight walk for circulation' },
+        { name: 'Weekly meal prep (chicken/eggs) & weight trend check', prescription: 'Prep protein staples and review weekly average weight' },
       ],
       [
-        { name: 'Box Breathing + TVA Draw-In', prescription: '4 cycles' },
-        { name: 'Thoracic Foam Roll', prescription: '60s' },
-        { name: 'Hamstring Stretch', prescription: '45s per leg' },
+        { name: 'Complete gym rest', prescription: 'Zero heavy lifting; full systemic reset' },
+        { name: 'Sleep: 8+ hours priority', prescription: 'Lock in deep overnight recovery' },
+        { name: 'Light casual walk', prescription: 'Gentle outdoor daylight walk for circulation' },
+        { name: 'Weekly meal prep (chicken/eggs) & weight trend check', prescription: 'Prep protein staples and review weekly average weight' },
       ],
       [
-        { name: 'Seated Stomach Vacuum Holds', prescription: '3 x 20s holds' },
-        { name: 'Dead Hang', prescription: '30s' },
-        { name: 'Quad Stretch', prescription: '45s per leg' },
+        { name: 'Complete gym rest', prescription: 'Zero heavy lifting; full systemic reset' },
+        { name: 'Sleep: 8+ hours priority', prescription: 'Lock in deep overnight recovery' },
+        { name: 'Light casual walk', prescription: 'Gentle outdoor daylight walk for circulation' },
+        { name: 'Weekly meal prep (chicken/eggs) & weight trend check', prescription: 'Prep protein staples and review weekly average weight' },
       ],
     ],
-    exerciseSlots: [
-      [
-        ex('Outdoor Daylight Walk', 'Active Rest', 'Hit 10.5k step floor easily and sleep 8.0+ hrs.', 'Easy', 60, 1, 25, 0),
-        ex('Evening Mobility Walk', 'CNS Reset', 'Unplug and recharge for Monday Push A.', 'Easy', 60, 1, 25, 0),
-        ex('Light Stretch & Walk', 'Recovery', 'Gentle movement to refresh joints.', 'Easy', 60, 1, 20, 0),
-      ],
-    ],
+    exerciseSlots: [],
   },
 ];
 
@@ -3083,7 +3108,14 @@ export function buildVariedSplit(
       const pickIdx = (seed + slotIdx) % slot.length;
       const chosen = slot[pickIdx];
       const scaledWeight = roundWeight(chosen.baseWeightKg * scale);
-      const repDelta = seed % 3 === 1 ? 2 : seed % 3 === 2 && chosen.targetReps > 8 ? -1 : 0;
+      const repDelta =
+        chosen.repRange
+          ? 0
+          : seed % 3 === 1
+            ? 2
+            : seed % 3 === 2 && chosen.targetReps > 8
+              ? -1
+              : 0;
       const reps = Math.max(1, chosen.targetReps + repDelta);
 
       const exId = `d${day.dayIndex}-v${seed}-e${slotIdx}`;
@@ -3094,6 +3126,8 @@ export function buildVariedSplit(
         cue: chosen.cue,
         tempo: chosen.tempo,
         restSeconds: chosen.restSeconds,
+        repRange: chosen.repRange,
+        restLabel: chosen.restLabel,
         sets: makeSets(chosen.setsCount, scaledWeight, reps, exId),
       };
 
@@ -3110,8 +3144,12 @@ export function buildVariedSplit(
           cleanInstruction.includes('end') ||
           cleanInstruction.includes('finish') ||
           cleanInstruction.includes('include'));
+      const alreadyHasCardioWalk =
+        day.cardioFinisher?.name.toLowerCase().includes('walk') ||
+        day.cardioFinisher?.name.toLowerCase().includes('treadmill');
       if (
         wantsWalking &&
+        !alreadyHasCardioWalk &&
         !exercises.some((e) => {
           const lower = e.name.toLowerCase();
           return lower.includes('walk') || lower.includes('treadmill');
@@ -3140,6 +3178,9 @@ export function buildVariedSplit(
       warmupTitle,
       warmupDrills,
       exercises,
+      cardioFinisher: day.cardioFinisher
+        ? { ...day.cardioFinisher, completed: false }
+        : undefined,
       completedToday: false,
     };
   });

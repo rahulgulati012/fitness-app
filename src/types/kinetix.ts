@@ -54,7 +54,16 @@ export interface ExercisePlan {
   cue: string;
   tempo: string;
   restSeconds: number;
+  repRange?: string;
+  restLabel?: string;
   sets: SetLog[];
+}
+
+export interface CardioFinisher {
+  name: string;
+  duration: string;
+  details: string;
+  completed?: boolean;
 }
 
 export interface WorkoutDay {
@@ -67,6 +76,7 @@ export interface WorkoutDay {
   warmupTitle: string;
   warmupDrills: WarmupDrill[];
   exercises: ExercisePlan[];
+  cardioFinisher?: CardioFinisher;
   completedToday?: boolean;
 }
 

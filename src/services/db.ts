@@ -72,8 +72,8 @@ export const MALE_GOALS: {
   },
   {
     title: 'Athletic Shred',
-    subtitle: '6-day Push/Pull/Legs explosive strength paired with conditioning & core shred.',
-    focus: '10.5k step floor · PPL compounds, metabolic finishers & TVA bracing',
+    subtitle: '7-day Toji Fushiguro specialization: Push, Pull, Legs, Upper & 2 Active Recovery days.',
+    focus: 'Upper chest, lat V-taper, capped delts, arms, Abs A/B & incline treadmill cardio',
   },
 ];
 
@@ -525,9 +525,16 @@ function hydrateLegacyUser(u: UserProfile): { user: UserProfile; changed: boolea
     changed = true;
   }
 
-  // Auto-migrate existing saved splits so every training day has strictly 6 exercises (or rebuild if goal/gender mismatched)
+  // Auto-upgrade legacy splits (missing 6 exercises or pre-Toji Athletic Shred split)
+  const isLegacyPreTojiShred =
+    next.gender === 'male' &&
+    next.goal === 'Athletic Shred' &&
+    next.blueprintSource !== 'gemini-2.5-flash' &&
+    (!next.split?.[3]?.isRestDay || !next.split?.[0]?.cardioFinisher);
+
   const needsSixExerciseUpgrade =
     goalWasMismatched ||
+    isLegacyPreTojiShred ||
     !Array.isArray(next.split) ||
     next.split.length !== 7 ||
     next.split.some((day) => !day.isRestDay && (!Array.isArray(day.exercises) || day.exercises.length < 6));
@@ -846,6 +853,23 @@ export const db = {
               warmupDrills: day.warmupDrills.map((d) =>
                 d.id === drillId ? { ...d, completed: !d.completed } : d
               ),
+            }
+      ),
+    }));
+  },
+
+  toggleCardioFinisher(userId: string, dayIndex: number): UserProfile | null {
+    return this.updateUser(userId, (u) => ({
+      ...u,
+      split: u.split.map((day) =>
+        day.dayIndex !== dayIndex || !day.cardioFinisher
+          ? day
+          : {
+              ...day,
+              cardioFinisher: {
+                ...day.cardioFinisher,
+                completed: !day.cardioFinisher.completed,
+              },
             }
       ),
     }));

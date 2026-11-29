@@ -26,10 +26,17 @@ interface RawDayTemplate {
     cue: string;
     tempo: string;
     restSeconds: number;
+    repRange?: string;
+    restLabel?: string;
     setsCount: number;
     targetReps: number;
     suggestedWeightKg: number;
   }[];
+  cardioFinisher?: {
+    name: string;
+    duration: string;
+    details: string;
+  };
 }
 
 function makeSets(setsCount: number, weightKg: number, reps: number, prefix: string): SetLog[] {
@@ -59,6 +66,8 @@ function hydrateSplit(
           cue: e.cue,
           tempo: e.tempo || '2-0-1-0',
           restSeconds: typeof e.restSeconds === 'number' ? e.restSeconds : 60,
+          repRange: e.repRange,
+          restLabel: e.restLabel,
           sets: makeSets(
             Math.max(1, Math.round(e.setsCount || 3)),
             Math.max(0, Number(e.suggestedWeightKg) || 0),
@@ -72,7 +81,11 @@ function hydrateSplit(
     const finalExercises =
       mappedExercises.length > 0
         ? mappedExercises
-        : (fallbackDay?.exercises ?? []).slice(0, d.isRestDay ? 1 : 6);
+        : (fallbackDay?.exercises ?? []).slice(0, d.isRestDay ? 0 : 6);
+
+    const cardioFinisher = d.cardioFinisher
+      ? { ...d.cardioFinisher, completed: false }
+      : undefined;
 
     return {
       dayIndex: typeof d.dayIndex === 'number' ? d.dayIndex : mapIdx,
@@ -81,7 +94,7 @@ function hydrateSplit(
       targetMuscle: d.targetMuscle || fallbackDay?.targetMuscle || 'Full Body',
       durationMin: typeof d.durationMin === 'number' ? d.durationMin : 50,
       isRestDay: Boolean(d.isRestDay),
-      warmupTitle: d.warmupTitle || fallbackDay?.warmupTitle || '5-Min Activation Warm-Up',
+      warmupTitle: d.warmupTitle || fallbackDay?.warmupTitle || 'Warm-Up Session',
       warmupDrills: (Array.isArray(d.warmupDrills) ? d.warmupDrills : []).map(
         (w, idx): WarmupDrill => ({
           id: `d${d.dayIndex}-v${variationSeed}-w${idx}`,
@@ -91,6 +104,7 @@ function hydrateSplit(
         })
       ),
       exercises: finalExercises,
+      cardioFinisher,
     };
   });
 }

@@ -180,7 +180,16 @@ CRITICAL EXECUTION MANDATE:
 
     const splitRule =
       body.gender === "male"
-        ? `2. BASELINE MALE 6-DAY PUSH/PULL/LEGS (PPL) SPLIT (unless USER'S CUSTOM REQUEST asks to restructure it):
+        ? body.goal === "Athletic Shred"
+          ? `2. BASELINE MALE 7-DAY "ATHLETIC SHRED" (TOJI FUSHIGURO PHYSIQUE) SPLIT (unless USER'S CUSTOM REQUEST asks to restructure it):
+   - Mon (dayIndex 0, isRestDay: false): Push (Upper Chest, Capped Delts, Triceps) + Abs A — 6–8 min Warm-Up Session, Incline DB Press (3x8-10), Weighted Dips (3x8-12), Lateral Raises (4x12-15), Overhead Cable Tricep Ext (3x10-12), Cable Tricep Pushdowns (3x10-12), Weighted Cable Crunches (3x10-15), Hanging Leg/Knee Raises (3x10-15), plus Cardio Finisher (Incline Treadmill Walk 15-20 mins).
+   - Tue (dayIndex 1, isRestDay: false): Pull (Back Width, Traps, Rear Delts, Arms) — 6–8 min Warm-Up Session, Pull-Ups/Wide-Grip Lat Pulldowns (4x8-12), Chest-Supported/T-Bar Row (3x8-10), Single-Arm Lat Pulldown/Pullover (3x10-12), Heavy DB Shrugs (3x12-15), Face Pulls/Rear Delt Fly (3x12-15), Incline DB Curls (3x10-12), Hammer Curls (3x10-12), plus Cardio Finisher (Incline Treadmill Walk 15-20 mins).
+   - Wed (dayIndex 2, isRestDay: false): Legs (Quads, Hamstrings, Calves) + Abs B — 8 min Warm-Up Session, Barbell/Hack Squat (3x8-10), RDL (3x8-10), Leg Extension (3x12-15), Seated/Lying Leg Curl (3x10-12), Standing Calf Raises (4x12-15), Ab Wheel Rollouts (3x10-12), Stomach Vacuums (3x20-30s hold).
+   - Thu (dayIndex 3, isRestDay: true): Rest Day 1 (Active Recovery) — Recovery Checklist (no gym lifting, 8k-10k casual walk, 10 min hip/shoulder mobility, keep ~170g daily protein & calories).
+   - Fri (dayIndex 4, isRestDay: false): Upper Body (Specialization: Lats, Delts, Arms) + Abs A — 6–8 min Warm-Up Session, Neutral-Grip Lat Pulldowns (3x8-12), Incline Machine/DB Press (3x8-10), Wide-Grip Seated Cable Row (3x10-12), Cable Lateral Raises (4x12-15), Superset EZ-Bar Curls + Overhead Tricep Extensions (3x10-12 each), Weighted Cable Crunches (3x10-15), Hanging Leg/Knee Raises (3x10-15), plus Cardio Finisher (Incline Treadmill Walk 15-20 mins).
+   - Sat (dayIndex 5, isRestDay: false): Lower Body + Core (Athletic Conditioning) — 8 min Warm-Up Session, Leg Press (3x10-12), Bulgarian Split Squats/Lunges (3x10/leg), Lying Leg Curls (3x10-12), Standing Calf Raises (4x12-15), Ab Wheel Rollouts (3x10-12), Stomach Vacuums (3x20-30s hold).
+   - Sun (dayIndex 6, isRestDay: true): Rest Day 2 (Full Recovery & Prep) — Recovery Checklist (complete gym rest, 8+ hrs sleep, light casual walk, weekly meal prep & weight trend check).`
+          : `2. BASELINE MALE 6-DAY PUSH/PULL/LEGS (PPL) SPLIT (unless USER'S CUSTOM REQUEST asks to restructure it):
    - Mon (dayIndex 0, isRestDay: false): Push A — upper chest density (Incline Dumbbell Press / Incline Barbell Press), shoulder capping (Overhead Press, Lateral Raises), triceps.
    - Tue (dayIndex 1, isRestDay: false): Pull A — lat width (Weighted/Wide-Grip Pull-Ups, Lat Pulldown), upper/mid-back rows, rear delts, biceps.
    - Wed (dayIndex 2, isRestDay: false): Legs A — Barbell Squats, Romanian Deadlifts (RDLs), leg curls/extensions, calves, core.

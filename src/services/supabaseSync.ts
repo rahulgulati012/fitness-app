@@ -103,6 +103,7 @@ interface CompletedExercisesSnapshot {
   dayIndex?: number;
   completedSetIds?: string[];
   completedWarmupIds?: string[];
+  cardioFinisherCompleted?: boolean;
   setValues?: Record<string, { weightKg: number; reps: number }>;
 }
 
@@ -196,7 +197,15 @@ function extractCompletedExercisesPayload(
         ? user.currentSplitDay
         : getTodaySplitDayIndex();
   const day = user.split[dayIdx] ?? user.split[getTodaySplitDayIndex()] ?? user.split[0];
-  if (!day) return { dayIndex: dayIdx, completedSetIds: [], completedWarmupIds: [], setValues: {} };
+  if (!day) {
+    return {
+      dayIndex: dayIdx,
+      completedSetIds: [],
+      completedWarmupIds: [],
+      cardioFinisherCompleted: false,
+      setValues: {},
+    };
+  }
 
   const completedWarmupIds = day.warmupDrills.filter((w) => w.completed).map((w) => w.id);
   const completedSetIds: string[] = [];
@@ -213,6 +222,7 @@ function extractCompletedExercisesPayload(
     dayIndex: day.dayIndex,
     completedSetIds,
     completedWarmupIds,
+    cardioFinisherCompleted: Boolean(day.cardioFinisher?.completed),
     setValues,
   };
 }
@@ -237,6 +247,7 @@ function applyTodayCompletedExercises(
   const completedWarmupSet = new Set<string>(
     isObj && Array.isArray(snap.completedWarmupIds) ? snap.completedWarmupIds : []
   );
+  const cardioDone = isObj ? Boolean(snap.cardioFinisherCompleted) : false;
   const setValues = isObj && snap.setValues ? snap.setValues : {};
 
   return split.map((day) => {
@@ -247,6 +258,12 @@ function applyTodayCompletedExercises(
     return {
       ...day,
       completedToday: isToday && todayRow.workout_completed ? true : day.completedToday,
+      cardioFinisher: day.cardioFinisher
+        ? {
+            ...day.cardioFinisher,
+            completed: isTarget && cardioDone ? true : day.cardioFinisher.completed,
+          }
+        : undefined,
       warmupDrills: isTarget
         ? day.warmupDrills.map((w) => ({
             ...w,
@@ -290,10 +307,19 @@ function mapSupabaseRowsToUserProfile(
 
   const hasSavedWorkoutJson =
     Array.isArray(plan?.workout_json) && plan.workout_json.length > 0;
+  const savedSplit = hasSavedWorkoutJson ? (plan!.workout_json as WorkoutDay[]) : null;
+  const isLegacyPreTojiShredPlan = Boolean(
+    savedSplit &&
+      gender === 'male' &&
+      goal === 'Athletic Shred' &&
+      !savedSplit[3]?.isRestDay &&
+      savedSplit[0]?.title?.startsWith('Push A:')
+  );
 
-  const baseSplit = hasSavedWorkoutJson
-    ? (plan!.workout_json as WorkoutDay[])
-    : buildVariedSplit(gender, goal, weightKg, Math.max(0, planVersion - 1));
+  const baseSplit =
+    savedSplit && !isLegacyPreTojiShredPlan
+      ? savedSplit
+      : buildVariedSplit(gender, goal, weightKg, Math.max(0, planVersion - 1));
 
   const vibe: MotivationVibe = scopedCache?.schedule.vibe || 'Confident & Indulging';
   const quotes =
@@ -461,7 +487,7 @@ function mapSupabaseRowsToUserProfile(
     createdAt: profile.created_at || scopedCache?.createdAt || new Date().toISOString(),
   };
 
-  if (options?.allowBackfillMissingPlan && !hasSavedWorkoutJson) {
+  if (options?.allowBackfillMissingPlan && (!hasSavedWorkoutJson || isLegacyPreTojiShredPlan)) {
     void syncUserPlanToSupabase(mapped);
   }
 

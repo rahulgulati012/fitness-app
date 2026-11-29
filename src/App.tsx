@@ -234,11 +234,7 @@ export default function App() {
     const applyHydratedUser = (cloudUser: UserProfile) => {
       setUsers(db.getUsers());
       setActiveUser(cloudUser);
-      setSelectedWorkoutDay(
-        typeof cloudUser.currentSplitDay === 'number'
-          ? cloudUser.currentSplitDay
-          : getTodaySplitDayIndex()
-      );
+      setSelectedWorkoutDay(getTodaySplitDayIndex());
       setViewMode('app');
     };
 
@@ -394,11 +390,7 @@ export default function App() {
         setSupabaseErrorBanner(res.error);
       }
       syncUsers(res.user);
-      setSelectedWorkoutDay(
-        typeof res.user.currentSplitDay === 'number'
-          ? res.user.currentSplitDay
-          : getTodaySplitDayIndex()
-      );
+      setSelectedWorkoutDay(getTodaySplitDayIndex());
       setActiveTab('home');
       setViewMode('app');
       void checkSupabaseConnection().then((status) => {
@@ -699,6 +691,17 @@ export default function App() {
                         syncDailyLogToSupabase(updated, dayIdx),
                       ]);
                       trackWriteResult(planRes.ok ? logRes : planRes, 'warmup checklist');
+                    }
+                  }}
+                  onToggleCardioFinisher={async (dayIdx) => {
+                    const updated = db.toggleCardioFinisher(activeUser.id, dayIdx);
+                    syncUsers(updated);
+                    if (updated) {
+                      const [planRes, logRes] = await Promise.all([
+                        syncUserPlanToSupabase(updated),
+                        syncDailyLogToSupabase(updated, dayIdx),
+                      ]);
+                      trackWriteResult(planRes.ok ? logRes : planRes, 'cardio finisher');
                     }
                   }}
                   onUpdateSet={async (dayIdx, exId, setId, patch) => {

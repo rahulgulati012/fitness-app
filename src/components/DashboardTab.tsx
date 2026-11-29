@@ -186,11 +186,17 @@ export function DashboardTab({
               border: `1px solid ${theme.borderAccent}`,
             }}
           >
-            {user.dailyLog.workoutCompleted
-              ? 'Session Complete'
-              : warmupPrimed
-                ? 'Warm-Up Primed'
-                : `Warm-Up ${warmupDoneCount}/${warmupTotal}`}
+            {todayWorkout.isRestDay
+              ? user.dailyLog.workoutCompleted
+                ? 'Recovery Logged'
+                : warmupPrimed
+                  ? 'Checklist Done'
+                  : `Recovery ${warmupDoneCount}/${warmupTotal}`
+              : user.dailyLog.workoutCompleted
+                ? 'Session Complete'
+                : warmupPrimed
+                  ? 'Warm-Up Primed'
+                  : `Warm-Up ${warmupDoneCount}/${warmupTotal}`}
           </span>
         </div>
 
@@ -203,7 +209,15 @@ export function DashboardTab({
             boxShadow: `0 8px 24px ${theme.glow}`,
           }}
         >
-          <span>{user.dailyLog.workoutCompleted ? 'Review Session' : 'Start Session'}</span>
+          <span>
+            {todayWorkout.isRestDay
+              ? user.dailyLog.workoutCompleted
+                ? 'Review Recovery'
+                : 'Open Recovery Checklist'
+              : user.dailyLog.workoutCompleted
+                ? 'Review Session'
+                : 'Start Session'}
+          </span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </section>
