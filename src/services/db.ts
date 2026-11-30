@@ -44,8 +44,8 @@ export const FEMALE_GOALS: {
 }[] = [
   {
     title: 'Hourglass & Glute Sculpt',
-    subtitle: '6-day calorie deficit blueprint with glutes, hamstrings, pull, quads, core & LISS treadmill.',
-    focus: 'Hip thrusts, RDLs, lat pulldowns, quads, TVA core & daily incline treadmill',
+    subtitle: '5-day (3 Lower / 2 Upper) glute-biased split + Active Recovery cardio & deep core.',
+    focus: 'Hip thrusts, RDLs, Bulgarian splits, lat taper, shoulder cap & Zone 2 finishers',
   },
   {
     title: 'Athletic & Toned',
@@ -529,19 +529,33 @@ function hydrateLegacyUser(u: UserProfile): { user: UserProfile; changed: boolea
     changed = true;
   }
 
-  // Auto-upgrade legacy splits (missing 6 exercises or pre-Toji Athletic Shred split)
+  // Auto-upgrade legacy splits (missing exercises, pre-Toji Shred, or legacy Hourglass template)
   const isLegacyPreTojiShred =
     next.gender === 'male' &&
     next.goal === 'Athletic Shred' &&
     next.blueprintSource !== 'gemini-2.5-flash' &&
     (!next.split?.[3]?.isRestDay || !next.split?.[0]?.cardioFinisher);
 
+  const isLegacyHourglassPlan =
+    next.gender === 'female' &&
+    next.goal === 'Hourglass & Glute Sculpt' &&
+    next.blueprintSource !== 'gemini-2.5-flash' &&
+    (next.split?.[0]?.exercises?.[0]?.name === 'Warm Up' ||
+      !next.split?.[0]?.title?.startsWith('Lower A: Glutes, Hamstrings & Abs') ||
+      (next.split?.[3]?.exercises?.length ?? 0) !== 3);
+
   const needsSixExerciseUpgrade =
     goalWasMismatched ||
     isLegacyPreTojiShred ||
+    isLegacyHourglassPlan ||
     !Array.isArray(next.split) ||
     next.split.length !== 7 ||
-    next.split.some((day) => !day.isRestDay && (!Array.isArray(day.exercises) || day.exercises.length < 6));
+    next.split.some((day) => {
+      if (day.isRestDay) return false;
+      const minExercises =
+        next.goal === 'Hourglass & Glute Sculpt' && day.dayIndex === 3 ? 3 : 6;
+      return !Array.isArray(day.exercises) || day.exercises.length < minExercises;
+    });
 
   if (needsSixExerciseUpgrade) {
     const prevDoneByDay = new Map<number, boolean>(

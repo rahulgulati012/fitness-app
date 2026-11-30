@@ -199,15 +199,14 @@ CRITICAL EXECUTION MANDATE:
    - Sun (dayIndex 6, isRestDay: true): Active Recovery & TVA Mobility.
    - Tailor exercise selection and intensity specifically to "${body.goal}".`
         : body.goal === "Hourglass & Glute Sculpt"
-        ? `2. BASELINE FEMALE 6-DAY CALORIE DEFICIT BLUEPRINT ("Hourglass & Glute Sculpt", unless USER'S CUSTOM REQUEST asks to restructure it):
-   - Every day MUST start with a first exercise named "Warm Up" (mobility & TVA activation) and end with a final exercise named "Treadmill" (LISS incline walk).
-   - Mon (dayIndex 0, isRestDay: false): 1 Warm Up, 5 Glutes & Hamstrings exercises, 1 Core exercise, 1 Treadmill (8 total).
-   - Tue (dayIndex 1, isRestDay: false): 1 Warm Up, 5 Pull exercises (back/rear delts/biceps), 1 Core exercise, 1 Treadmill (8 total).
-   - Wed (dayIndex 2, isRestDay: false): 1 Warm Up, 5 Pull exercises (back/rear delts/biceps), 1 Core exercise, 1 Treadmill (8 total).
-   - Thu (dayIndex 3, isRestDay: false): 1 Warm Up, 5 Quads exercises, 1 Core exercise, 1 Treadmill (8 total).
-   - Fri (dayIndex 4, isRestDay: false): 1 Warm Up, 2 Push exercises, 2 Pull exercises, 2 Core exercises, 1 Treadmill (8 total).
-   - Sat (dayIndex 5, isRestDay: false): 1 Warm Up, 5 Glutes & Hamstrings exercises, 1 Core exercise, 1 Treadmill (8 total).
-   - Sun (dayIndex 6, isRestDay: true): 1 Warm Up (restorative mobility) and 1 Treadmill (gentle LISS recovery walk).`
+        ? `2. BASELINE FEMALE 5-DAY (3 LOWER / 2 UPPER) + ACTIVE RECOVERY SPLIT ("Hourglass & Glute Sculpt", unless USER'S CUSTOM REQUEST asks to restructure it):
+   - Mon (dayIndex 0, isRestDay: false): Lower A: Glutes, Hamstrings & Abs — 5–8 min Warm-Up, Barbell Hip Thrust (4x8-10, 2-3m rest), DB RDL (3x8-10, 2m), Bulgarian Split Squat (3x10-12/leg, 90s), Seated Leg Curl (3x12-15, 60s), Standing Cable Glute Kickback (3x12-15/side, 60s), Lying Leg Raise (3x12-15, 60s) + Post-Workout 20m Zone 2 incline walk/StairMaster.
+   - Tue (dayIndex 1, isRestDay: false): Upper A: Back Width, Shoulders & Deep Core — 5–7 min Warm-Up, Wide-Grip Lat Pulldown (3x10-12, 90s), Seated DB Shoulder Press (3x8-10, 90s), Seated Cable Row neutral grip (3x10-12, 90s), DB Lateral Raise (3x12-15, 60s), Incline DB Press 30 deg (3x10-12, 90s), Dead Bug (3x10/side, 45s) + Daily Goal 8,000-10,000 steps.
+   - Wed (dayIndex 2, isRestDay: false): Lower B: Quads, Glutes & Abs — 5–8 min Warm-Up, Leg Press or Barbell Back Squat high/wide stance (4x8-10, 2-3m), DB Sumo Squat or Walking Lunge (3x10-12, 90s), Glute-Focused Back Hyperextension (3x12-15, 60s), Seated Hip Abduction Machine (3x15-20, 60s), Leg Extension Machine (3x12-15, 60s), Kneeling Cable Rope Crunch (3x12-15, 60s) + Post-Workout 20m Zone 2 incline walk.
+   - Thu (dayIndex 3, isRestDay: false): Active Recovery, Cardio & Deep Core — 5 min dynamic full-body mobility Warm-Up, StairMaster or Brisk Incline Treadmill Walk (35–45 mins Zone 2 pace), Stomach Vacuums (3x20-30s hold, 45s rest), Forearm Plank tucked pelvis (3x45-60s, 45s rest).
+   - Fri (dayIndex 4, isRestDay: false): Upper B: Shoulder Cap, Posture & Arms — 5–7 min Warm-Up, Chest-Supported DB Row (3x10-12, 90s), Single-Arm Cable Pulldown (3x10-12/side, 60s), Cable or DB Lateral Raise (3x12-15, 60s), Cable Face Pull (3x15-20, 60s), Cable Triceps Rope Pushdown (2x12-15, 60s), DB Hammer Curl (2x12-15, 60s), Forearm Plank (3x40-60s, 45s) + Daily Goal 8,000-10,000 steps.
+   - Sat (dayIndex 5, isRestDay: false): Lower C: Low-Fatigue Glute Shelf & Outer Hip — 5–7 min Warm-Up, Kas Glute Bridge or Machine Hip Thrust (3x10-12, 2m), 45 deg Cable Glute Kickback (3x12-15/side, 60s), Seated Hip Abduction Machine leaning forward (3x15-20, 60s), Step-Ups controlled glute focus (3x10-12/leg, 90s), Cable Pull-Through (3x12-15, 60s), Reverse Crunch (3x12-15, 60s) + Post-Workout 15-20m easy walk.
+   - Sun (dayIndex 6, isRestDay: true): Complete Rest — Muscle & nervous system recovery; optional 10-15 min light stretching & 3 sets morning Stomach Vacuums.`
         : `2. BASELINE FEMALE 5-DAY UPPER/LOWER SPLIT (unless USER'S CUSTOM REQUEST asks to restructure it):
    - Mon (dayIndex 0, isRestDay: false): Lower A — heavily biased toward glute hypertrophy and hamstring development (Barbell Hip Thrusts, Romanian Deadlifts, Bulgarian Split Squats, Leg Curls, Hip Abductions).
    - Tue (dayIndex 1, isRestDay: false): Upper A — focused on back width/posture and shoulder toning (Lat Pulldowns, Cable Rows, Shoulder Press, Lateral Raises, Face Pulls, Arms) WITHOUT excessive chest volume.

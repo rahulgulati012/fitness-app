@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronUp,
   Flame,
+  Footprints,
   HeartPulse,
   Pause,
   Play,
@@ -121,7 +122,7 @@ export function WorkoutTab({
     }
   };
 
-  const warmupHeaderTitle = currentDay.warmupTitle?.startsWith('Warm-Up Session')
+  const warmupHeaderTitle = currentDay.warmupTitle?.startsWith('Warm-Up')
     ? currentDay.warmupTitle
     : `Warm-Up Session (5–8 mins) · ${currentDay.warmupTitle || currentDay.targetMuscle}`;
 
@@ -562,9 +563,17 @@ export function WorkoutTab({
                       {exercise.sets.length} sets ×{' '}
                       {exercise.repRange || `${exercise.sets[0]?.reps ?? 10} reps`}
                     </span>
-                    <span className="text-[11px] font-mono-tabular px-2 py-0.5 rounded-lg bg-[#1A1D28] border border-white/10 text-white/75">
-                      Rest: {exercise.restLabel || `${exercise.restSeconds}s`}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onStartRestTimer(exercise.restSeconds || 60, exercise.name)
+                      }
+                      title="Start rest timer"
+                      className="inline-flex items-center gap-1 text-[11px] font-mono-tabular px-2 py-0.5 rounded-lg bg-[#1A1D28] border border-white/10 text-white/80 hover:text-white hover:border-white/25 transition-colors active:scale-95"
+                    >
+                      <Timer className="w-3 h-3" style={{ color: theme.secondary }} />
+                      <span>Rest: {exercise.restLabel || `${exercise.restSeconds}s`}</span>
+                    </button>
                   </div>
 
                   <p className="text-xs text-white/70 leading-relaxed">{exercise.cue}</p>
@@ -685,7 +694,7 @@ export function WorkoutTab({
                         className="text-[10px] font-bold uppercase tracking-wider"
                         style={{ color: theme.secondary }}
                       >
-                        Cardio Finisher
+                        {currentDay.cardioFinisher.label || 'Cardio Finisher'}
                       </span>
                       <h3 className="text-base font-bold text-white leading-snug">
                         {currentDay.cardioFinisher.name}
@@ -717,6 +726,35 @@ export function WorkoutTab({
                   >
                     <Check className="w-4 h-4" />
                   </button>
+                </div>
+              </section>
+            )}
+
+            {/* 4C. Daily Step Goal Note (when specified for Upper days) */}
+            {currentDay.dailyGoal && (
+              <section className="rounded-3xl bg-[#12141C]/90 backdrop-blur-xl border border-white/10 p-4 shadow-lg">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center"
+                    style={{
+                      backgroundColor: theme.softBg,
+                      color: theme.secondary,
+                      border: `1px solid ${theme.borderAccent}`,
+                    }}
+                  >
+                    <Footprints className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <span
+                      className="text-[10px] font-bold uppercase tracking-wider"
+                      style={{ color: theme.secondary }}
+                    >
+                      Daily Goal
+                    </span>
+                    <p className="text-sm font-bold text-white leading-snug">
+                      {currentDay.dailyGoal}
+                    </p>
+                  </div>
                 </div>
               </section>
             )}

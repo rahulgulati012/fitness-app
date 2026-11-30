@@ -33,10 +33,12 @@ interface RawDayTemplate {
     suggestedWeightKg: number;
   }[];
   cardioFinisher?: {
+    label?: string;
     name: string;
     duration: string;
     details: string;
   };
+  dailyGoal?: string;
 }
 
 function makeSets(setsCount: number, weightKg: number, reps: number, prefix: string): SetLog[] {
@@ -84,7 +86,11 @@ function hydrateSplit(
         : (fallbackDay?.exercises ?? []).slice(0, d.isRestDay ? 0 : 6);
 
     const cardioFinisher = d.cardioFinisher
-      ? { ...d.cardioFinisher, completed: false }
+      ? {
+          ...d.cardioFinisher,
+          label: d.cardioFinisher.label ?? fallbackDay?.cardioFinisher?.label,
+          completed: false,
+        }
       : undefined;
 
     return {
@@ -105,6 +111,7 @@ function hydrateSplit(
       ),
       exercises: finalExercises,
       cardioFinisher,
+      dailyGoal: d.dailyGoal ?? fallbackDay?.dailyGoal,
     };
   });
 }

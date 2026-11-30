@@ -319,6 +319,31 @@ function applyTodayCompletedExercises(
   });
 }
 
+function isLegacySavedPlan(
+  gender: Gender,
+  goal: PhysiqueGoal,
+  savedSplit: WorkoutDay[] | null,
+  blueprintSource?: string
+): boolean {
+  if (!savedSplit || savedSplit.length !== 7) return true;
+  if (blueprintSource === 'gemini-2.5-flash') return false;
+
+  const isLegacyPreTojiShred =
+    gender === 'male' &&
+    goal === 'Athletic Shred' &&
+    !savedSplit[3]?.isRestDay &&
+    Boolean(savedSplit[0]?.title?.startsWith('Push A:'));
+
+  const isLegacyHourglass =
+    gender === 'female' &&
+    goal === 'Hourglass & Glute Sculpt' &&
+    (savedSplit[0]?.exercises?.[0]?.name === 'Warm Up' ||
+      !savedSplit[0]?.title?.startsWith('Lower A: Glutes, Hamstrings & Abs') ||
+      (savedSplit[3]?.exercises?.length ?? 0) !== 3);
+
+  return isLegacyPreTojiShred || isLegacyHourglass;
+}
+
 function mapSupabaseRowsToUserProfile(
   profile: ProfileRow,
   plan: UserPlanRow | null,
@@ -339,16 +364,15 @@ function mapSupabaseRowsToUserProfile(
   const hasSavedWorkoutJson =
     Array.isArray(plan?.workout_json) && plan.workout_json.length > 0;
   const savedSplit = hasSavedWorkoutJson ? (plan!.workout_json as WorkoutDay[]) : null;
-  const isLegacyPreTojiShredPlan = Boolean(
-    savedSplit &&
-      gender === 'male' &&
-      goal === 'Athletic Shred' &&
-      !savedSplit[3]?.isRestDay &&
-      savedSplit[0]?.title?.startsWith('Push A:')
+  const legacyPlanDetected = isLegacySavedPlan(
+    gender,
+    goal,
+    savedSplit,
+    scopedCache?.blueprintSource
   );
 
   const baseSplit =
-    savedSplit && !isLegacyPreTojiShredPlan
+    savedSplit && !legacyPlanDetected
       ? savedSplit
       : buildVariedSplit(gender, goal, weightKg, Math.max(0, planVersion - 1));
 
@@ -523,7 +547,7 @@ function mapSupabaseRowsToUserProfile(
     createdAt: profile.created_at || scopedCache?.createdAt || new Date().toISOString(),
   };
 
-  if (options?.allowBackfillMissingPlan && (!hasSavedWorkoutJson || isLegacyPreTojiShredPlan)) {
+  if (options?.allowBackfillMissingPlan && (!hasSavedWorkoutJson || legacyPlanDetected)) {
     void syncUserPlanToSupabase(mapped);
   }
 
@@ -767,8 +791,20 @@ export async function hydrateAuthenticatedUserFromSupabase(
       logs
     );
     const logsByDate = buildDailyLogsSummaryMap(logs);
+    const savedSplit =
+      planRow && Array.isArray(planRow.workout_json) && planRow.workout_json.length > 0
+        ? (planRow.workout_json as WorkoutDay[])
+        : null;
+    const needsPlanBackfill =
+      !savedSplit ||
+      isLegacySavedPlan(
+        hydrated.gender,
+        hydrated.goal,
+        savedSplit,
+        hydrated.blueprintSource
+      );
 
-    if (!planRow || !Array.isArray(planRow.workout_json) || planRow.workout_json.length === 0) {
+    if (needsPlanBackfill) {
       const planWrite = await syncUserPlanToSupabase(hydrated);
       if (!planWrite.ok) {
         return {

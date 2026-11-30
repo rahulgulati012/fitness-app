@@ -60,6 +60,7 @@ export interface ExercisePlan {
 }
 
 export interface CardioFinisher {
+  label?: string;
   name: string;
   duration: string;
   details: string;
@@ -77,6 +78,7 @@ export interface WorkoutDay {
   warmupDrills: WarmupDrill[];
   exercises: ExercisePlan[];
   cardioFinisher?: CardioFinisher;
+  dailyGoal?: string;
   completedToday?: boolean;
 }
 
