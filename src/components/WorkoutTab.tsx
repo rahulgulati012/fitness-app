@@ -130,10 +130,16 @@ export function WorkoutTab({
   return (
     <div className="pb-44 space-y-4">
       {/* 1. Horizontal 7-Day Split Selector (Mon-Sun Mapped) */}
-      <div className="px-4 pt-3 space-y-2">
+      <div className="px-4 pt-3 space-y-2.5">
+        <div className="flex items-center justify-between px-0.5">
+          <h1 className="font-display text-xl font-extrabold text-[#F1F5F9]">Workout</h1>
+          <span className="neu-section-label font-semibold">
+            {user.gender === 'female' ? 'Female Split' : 'Male Split'}
+          </span>
+        </div>
         <div className="flex items-center justify-between text-[11px] gap-2">
           <span className="font-semibold text-[#94A3B8] truncate">
-            {user.gender === 'female' ? 'Female Split' : 'Male Split'} · {user.goal}
+            {user.goal}
           </span>
           <div className="flex items-center gap-2 shrink-0">
             {selectedDayIndex !== todayDayIndex && (
@@ -148,7 +154,7 @@ export function WorkoutTab({
                 Jump to Today
               </button>
             )}
-            <span className="font-mono-tabular text-[#94A3B8]">
+            <span className="font-stats text-[#94A3B8]">
               Plan v{user.planVersion ?? 1}
             </span>
           </div>
@@ -179,8 +185,8 @@ export function WorkoutTab({
                 }
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold whitespace-nowrap">
-                    {day.dayLabel} · Day {day.dayIndex + 1}
+                  <span className="font-display text-xs font-bold whitespace-nowrap">
+                    {day.dayLabel} · <span className="font-stats">Day {day.dayIndex + 1}</span>
                   </span>
                   {isToday && (
                     <span
@@ -218,7 +224,7 @@ export function WorkoutTab({
         >
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#F1F5F9] truncate">{currentDay.title}</p>
+              <p className="font-display text-xs font-extrabold text-[#F1F5F9] truncate">{currentDay.title}</p>
               <div className="flex items-center gap-2 mt-1.5">
                 <div className="w-28 h-2 rounded-full neu-inset-sm overflow-hidden p-[1px]">
                   <div
@@ -229,7 +235,7 @@ export function WorkoutTab({
                     }}
                   />
                 </div>
-                <span className="text-[11px] font-semibold font-mono-tabular text-[#94A3B8]">
+                <span className="text-[11px] font-semibold font-stats text-[#94A3B8]">
                   {completionPct}% Done
                 </span>
               </div>
@@ -243,8 +249,8 @@ export function WorkoutTab({
                   style={{ color: timerCompleted ? NEU_PALETTE.teal : NEU_PALETTE.coral }}
                 />
                 <span
-                  className={`text-xs font-bold font-mono-tabular ${
-                    timerCompleted ? 'text-[#2DD4BF]' : 'text-[#F1F5F9]'
+                  className={`text-xs font-bold font-stats ${
+                    timerCompleted ? 'neu-timer-glow' : 'text-[#F1F5F9]'
                   }`}
                 >
                   {timerCompleted ? 'GO!' : formatRestCountdown(timerDisplay)}
@@ -285,7 +291,7 @@ export function WorkoutTab({
 
           {!currentDay.isRestDay && (
             <div className="flex items-center justify-between pt-2 border-t border-white/[0.04]">
-              <span className="text-[10px] text-[#94A3B8]">Rest Preset</span>
+              <span className="neu-section-label font-semibold">Rest Preset</span>
               <div className="flex items-center gap-1.5">
                 {[60, 90, 120, 150].map((sec) => {
                   const isSelected = restTimer.totalSeconds === sec;
@@ -339,14 +345,14 @@ export function WorkoutTab({
                   </div>
                   <div className="min-w-0">
                     <span
-                      className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md inline-block neu-inset-sm"
+                      className="neu-section-label font-semibold px-2.5 py-0.5 rounded-md inline-block neu-inset-sm"
                       style={{
                         color: NEU_PALETTE.teal,
                       }}
                     >
                       Active Recovery · Rest Day
                     </span>
-                    <h2 className="text-base font-bold text-[#F1F5F9] mt-1.5 leading-snug">
+                    <h2 className="font-display text-base font-extrabold text-[#F1F5F9] mt-1.5 leading-snug">
                       {currentDay.title}
                     </h2>
                     <p className="text-xs text-[#94A3B8] mt-0.5">{currentDay.targetMuscle}</p>
@@ -356,10 +362,10 @@ export function WorkoutTab({
 
               <div className="pt-2 border-t border-white/[0.04] space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
+                  <h3 className="neu-section-label font-semibold">
                     Recovery Checklist
                   </h3>
-                  <span className="text-[11px] font-mono-tabular text-[#94A3B8]">
+                  <span className="text-[11px] font-stats text-[#94A3B8]">
                     {warmupDone}/{warmupTotal} completed
                   </span>
                 </div>
@@ -550,12 +556,12 @@ export function WorkoutTab({
 
                     <div className="flex flex-wrap items-center gap-2 pt-0.5">
                       <span
-                        className="text-[11px] font-semibold font-mono-tabular px-2.5 py-1 rounded-xl neu-inset-sm"
+                        className="text-[11px] font-semibold font-stats px-2.5 py-1 rounded-xl neu-inset-sm"
                         style={{
                           color: NEU_PALETTE.teal,
                         }}
                       >
-                        {exercise.sets.length} sets ×{' '}
+                        {exercise.sets.length} ×{' '}
                         {exercise.repRange || `${exercise.sets[0]?.reps ?? 10} reps`}
                       </span>
                       <button
@@ -564,7 +570,7 @@ export function WorkoutTab({
                           onStartRestTimer(exercise.restSeconds || 60, exercise.name)
                         }
                         title="Start rest timer"
-                        className="inline-flex items-center gap-1 text-[11px] font-mono-tabular px-2.5 py-1 rounded-xl neu-btn text-[#F1F5F9]"
+                        className="inline-flex items-center gap-1 text-[11px] font-stats font-semibold px-2.5 py-1 rounded-xl neu-btn text-[#F1F5F9]"
                       >
                         <Timer className="w-3 h-3" style={{ color: NEU_PALETTE.coral }} />
                         <span>Rest: {exercise.restLabel || `${exercise.restSeconds}s`}</span>
@@ -685,7 +691,7 @@ export function WorkoutTab({
                       </div>
                       <div className="min-w-0">
                         <span
-                          className="text-[10px] font-bold uppercase tracking-wider"
+                          className="neu-section-label font-semibold block"
                           style={{ color: NEU_PALETTE.teal }}
                         >
                           {currentDay.cardioFinisher.label || 'Cardio Finisher'}
@@ -694,7 +700,7 @@ export function WorkoutTab({
                           {currentDay.cardioFinisher.name}
                         </h3>
                         <p className="text-xs text-[#94A3B8] mt-0.5">
-                          {currentDay.cardioFinisher.duration} · {currentDay.cardioFinisher.details}
+                          <span className="font-stats">{currentDay.cardioFinisher.duration}</span> · {currentDay.cardioFinisher.details}
                         </p>
                       </div>
                     </div>
@@ -723,7 +729,7 @@ export function WorkoutTab({
                     </div>
                     <div className="min-w-0">
                       <span
-                        className="text-[10px] font-bold uppercase tracking-wider"
+                        className="neu-section-label font-semibold block"
                         style={{ color: NEU_PALETTE.teal }}
                       >
                         Daily Goal
@@ -792,10 +798,10 @@ export function WorkoutTab({
               </div>
 
               <div className="space-y-1.5">
-                <h2 className="text-xl font-bold text-[#F1F5F9]">Session Locked In</h2>
+                <h2 className="font-display text-xl font-extrabold text-[#F1F5F9]">Session Locked In</h2>
                 <p className="text-xs text-[#94A3B8] leading-relaxed">
                   {user.name.split(/\s+/)[0]}, {currentDay.title} is logged. Your streak is now{' '}
-                  <span className="font-bold text-[#F1F5F9]">{user.streakDays} days</span> and your Squad
+                  <span className="font-stats font-bold text-[#F1F5F9]">{user.streakDays} days</span> and your Squad
                   feed has been updated.
                 </p>
               </div>

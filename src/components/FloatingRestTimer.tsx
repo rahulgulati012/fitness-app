@@ -103,11 +103,7 @@ export function FloatingRestTimer({
 
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span
-                  className={`text-sm font-bold font-mono-tabular ${
-                    timer.completed ? 'text-[#2DD4BF]' : 'text-[#F1F5F9]'
-                  }`}
-                >
+                <span className="text-base font-bold font-stats neu-timer-glow leading-none">
                   {formatRestCountdown(timer.secondsLeft)}
                 </span>
                 <span className="text-[10px] font-semibold text-[#94A3B8] uppercase tracking-wider">
@@ -126,7 +122,7 @@ export function FloatingRestTimer({
               type="button"
               onClick={() => onAdjustSeconds(-15)}
               aria-label="Subtract 15 seconds"
-              className="min-h-[34px] px-2 rounded-xl neu-btn text-[11px] font-semibold font-mono-tabular text-[#F1F5F9]"
+              className="min-h-[34px] px-2 rounded-xl neu-btn text-[11px] font-semibold font-stats text-[#F1F5F9]"
             >
               -15s
             </button>
@@ -149,7 +145,7 @@ export function FloatingRestTimer({
               type="button"
               onClick={() => onAdjustSeconds(15)}
               aria-label="Add 15 seconds"
-              className="min-h-[34px] px-2 rounded-xl neu-btn text-[11px] font-semibold font-mono-tabular text-[#F1F5F9]"
+              className="min-h-[34px] px-2 rounded-xl neu-btn text-[11px] font-semibold font-stats text-[#F1F5F9]"
             >
               +15s
             </button>

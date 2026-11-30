@@ -205,7 +205,11 @@ export function SquadTab({
   return (
     <div className="px-4 pt-4 pb-36 space-y-4">
       {/* Top Summary Banner */}
-      <StaggerCard index={0}>
+      <StaggerCard index={0} className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
+          <h1 className="font-display text-xl font-extrabold text-[#F1F5F9]">Squad</h1>
+          <span className="neu-section-label font-semibold">Squad Activity</span>
+        </div>
         <section
           className="rounded-3xl p-5 neu-raised space-y-3"
           style={{
@@ -213,17 +217,17 @@ export function SquadTab({
           }}
         >
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#94A3B8]">
+            <div className="flex items-center gap-2">
               <Users className="w-4 h-4" style={{ color: NEU_PALETTE.teal }} />
-              <span>Your Squad Circle</span>
+              <span className="neu-section-label font-semibold">Your Squad Circle</span>
             </div>
-            <span className="text-xs font-mono-tabular text-[#94A3B8] px-2.5 py-0.5 rounded-xl neu-inset-sm">
+            <span className="text-xs font-stats text-[#94A3B8] px-2.5 py-0.5 rounded-xl neu-inset-sm">
               {squadMembers.length} Friends · You
             </span>
           </div>
-          <h1 className="text-lg font-bold text-[#F1F5F9] leading-snug text-balance">
-            {squadCompletedCount} of {totalCircleCount} in Your Squad Crushed Today&apos;s Session
-          </h1>
+          <h2 className="font-display text-lg font-extrabold text-[#F1F5F9] leading-snug text-balance">
+            <span className="font-stats">{squadCompletedCount}</span> of <span className="font-stats">{totalCircleCount}</span> in Your Squad Crushed Today&apos;s Session
+          </h2>
           <div className="w-full h-2.5 rounded-full neu-inset-sm overflow-hidden p-0.5">
             <div
               className="h-full rounded-full transition-all duration-500"
@@ -242,7 +246,7 @@ export function SquadTab({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <UserPlus className="w-4 h-4" style={{ color: NEU_PALETTE.coral }} />
-              <h2 className="text-xs font-bold text-[#F1F5F9]">Add Friends</h2>
+              <h2 className="neu-section-label font-semibold">Add Friends</h2>
             </div>
             <span className="text-[10px] text-[#94A3B8]">Search by name or @username</span>
           </div>
@@ -526,7 +530,7 @@ export function SquadTab({
                           <h2 className="text-sm font-bold text-[#F1F5F9] truncate">
                             {athlete.name}
                           </h2>
-                          <span className="inline-flex items-center gap-0.5 text-xs font-bold font-mono-tabular text-[#F1F5F9] shrink-0">
+                          <span className="inline-flex items-center gap-0.5 text-xs font-bold font-stats text-[#F1F5F9] shrink-0">
                             <Flame className="w-3.5 h-3.5" style={{ color: NEU_PALETTE.coral }} />
                             {athlete.streakDays}d
                           </span>

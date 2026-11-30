@@ -60,28 +60,28 @@ export function MissedDayModal({
               </motion.div>
             </div>
 
-            <div className="relative space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg neu-inset-sm text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
-                <span>Streak Reset · 0 Days</span>
+            <div className="relative space-y-2.5">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg neu-inset-sm neu-section-label font-semibold">
+                <span>Streak Reset · <span className="font-stats">0</span> Days</span>
               </div>
-              <h2 id="missed-day-title" className="text-xl font-extrabold text-[#F1F5F9] tracking-tight">
+              <h2 id="missed-day-title" className="font-display text-2xl font-extrabold text-[#F1F5F9]">
                 Clean Slate Protocol
               </h2>
-              <p className="text-xs sm:text-[13px] text-[#94A3B8] leading-relaxed">
-                You missed yesterday&mdash;don&apos;t miss twice. Your streak reset to{' '}
-                <span className="font-bold text-[#F1F5F9]">0</span>, but today is a clean slate. Lock
-                in for <span className="font-bold text-[#F1F5F9]">{todayDayName}</span>.
+              <p className="text-sm sm:text-[15px] leading-relaxed neu-quote-italic px-1">
+                &ldquo;You missed yesterday&mdash;don&apos;t miss twice. Your streak reset to{' '}
+                <span className="font-stats font-bold not-italic text-[#F1F5F9]">0</span>, but today is a clean slate. Lock
+                in for <span className="font-semibold not-italic text-[#F1F5F9]">{todayDayName}</span>.&rdquo;
               </p>
             </div>
 
             <div className="relative grid grid-cols-2 gap-2.5">
               <div className="p-3 rounded-2xl neu-inset-sm">
-                <p className="text-[10px] text-[#94A3B8] uppercase tracking-wide">Missed</p>
-                <p className="text-xs font-bold text-[#FF6B8B] mt-0.5">{missedDayName}</p>
+                <p className="neu-section-label font-semibold">Missed</p>
+                <p className="text-xs font-bold text-[#FF6B8B] mt-1">{missedDayName}</p>
               </div>
               <div className="p-3 rounded-2xl neu-inset-sm">
-                <p className="text-[10px] text-[#94A3B8] uppercase tracking-wide">Locked In For</p>
-                <p className="text-xs font-bold text-[#2DD4BF] mt-0.5">
+                <p className="neu-section-label font-semibold">Locked In For</p>
+                <p className="text-xs font-bold text-[#2DD4BF] mt-1">
                   {todayDayName}
                 </p>
               </div>
@@ -212,19 +212,26 @@ export function StreakMilestoneModal({
 
             {/* Giant Streak Display */}
             <div className="relative space-y-2.5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg neu-inset-sm text-[10px] font-bold uppercase tracking-widest text-[#2DD4BF]">
-                <Sparkles className="w-3 h-3" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg neu-inset-sm neu-section-label font-semibold">
+                <Sparkles className="w-3 h-3 text-[#2DD4BF]" />
                 <span>Momentum Unlocked</span>
               </div>
 
-              <h2
-                id="streak-milestone-title"
-                className="text-3xl font-black tracking-tight text-[#F1F5F9] leading-none"
-              >
-                🔥 {headline}
-              </h2>
+              <div className="py-1">
+                <span className="font-stats text-5xl font-bold neu-text-gradient block leading-none">
+                  {streakDays}
+                </span>
+                <h2
+                  id="streak-milestone-title"
+                  className="font-display text-2xl font-extrabold text-[#F1F5F9] leading-tight mt-1.5"
+                >
+                  {headline.replace(/^\d+\s*/, '') || 'DAYS STRONG'}
+                </h2>
+              </div>
 
-              <p className="text-sm text-[#94A3B8] leading-relaxed px-1">{message}</p>
+              <p className="text-sm sm:text-[15px] leading-relaxed px-1 neu-quote-italic">
+                &ldquo;{message}&rdquo;
+              </p>
             </div>
 
             <button

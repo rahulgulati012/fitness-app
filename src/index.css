@@ -13,31 +13,64 @@
   --k-teal: #2DD4BF;
   --k-sky: #38BDF8;
   --k-glow: rgba(255, 107, 139, 0.25);
-  --font-display: 'Outfit', system-ui, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'Outfit', sans-serif;
+  --font-stats: 'Oxanium', sans-serif;
 }
 
 @layer base {
   body {
-    font-family: var(--font-sans);
+    font-family: var(--font-body);
     background-color: #1E2128;
     color: #F1F5F9;
     -webkit-tap-highlight-color: transparent;
   }
 
-  h1, h2, h3, h4, .font-display {
-    font-family: var(--font-display);
+  .font-body {
+    font-family: var(--font-body);
   }
 
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .font-stats,
   .font-mono-tabular {
-    font-family: var(--font-mono);
+    font-family: var(--font-stats);
     font-variant-numeric: tabular-nums;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.neu-text-gradient {
+  background: linear-gradient(135deg, #FF6B8B, #C084FC);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.neu-timer-glow {
+  color: #2DD4BF;
+  text-shadow: 0 0 12px rgba(45, 212, 191, 0.35);
+}
+
+.neu-section-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #7C8B9F;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 1px #14161B, -1px -1px 1px rgba(255, 255, 255, 0.03);
+}
+
+.neu-quote-italic {
+  font-family: var(--font-body);
+  font-style: italic;
+  color: #E2E8F0;
 }
 
 /* ============================================================================

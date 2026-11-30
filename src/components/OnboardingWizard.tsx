@@ -181,7 +181,7 @@ export function OnboardingWizard({
               <ArrowLeft className="w-4 h-4 text-[#94A3B8]" />
               <span>Back</span>
             </button>
-            <span className="text-xs font-semibold text-[#94A3B8] tabular-nums px-3 py-1 rounded-xl neu-inset-sm">
+            <span className="text-xs font-semibold text-[#94A3B8] font-stats px-3 py-1 rounded-xl neu-inset-sm">
               Step {step} of 4
             </span>
           </div>
@@ -201,7 +201,7 @@ export function OnboardingWizard({
         {step === 1 && (
           <StaggerCard key="step-1" index={0} className="space-y-5">
             <div>
-              <h1 className="text-2xl font-bold text-[#F1F5F9] text-balance">
+              <h1 className="font-display text-2xl font-extrabold text-[#F1F5F9] text-balance">
                 Build your athlete profile
               </h1>
               <p className="text-sm text-[#94A3B8] mt-1">
@@ -337,7 +337,7 @@ export function OnboardingWizard({
         {step === 2 && (
           <StaggerCard key="step-2" index={0} className="space-y-5">
             <div>
-              <h1 className="text-2xl font-bold text-[#F1F5F9] text-balance">
+              <h1 className="font-display text-2xl font-extrabold text-[#F1F5F9] text-balance">
                 Calibrate your metrics
               </h1>
               <p className="text-sm text-[#94A3B8] mt-1">
@@ -443,7 +443,7 @@ export function OnboardingWizard({
         {step === 3 && (
           <StaggerCard key="step-3" index={0} className="space-y-5">
             <div>
-              <h1 className="text-2xl font-bold text-[#F1F5F9] text-balance">
+              <h1 className="font-display text-2xl font-extrabold text-[#F1F5F9] text-balance">
                 Select your physique target
               </h1>
               <p className="text-sm text-[#94A3B8] mt-1">
@@ -503,7 +503,7 @@ export function OnboardingWizard({
         {step === 4 && (
           <StaggerCard key="step-4" index={0} className="space-y-5">
             <div>
-              <h1 className="text-2xl font-bold text-[#F1F5F9] text-balance">
+              <h1 className="font-display text-2xl font-extrabold text-[#F1F5F9] text-balance">
                 Align your bio-rhythm
               </h1>
               <p className="text-sm text-[#94A3B8] mt-1">

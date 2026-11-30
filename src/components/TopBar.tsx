@@ -46,8 +46,8 @@ export function TopBar({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                <span className="text-xs font-extrabold tracking-tight text-[#F1F5F9] uppercase whitespace-nowrap">
-                  Gym Freak
+                <span className="font-display text-sm font-extrabold uppercase whitespace-nowrap neu-text-gradient">
+                  GYM FREAK
                 </span>
                 <span className="text-[11px] font-medium text-[#94A3B8] truncate">
                   · {firstName}
@@ -77,7 +77,7 @@ export function TopBar({
           {/* Right: Streak + Notification Bell */}
           <div className="flex items-center gap-2 shrink-0">
             <div
-              className="min-h-[38px] px-2.5 rounded-xl neu-raised-sm flex items-center gap-1 text-xs font-semibold font-mono-tabular whitespace-nowrap shrink-0"
+              className="min-h-[38px] px-2.5 rounded-xl neu-raised-sm flex items-center gap-1 text-xs font-bold font-stats whitespace-nowrap shrink-0"
               title="Active training streak"
             >
               <Flame className="w-3.5 h-3.5" style={{ color: '#FF6B8B' }} />

@@ -239,7 +239,11 @@ export function ProfileTab({
   return (
     <div className="px-4 pt-4 pb-36 space-y-4">
       {/* Athlete Summary Card */}
-      <StaggerCard index={0}>
+      <StaggerCard index={0} className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
+          <h1 className="font-display text-xl font-extrabold text-[#F1F5F9]">Profile</h1>
+          <span className="neu-section-label font-semibold">Athlete Settings</span>
+        </div>
         <section className="neu-raised rounded-3xl p-5 flex items-center gap-4">
           <AthleteAvatar
             name={user.name}
@@ -248,12 +252,12 @@ export function ProfileTab({
             sizeClass="w-14 h-14"
           />
           <div className="min-w-0 flex-1">
-            <h1 className="text-lg font-bold text-[#F1F5F9] truncate">{user.name}</h1>
+            <h2 className="font-display text-lg font-extrabold text-[#F1F5F9] truncate">{user.name}</h2>
             <p className="text-xs text-[#94A3B8] truncate">
               {user.username} · {user.email}
             </p>
             <p className="text-[11px] font-semibold mt-1" style={{ color: NEU_PALETTE.teal }}>
-              {user.goal} · BMI {bmi} · {waterTarget.toLocaleString()} ml/day
+              {user.goal} · <span className="font-stats">BMI {bmi} · {waterTarget.toLocaleString()}</span> ml/day
             </p>
           </div>
         </section>
@@ -265,7 +269,7 @@ export function ProfileTab({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Sliders className="w-4 h-4" style={{ color: NEU_PALETTE.coral }} />
-              <h2 className="text-sm font-bold text-[#F1F5F9]">Personalize Routine</h2>
+              <h2 className="neu-section-label font-semibold">Personalize Routine</h2>
             </div>
             <div className="flex items-center gap-1.5">
               <span
@@ -276,7 +280,7 @@ export function ProfileTab({
               >
                 {user.gender === 'female' ? 'Female Protocol' : 'Male Protocol'}
               </span>
-              <span className="text-[10px] text-[#94A3B8] font-mono-tabular">
+              <span className="text-[10px] text-[#94A3B8] font-stats">
                 v{user.planVersion ?? 1}
               </span>
             </div>
@@ -374,7 +378,7 @@ export function ProfileTab({
           </div>
 
           <div className="px-3.5 py-2.5 rounded-2xl neu-inset-sm text-[11px] text-[#94A3B8] space-y-0.5">
-            <p>Active Split Lead</p>
+            <p className="neu-section-label font-semibold">Active Split Lead</p>
             <p className="font-semibold text-[#F1F5F9] truncate">
               {user.split[0]?.title} · {user.split[0]?.exercises[0]?.name}
             </p>
@@ -395,7 +399,7 @@ export function ProfileTab({
               className="w-full px-3.5 py-2.5 rounded-2xl neu-input text-xs resize-none disabled:opacity-50 disabled:cursor-not-allowed"
             />
             <p className="text-[11px] text-[#94A3B8] leading-snug">
-              ⚠️ You can customize or regenerate your plan up to 3 times per day ({attemptsRemaining}/3 left).
+              ⚠️ You can customize or regenerate your plan up to <span className="font-stats font-semibold text-[#F1F5F9]">3</span> times per day (<span className="font-stats font-bold text-[#2DD4BF]">{attemptsRemaining}/3</span> left).
             </p>
           </div>
 
@@ -442,7 +446,7 @@ export function ProfileTab({
         <section className="neu-raised rounded-3xl p-5 space-y-4">
           <div className="flex items-center gap-2">
             <Bell className="w-4 h-4" style={{ color: NEU_PALETTE.teal }} />
-            <h2 className="text-sm font-bold text-[#F1F5F9]">Smart Reminder Center</h2>
+            <h2 className="neu-section-label font-semibold">Smart Reminder Center</h2>
           </div>
 
           <div className="space-y-3 divide-y divide-white/[0.04]">

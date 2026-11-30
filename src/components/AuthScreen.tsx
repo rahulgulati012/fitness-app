@@ -75,8 +75,8 @@ export function AuthScreen({
           >
             <GymFreakLogo className="w-14 h-14" />
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#F1F5F9]">GYM FREAK</h1>
-          <p className="text-sm text-[#94A3B8] mt-1.5 font-medium max-w-[280px] text-balance">
+          <h1 className="font-display text-3xl font-extrabold neu-text-gradient">GYM FREAK</h1>
+          <p className="font-body text-sm text-[#94A3B8] mt-1.5 font-medium max-w-[280px] text-balance">
             Sculpted By Science. Driven By You.
           </p>
         </StaggerCard>

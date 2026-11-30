@@ -155,13 +155,13 @@ export function ProgressTab({
       <StaggerCard index={0}>
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold text-[#F1F5F9]">Progress &amp; Analytics</h1>
+            <h1 className="font-display text-xl font-extrabold text-[#F1F5F9]">Progress &amp; Analytics</h1>
             <p className="text-xs text-[#94A3B8] mt-0.5">
               7-day recovery trends &amp; physique composition
             </p>
           </div>
           <span
-            className="px-3 py-1 rounded-xl text-[11px] font-semibold font-mono-tabular neu-inset-sm"
+            className="px-3 py-1 rounded-xl text-[11px] font-bold font-stats neu-inset-sm"
             style={{
               color: NEU_PALETTE.teal,
             }}
@@ -238,7 +238,7 @@ export function ProgressTab({
             <div>
               <div className="flex items-center gap-2">
                 <Ruler className="w-4 h-4" style={{ color: NEU_PALETTE.coral }} />
-                <h2 className="text-sm font-bold text-[#F1F5F9]">Body Weight &amp; Physique</h2>
+                <h2 className="neu-section-label font-semibold">Body Weight &amp; Physique</h2>
               </div>
               {activeCoord && (
                 <p className="text-xs text-[#94A3B8] mt-1">
@@ -419,7 +419,7 @@ export function ProgressTab({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4" style={{ color: NEU_PALETTE.teal }} />
-              <h2 className="text-sm font-bold text-[#F1F5F9]">Weekly Recovery &amp; Activity</h2>
+              <h2 className="neu-section-label font-semibold">Weekly Recovery</h2>
             </div>
             <span className="text-[11px] text-[#94A3B8]">Mon–Sun vs Target</span>
           </div>
