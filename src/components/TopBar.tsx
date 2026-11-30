@@ -46,7 +46,7 @@ export function TopBar({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                <span className="font-display text-sm font-extrabold uppercase whitespace-nowrap neu-text-gradient">
+                <span className="font-display text-sm font-bold tracking-[0.06em] uppercase whitespace-nowrap neu-text-gradient">
                   GYM FREAK
                 </span>
                 <span className="text-[11px] font-medium text-[#94A3B8] truncate">

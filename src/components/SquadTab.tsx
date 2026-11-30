@@ -207,7 +207,7 @@ export function SquadTab({
       {/* Top Summary Banner */}
       <StaggerCard index={0} className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <h1 className="font-display text-xl font-extrabold text-[#F1F5F9]">Squad</h1>
+          <h1 className="font-display text-xl font-bold text-[#F1F5F9]">Squad</h1>
           <span className="neu-section-label font-semibold">Squad Activity</span>
         </div>
         <section
@@ -225,7 +225,7 @@ export function SquadTab({
               {squadMembers.length} Friends · You
             </span>
           </div>
-          <h2 className="font-display text-lg font-extrabold text-[#F1F5F9] leading-snug text-balance">
+          <h2 className="font-display text-lg font-bold leading-[1.25] text-[#F1F5F9] text-balance">
             <span className="font-stats">{squadCompletedCount}</span> of <span className="font-stats">{totalCircleCount}</span> in Your Squad Crushed Today&apos;s Session
           </h2>
           <div className="w-full h-2.5 rounded-full neu-inset-sm overflow-hidden p-0.5">

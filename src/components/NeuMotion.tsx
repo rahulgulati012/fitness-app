@@ -69,7 +69,7 @@ export function SplashScreen() {
         transition={{ delay: 0.28, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         className="mt-7 space-y-1.5"
       >
-        <h1 className="font-display text-3xl font-extrabold neu-text-gradient">
+        <h1 className="font-display text-3xl font-bold tracking-[0.06em] neu-text-gradient">
           GYM FREAK
         </h1>
         <p className="font-body text-xs font-medium tracking-wide text-[#94A3B8]">

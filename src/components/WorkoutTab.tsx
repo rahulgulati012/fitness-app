@@ -132,7 +132,7 @@ export function WorkoutTab({
       {/* 1. Horizontal 7-Day Split Selector (Mon-Sun Mapped) */}
       <div className="px-4 pt-3 space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
-          <h1 className="font-display text-xl font-extrabold text-[#F1F5F9]">Workout</h1>
+          <h1 className="font-display text-xl font-bold text-[#F1F5F9]">Workout</h1>
           <span className="neu-section-label font-semibold">
             {user.gender === 'female' ? 'Female Split' : 'Male Split'}
           </span>
@@ -224,7 +224,7 @@ export function WorkoutTab({
         >
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="font-display text-xs font-extrabold text-[#F1F5F9] truncate">{currentDay.title}</p>
+              <p className="font-display text-xs font-bold leading-[1.25] text-[#F1F5F9] truncate">{currentDay.title}</p>
               <div className="flex items-center gap-2 mt-1.5">
                 <div className="w-28 h-2 rounded-full neu-inset-sm overflow-hidden p-[1px]">
                   <div
@@ -352,7 +352,7 @@ export function WorkoutTab({
                     >
                       Active Recovery · Rest Day
                     </span>
-                    <h2 className="font-display text-base font-extrabold text-[#F1F5F9] mt-1.5 leading-snug">
+                    <h2 className="font-display text-[22px] font-bold leading-[1.25] text-[#F1F5F9] mt-1.5">
                       {currentDay.title}
                     </h2>
                     <p className="text-xs text-[#94A3B8] mt-0.5">{currentDay.targetMuscle}</p>
@@ -798,7 +798,7 @@ export function WorkoutTab({
               </div>
 
               <div className="space-y-1.5">
-                <h2 className="font-display text-xl font-extrabold text-[#F1F5F9]">Session Locked In</h2>
+                <h2 className="font-display text-xl font-bold text-[#F1F5F9]">Session Locked In</h2>
                 <p className="text-xs text-[#94A3B8] leading-relaxed">
                   {user.name.split(/\s+/)[0]}, {currentDay.title} is logged. Your streak is now{' '}
                   <span className="font-stats font-bold text-[#F1F5F9]">{user.streakDays} days</span> and your Squad

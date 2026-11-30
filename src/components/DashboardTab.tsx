@@ -143,7 +143,7 @@ export function DashboardTab({
       {/* Home Command Header + Hero Quote Card */}
       <StaggerCard index={0} className="space-y-2">
         <div className="flex items-center justify-between px-1">
-          <h1 className="font-display text-xl font-extrabold text-[#F1F5F9]">Home</h1>
+          <h1 className="font-display text-xl font-bold text-[#F1F5F9]">Home</h1>
           <span className="neu-section-label font-semibold">Daily Log</span>
         </div>
         <section
@@ -188,7 +188,7 @@ export function DashboardTab({
                   {todayWorkout.durationMin} min
                 </span>
               </div>
-              <h2 className="font-display text-lg font-extrabold text-[#F1F5F9] leading-snug">
+              <h2 className="font-display text-[22px] font-bold leading-[1.25] text-[#F1F5F9]">
                 {todayWorkout.title}
               </h2>
               <p className="text-xs text-[#94A3B8]">

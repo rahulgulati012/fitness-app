@@ -241,7 +241,7 @@ export function ProfileTab({
       {/* Athlete Summary Card */}
       <StaggerCard index={0} className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <h1 className="font-display text-xl font-extrabold text-[#F1F5F9]">Profile</h1>
+          <h1 className="font-display text-xl font-bold text-[#F1F5F9]">Profile</h1>
           <span className="neu-section-label font-semibold">Athlete Settings</span>
         </div>
         <section className="neu-raised rounded-3xl p-5 flex items-center gap-4">
@@ -252,7 +252,7 @@ export function ProfileTab({
             sizeClass="w-14 h-14"
           />
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-lg font-extrabold text-[#F1F5F9] truncate">{user.name}</h2>
+            <h2 className="font-display text-lg font-bold text-[#F1F5F9] truncate">{user.name}</h2>
             <p className="text-xs text-[#94A3B8] truncate">
               {user.username} · {user.email}
             </p>

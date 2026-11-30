@@ -64,7 +64,7 @@ export function MissedDayModal({
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg neu-inset-sm neu-section-label font-semibold">
                 <span>Streak Reset · <span className="font-stats">0</span> Days</span>
               </div>
-              <h2 id="missed-day-title" className="font-display text-2xl font-extrabold text-[#F1F5F9]">
+              <h2 id="missed-day-title" className="font-display text-2xl font-bold text-[#F1F5F9]">
                 Clean Slate Protocol
               </h2>
               <p className="text-sm sm:text-[15px] leading-relaxed neu-quote-italic px-1">
@@ -223,7 +223,7 @@ export function StreakMilestoneModal({
                 </span>
                 <h2
                   id="streak-milestone-title"
-                  className="font-display text-2xl font-extrabold text-[#F1F5F9] leading-tight mt-1.5"
+                  className="font-display text-2xl font-bold text-[#F1F5F9] leading-tight mt-1.5"
                 >
                   {headline.replace(/^\d+\s*/, '') || 'DAYS STRONG'}
                 </h2>

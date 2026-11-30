@@ -155,7 +155,7 @@ export function ProgressTab({
       <StaggerCard index={0}>
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="font-display text-xl font-extrabold text-[#F1F5F9]">Progress &amp; Analytics</h1>
+            <h1 className="font-display text-xl font-bold text-[#F1F5F9]">Progress &amp; Analytics</h1>
             <p className="text-xs text-[#94A3B8] mt-0.5">
               7-day recovery trends &amp; physique composition
             </p>
