@@ -4,6 +4,7 @@ import {
   Activity,
   Droplets,
   Dumbbell,
+  Flame,
   Footprints,
   Moon,
   Plus,
@@ -19,7 +20,7 @@ import {
   calculateWaterTargetMl,
   NEU_PALETTE,
 } from '../services/theme';
-import { StaggerCard } from './NeuMotion';
+import { NeuProgressTrack, StaggerCard } from './NeuMotion';
 
 interface ProgressTabProps {
   user: UserProfile;
@@ -46,7 +47,6 @@ const METRIC_META: Record<
 
 export function ProgressTab({
   user,
-  theme,
   onLogMeasurements,
 }: ProgressTabProps) {
   const [activeMetric, setActiveMetric] = useState<PhysiqueMetricKey>('weightKg');
@@ -66,7 +66,6 @@ export function ProgressTab({
   const [formHip, setFormHip] = useState(latestMeasurement.hipCm);
   const [formChest, setFormChest] = useState(latestMeasurement.chestCm);
 
-  // 1. Weekly Averages Summary Calculations (last 7 days)
   const history = user.weeklyHistory;
   const avgSteps = Math.round(
     history.reduce((s, d) => s + d.steps, 0) / Math.max(1, history.length)
@@ -84,7 +83,6 @@ export function ProgressTab({
   const waterTarget = calculateWaterTargetMl(user.metrics.weightKg);
   const sleepTarget = calculateSleepTargetHours(user.gender);
 
-  // 2. Body Weight & Physique SVG Chart Math
   const points = user.bodyMeasurements;
   const values = points.map((p) => p[activeMetric]);
   const firstVal = values[0] ?? 0;
@@ -155,74 +153,78 @@ export function ProgressTab({
       <StaggerCard index={0}>
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="font-display text-xl font-bold text-[#F1F5F9]">Progress &amp; Analytics</h1>
-            <p className="text-xs text-[#94A3B8] mt-0.5">
+            <h1 className="font-display text-xl font-bold text-[#F4F6FB]">Progress &amp; Analytics</h1>
+            <p className="text-xs text-[#7C829D] mt-0.5">
               7-day recovery trends &amp; physique composition
             </p>
           </div>
-          <span
-            className="px-3 py-1 rounded-xl text-[11px] font-bold font-stats neu-inset-sm"
-            style={{
-              color: NEU_PALETTE.teal,
-            }}
-          >
-            {user.streakDays}d Streak
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold font-stats neu-raised-sm">
+            <Flame className="w-3.5 h-3.5 text-[#FF6B6B]" />
+            <span className="neu-text-gradient">{user.streakDays}d Streak</span>
           </span>
         </div>
       </StaggerCard>
 
-      {/* A. Weekly Averages Summary Strip (4 Clean Stat Cards) */}
+      {/* A. Weekly Averages Summary Strip */}
       <StaggerCard index={1}>
         <section className="grid grid-cols-2 gap-3">
-          <div className="neu-raised rounded-3xl p-4 space-y-1">
+          <div className="neu-card p-4 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-[#94A3B8]">Avg Daily Steps</span>
-              <Footprints className="w-3.5 h-3.5" style={{ color: NEU_PALETTE.teal }} />
+              <span className="text-[11px] text-[#7C829D]">Avg Daily Steps</span>
+              <Footprints className="w-3.5 h-3.5 text-[#FFD15C]" />
             </div>
-            <p className="text-xl font-bold font-mono-tabular text-[#F1F5F9]">
+            <p className="text-xl font-bold font-stats text-[#F4F6FB]">
               {avgSteps.toLocaleString()}
             </p>
-            <p className="text-[10px] text-[#94A3B8]">
+            <p className="text-[10px] text-[#7C829D]">
               Target {(stepTarget / 1000).toFixed(1)}k / day
             </p>
           </div>
 
-          <div className="neu-raised rounded-3xl p-4 space-y-1">
+          <div className="neu-card p-4 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-[#94A3B8]">Avg Water Intake</span>
-              <Droplets className="w-3.5 h-3.5" style={{ color: NEU_PALETTE.sky }} />
+              <span className="text-[11px] text-[#7C829D]">Avg Water Intake</span>
+              <Droplets className="w-3.5 h-3.5 text-[#FF6B6B]" />
             </div>
-            <p className="text-xl font-bold font-mono-tabular text-[#F1F5F9]">
-              {avgWater.toLocaleString()} <span className="text-xs font-normal text-[#94A3B8]">ml</span>
+            <p className="text-xl font-bold font-stats text-[#F4F6FB]">
+              {avgWater.toLocaleString()} <span className="text-xs font-normal font-body text-[#7C829D]">ml</span>
             </p>
-            <p className="text-[10px] text-[#94A3B8]">
+            <p className="text-[10px] text-[#7C829D]">
               Target {waterTarget.toLocaleString()} ml
             </p>
           </div>
 
-          <div className="neu-raised rounded-3xl p-4 space-y-1">
+          <div className="neu-card p-4 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-[#94A3B8]">Avg Sleep</span>
-              <Moon className="w-3.5 h-3.5" style={{ color: NEU_PALETTE.coral }} />
+              <span className="text-[11px] text-[#7C829D]">Avg Sleep</span>
+              <Moon className="w-3.5 h-3.5 text-[#FF3E8D]" />
             </div>
-            <p className="text-xl font-bold font-mono-tabular text-[#F1F5F9]">
-              {avgSleep.toFixed(1)} <span className="text-xs font-normal text-[#94A3B8]">hrs</span>
+            <p className="text-xl font-bold font-stats text-[#F4F6FB]">
+              {avgSleep.toFixed(1)} <span className="text-xs font-normal font-body text-[#7C829D]">hrs</span>
             </p>
-            <p className="text-[10px] text-[#94A3B8]">
+            <p className="text-[10px] text-[#7C829D]">
               Target {sleepTarget.toFixed(1)} hrs
             </p>
           </div>
 
-          <div className="neu-raised rounded-3xl p-4 space-y-1">
+          <div className="neu-card p-4 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-[#94A3B8]">Workouts Done</span>
-              <Dumbbell className="w-3.5 h-3.5" style={{ color: NEU_PALETTE.magenta }} />
+              <span className="text-[11px] text-[#7C829D]">Workouts Done</span>
+              <Dumbbell className="w-3.5 h-3.5 text-[#FFD15C]" />
             </div>
-            <p className="text-xl font-bold font-mono-tabular text-[#F1F5F9]">
+            <p className="text-xl font-bold font-stats text-[#F4F6FB]">
               {completedWorkouts} / {plannedWorkouts}{' '}
-              <span className="text-xs font-normal text-[#94A3B8]">Days</span>
+              <span className="text-xs font-normal font-body text-[#7C829D]">Days</span>
             </p>
-            <p className="text-[10px] text-[#94A3B8]">
+            <NeuProgressTrack
+              percent={
+                plannedWorkouts > 0
+                  ? Math.round((completedWorkouts / plannedWorkouts) * 100)
+                  : 0
+              }
+              heightClass="h-1.5"
+            />
+            <p className="text-[10px] text-[#7C829D]">
               {plannedWorkouts > 0
                 ? `${Math.round((completedWorkouts / plannedWorkouts) * 100)}% adherence`
                 : 'Active week'}
@@ -233,29 +235,24 @@ export function ProgressTab({
 
       {/* B. Body Weight & Physique Change Graph */}
       <StaggerCard index={2}>
-        <section className="neu-raised rounded-3xl p-5 space-y-4">
+        <section className="neu-card p-5 space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <Ruler className="w-4 h-4" style={{ color: NEU_PALETTE.coral }} />
+                <Ruler className="w-4 h-4 text-[#FF6B6B]" />
                 <h2 className="neu-section-label font-semibold">Body Weight &amp; Physique</h2>
               </div>
               {activeCoord && (
-                <p className="text-xs text-[#94A3B8] mt-1">
+                <p className="text-xs text-[#7C829D] mt-1">
                   {activeCoord.dateLabel}:{' '}
-                  <span className="font-mono-tabular font-bold text-[#F1F5F9]">
+                  <span className="font-stats font-bold text-[#F4F6FB]">
                     {activeCoord.val} {METRIC_META[activeMetric].unit}
                   </span>
                 </p>
               )}
             </div>
 
-            <span
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold font-mono-tabular whitespace-nowrap shrink-0 neu-inset-sm"
-              style={{
-                color: NEU_PALETTE.teal,
-              }}
-            >
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold font-stats whitespace-nowrap shrink-0 neu-inset-sm text-[#FFD15C]">
               {netDelta <= 0 ? (
                 <TrendingDown className="w-3.5 h-3.5" />
               ) : (
@@ -280,7 +277,7 @@ export function ProgressTab({
                     setSelectedPointIdx(null);
                   }}
                   className={`min-h-[34px] rounded-xl text-[11px] font-semibold transition-all whitespace-nowrap ${
-                    active ? 'neu-raised-sm text-[#F1F5F9]' : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                    active ? 'neu-raised-sm text-[#F4F6FB]' : 'text-[#7C829D] hover:text-[#F4F6FB]'
                   }`}
                 >
                   {METRIC_META[key].shortLabel}
@@ -299,17 +296,16 @@ export function ProgressTab({
             >
               <defs>
                 <linearGradient id="physique-area-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={NEU_PALETTE.coral} stopOpacity="0.38" />
-                  <stop offset="100%" stopColor={NEU_PALETTE.teal} stopOpacity="0.02" />
+                  <stop offset="0%" stopColor="#FF3E8D" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="#FFD15C" stopOpacity="0.02" />
                 </linearGradient>
                 <linearGradient id="physique-line-grad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor={NEU_PALETTE.coral} />
-                  <stop offset="50%" stopColor={NEU_PALETTE.magenta} />
-                  <stop offset="100%" stopColor={NEU_PALETTE.teal} />
+                  <stop offset="0%" stopColor="#FFD15C" />
+                  <stop offset="50%" stopColor="#FF6B6B" />
+                  <stop offset="100%" stopColor="#FF3E8D" />
                 </linearGradient>
               </defs>
 
-              {/* Subtle horizontal reference lines */}
               {[0.25, 0.5, 0.75].map((t) => {
                 const y = padY + plotH * t;
                 return (
@@ -319,7 +315,7 @@ export function ProgressTab({
                     x2={svgWidth - padX}
                     y1={y}
                     y2={y}
-                    stroke="rgba(148,163,184,0.14)"
+                    stroke="rgba(124,130,157,0.16)"
                     strokeDasharray="4 4"
                   />
                 );
@@ -331,13 +327,13 @@ export function ProgressTab({
                   d={linePath}
                   fill="none"
                   stroke="url(#physique-line-grad)"
-                  strokeWidth="2.8"
+                  strokeWidth="3"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  style={{ filter: 'drop-shadow(0 0 6px rgba(255, 62, 141, 0.4))' }}
                 />
               )}
 
-              {/* Interactive Data Points */}
               {coords.map((pt, idx) => {
                 const isSelected = idx === inspectedIdx;
                 return (
@@ -352,22 +348,22 @@ export function ProgressTab({
                         cx={pt.x}
                         cy={pt.y}
                         r="8"
-                        fill="rgba(45, 212, 191, 0.25)"
+                        fill="rgba(255, 62, 141, 0.25)"
                       />
                     )}
                     <circle
                       cx={pt.x}
                       cy={pt.y}
                       r={isSelected ? 5 : 3.8}
-                      fill={isSelected ? '#F1F5F9' : NEU_PALETTE.teal}
-                      stroke={NEU_PALETTE.coral}
+                      fill={isSelected ? '#F4F6FB' : '#FFD15C'}
+                      stroke="#FF3E8D"
                       strokeWidth="2"
                     />
                     <text
                       x={pt.x}
                       y={svgHeight - 2}
                       textAnchor="middle"
-                      className="fill-[#94A3B8] text-[9px] font-medium"
+                      className="fill-[#7C829D] text-[9px] font-medium"
                     >
                       {pt.dateLabel}
                     </text>
@@ -380,20 +376,20 @@ export function ProgressTab({
           {/* Latest Measurement Snapshot + CTA */}
           <div className="grid grid-cols-3 gap-2 pt-1 text-center">
             <div className="p-2.5 rounded-2xl neu-inset-sm">
-              <p className="text-[10px] text-[#94A3B8]">Waist</p>
-              <p className="text-xs font-bold font-mono-tabular text-[#F1F5F9] mt-0.5">
+              <p className="text-[10px] text-[#7C829D]">Waist</p>
+              <p className="text-xs font-bold font-stats text-[#F4F6FB] mt-0.5">
                 {latestMeasurement.waistCm} cm
               </p>
             </div>
             <div className="p-2.5 rounded-2xl neu-inset-sm">
-              <p className="text-[10px] text-[#94A3B8]">Hips</p>
-              <p className="text-xs font-bold font-mono-tabular text-[#F1F5F9] mt-0.5">
+              <p className="text-[10px] text-[#7C829D]">Hips</p>
+              <p className="text-xs font-bold font-stats text-[#F4F6FB] mt-0.5">
                 {latestMeasurement.hipCm} cm
               </p>
             </div>
             <div className="p-2.5 rounded-2xl neu-inset-sm">
-              <p className="text-[10px] text-[#94A3B8]">Chest</p>
-              <p className="text-xs font-bold font-mono-tabular text-[#F1F5F9] mt-0.5">
+              <p className="text-[10px] text-[#7C829D]">Chest</p>
+              <p className="text-xs font-bold font-stats text-[#F4F6FB] mt-0.5">
                 {latestMeasurement.chestCm} cm
               </p>
             </div>
@@ -402,29 +398,25 @@ export function ProgressTab({
           <button
             type="button"
             onClick={openLogModal}
-            className="w-full min-h-[46px] rounded-2xl text-xs font-semibold text-[#F1F5F9] flex items-center justify-center gap-1.5 neu-btn-primary"
-            style={{
-              background: NEU_PALETTE.primaryGradient,
-            }}
+            className="w-full min-h-[46px] rounded-2xl text-xs font-semibold text-[#F4F6FB] flex items-center justify-center gap-1.5 neu-btn-primary"
           >
             <Plus className="w-4 h-4" />
-            <span>+ Log Today&apos;s Weight &amp; Measurements</span>
+            <span>Log Today&apos;s Weight &amp; Measurements</span>
           </button>
         </section>
       </StaggerCard>
 
       {/* C. Weekly Recovery & Activity Trend Charts (Mon–Sun vs Target) */}
       <StaggerCard index={3}>
-        <section className="neu-raised rounded-3xl p-5 space-y-5">
+        <section className="neu-card p-5 space-y-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4" style={{ color: NEU_PALETTE.teal }} />
+              <Activity className="w-4 h-4 text-[#FFD15C]" />
               <h2 className="neu-section-label font-semibold">Weekly Recovery</h2>
             </div>
-            <span className="text-[11px] text-[#94A3B8]">Mon–Sun vs Target</span>
+            <span className="text-[11px] text-[#7C829D]">Mon–Sun vs Target</span>
           </div>
 
-          {/* 1. Daily Steps Trend */}
           <WeeklyBarTrend
             title="Daily Steps"
             unit=""
@@ -432,12 +424,9 @@ export function ProgressTab({
             targetLabel={`Target ${stepTarget.toLocaleString()}`}
             data={history.map((d) => ({ label: d.dayLabel, value: d.steps }))}
             maxScale={Math.max(stepTarget * 1.25, ...history.map((d) => d.steps), 1000)}
-            barColor={NEU_PALETTE.teal}
-            secondaryColor={NEU_PALETTE.sky}
             formatVal={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v))}
           />
 
-          {/* 2. Daily Water Intake Trend */}
           <WeeklyBarTrend
             title="Water Intake"
             unit="ml"
@@ -445,12 +434,9 @@ export function ProgressTab({
             targetLabel={`Target ${waterTarget.toLocaleString()} ml`}
             data={history.map((d) => ({ label: d.dayLabel, value: d.waterMl }))}
             maxScale={Math.max(waterTarget * 1.2, ...history.map((d) => d.waterMl), 500)}
-            barColor={NEU_PALETTE.coral}
-            secondaryColor={NEU_PALETTE.magenta}
             formatVal={(v) => `${(v / 1000).toFixed(1)}L`}
           />
 
-          {/* 3. Daily Sleep Trend */}
           <WeeklyBarTrend
             title="Sleep Duration"
             unit="h"
@@ -458,8 +444,6 @@ export function ProgressTab({
             targetLabel={`Target ${sleepTarget.toFixed(1)} hrs`}
             data={history.map((d) => ({ label: d.dayLabel, value: d.sleepHours }))}
             maxScale={10}
-            barColor={NEU_PALETTE.teal}
-            secondaryColor={NEU_PALETTE.sky}
             formatVal={(v) => `${v.toFixed(1)}h`}
           />
         </section>
@@ -472,7 +456,7 @@ export function ProgressTab({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[10000] bg-[#14161B]/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"
+            className="fixed inset-0 z-[10000] bg-[#0B0C11]/82 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"
             role="dialog"
             aria-modal="true"
             onClick={() => setLogModalOpen(false)}
@@ -482,18 +466,18 @@ export function ProgressTab({
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 36, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[398px] neu-raised rounded-3xl p-5 space-y-4"
+              className="w-full max-w-[398px] neu-card p-5 space-y-4"
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-[#F1F5F9]">Log Today&apos;s Check-In</h3>
-                  <p className="text-xs text-[#94A3B8]">Updates your chart and hydration baseline</p>
+                  <h3 className="text-base font-bold text-[#F4F6FB]">Log Today&apos;s Check-In</h3>
+                  <p className="text-xs text-[#7C829D]">Updates your chart and hydration baseline</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setLogModalOpen(false)}
                   aria-label="Close measurement modal"
-                  className="min-w-[38px] min-h-[38px] rounded-xl neu-btn flex items-center justify-center text-[#94A3B8] hover:text-[#F1F5F9]"
+                  className="min-w-[38px] min-h-[38px] rounded-xl neu-btn flex items-center justify-center text-[#7C829D] hover:text-[#F4F6FB]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -502,7 +486,7 @@ export function ProgressTab({
               <form onSubmit={handleLogSubmit} className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label htmlFor="log-weight" className="text-[11px] text-[#94A3B8] block">
+                    <label htmlFor="log-weight" className="text-[11px] text-[#7C829D] block">
                       Body Weight (kg)
                     </label>
                     <input
@@ -513,11 +497,11 @@ export function ProgressTab({
                       max={200}
                       value={formWeight}
                       onChange={(e) => setFormWeight(Number(e.target.value) || 0)}
-                      className="w-full min-h-[44px] px-3 rounded-2xl neu-input text-sm font-mono-tabular"
+                      className="w-full min-h-[44px] px-3 rounded-2xl neu-input text-sm font-stats"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label htmlFor="log-waist" className="text-[11px] text-[#94A3B8] block">
+                    <label htmlFor="log-waist" className="text-[11px] text-[#7C829D] block">
                       Waist (cm)
                     </label>
                     <input
@@ -528,11 +512,11 @@ export function ProgressTab({
                       max={160}
                       value={formWaist}
                       onChange={(e) => setFormWaist(Number(e.target.value) || 0)}
-                      className="w-full min-h-[44px] px-3 rounded-2xl neu-input text-sm font-mono-tabular"
+                      className="w-full min-h-[44px] px-3 rounded-2xl neu-input text-sm font-stats"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label htmlFor="log-hip" className="text-[11px] text-[#94A3B8] block">
+                    <label htmlFor="log-hip" className="text-[11px] text-[#7C829D] block">
                       Glutes / Hips (cm)
                     </label>
                     <input
@@ -543,11 +527,11 @@ export function ProgressTab({
                       max={180}
                       value={formHip}
                       onChange={(e) => setFormHip(Number(e.target.value) || 0)}
-                      className="w-full min-h-[44px] px-3 rounded-2xl neu-input text-sm font-mono-tabular"
+                      className="w-full min-h-[44px] px-3 rounded-2xl neu-input text-sm font-stats"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label htmlFor="log-chest" className="text-[11px] text-[#94A3B8] block">
+                    <label htmlFor="log-chest" className="text-[11px] text-[#7C829D] block">
                       Chest / Shoulders (cm)
                     </label>
                     <input
@@ -558,17 +542,14 @@ export function ProgressTab({
                       max={180}
                       value={formChest}
                       onChange={(e) => setFormChest(Number(e.target.value) || 0)}
-                      className="w-full min-h-[44px] px-3 rounded-2xl neu-input text-sm font-mono-tabular"
+                      className="w-full min-h-[44px] px-3 rounded-2xl neu-input text-sm font-stats"
                     />
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full min-h-[48px] rounded-2xl text-xs font-bold text-[#F1F5F9] flex items-center justify-center gap-1.5 neu-btn-primary"
-                  style={{
-                    background: theme.gradientCss,
-                  }}
+                  className="w-full min-h-[48px] rounded-2xl text-xs font-bold text-[#F4F6FB] flex items-center justify-center gap-1.5 neu-btn-primary"
                 >
                   <span>Save Measurements</span>
                 </button>
@@ -587,8 +568,6 @@ function WeeklyBarTrend({
   targetLabel,
   data,
   maxScale,
-  barColor,
-  secondaryColor,
   formatVal,
 }: {
   title: string;
@@ -597,8 +576,6 @@ function WeeklyBarTrend({
   targetLabel: string;
   data: { label: string; value: number }[];
   maxScale: number;
-  barColor: string;
-  secondaryColor: string;
   formatVal: (v: number) => string;
 }) {
   const targetPct = Math.min(95, Math.max(10, (target / maxScale) * 100));
@@ -606,15 +583,14 @@ function WeeklyBarTrend({
   return (
     <div className="space-y-2 pt-2 border-t border-white/[0.04] first:border-t-0 first:pt-0">
       <div className="flex items-center justify-between text-xs">
-        <span className="font-semibold text-[#F1F5F9]">{title}</span>
-        <span className="text-[11px] font-mono-tabular text-[#94A3B8]">{targetLabel}</span>
+        <span className="font-semibold text-[#F4F6FB]">{title}</span>
+        <span className="text-[11px] font-stats text-[#7C829D]">{targetLabel}</span>
       </div>
 
       <div className="relative h-24 pt-3 flex items-end justify-between gap-2">
-        {/* Dashed Target Line */}
         <div
           aria-hidden="true"
-          className="absolute left-0 right-0 border-t border-dashed border-[#94A3B8]/35 pointer-events-none z-10"
+          className="absolute left-0 right-0 border-t border-dashed border-[#7C829D]/35 pointer-events-none z-10"
           style={{ bottom: `calc(${targetPct}% * 0.72 + 18px)` }}
         />
 
@@ -623,7 +599,7 @@ function WeeklyBarTrend({
           const hitTarget = d.value >= target;
           return (
             <div key={d.label} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-              <span className="text-[9px] font-mono-tabular text-[#94A3B8] leading-none">
+              <span className="text-[9px] font-stats text-[#7C829D] leading-none">
                 {formatVal(d.value)}
               </span>
               <div className="w-full h-[64px] rounded-xl neu-inset-sm flex items-end p-0.5 overflow-hidden">
@@ -631,13 +607,13 @@ function WeeklyBarTrend({
                   className="w-full rounded-lg transition-all duration-500"
                   style={{
                     height: `${heightPct}%`,
-                    background: hitTarget
-                      ? `linear-gradient(180deg, ${secondaryColor} 0%, ${barColor} 100%)`
-                      : `${barColor}66`,
+                    background: NEU_PALETTE.primaryGradient,
+                    opacity: hitTarget ? 1 : 0.62,
+                    boxShadow: hitTarget ? '0 0 10px rgba(255, 62, 141, 0.35)' : undefined,
                   }}
                 />
               </div>
-              <span className="text-[10px] font-medium text-[#94A3B8] leading-none">{d.label}</span>
+              <span className="text-[10px] font-medium text-[#7C829D] leading-none">{d.label}</span>
             </div>
           );
         })}

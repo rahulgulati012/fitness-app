@@ -1,51 +1,44 @@
 import type { Gender, ThemeTokens } from '../types/kinetix';
 
 export const NEU_PALETTE = {
-  baseBg: '#1E2128',
-  surface: '#232730',
-  inset: '#191C22',
-  textPrimary: '#F1F5F9',
-  textSecondary: '#94A3B8',
-  coral: '#FF6B8B',
-  magenta: '#C084FC',
-  teal: '#2DD4BF',
-  sky: '#38BDF8',
-  primaryGradient: 'linear-gradient(135deg, #FF6B8B 0%, #C084FC 100%)',
-  progressGradient: 'linear-gradient(135deg, #2DD4BF 0%, #38BDF8 100%)',
-  checkboxGradient: 'linear-gradient(135deg, #FF6B8B 0%, #C084FC 52%, #2DD4BF 100%)',
+  baseBg: '#171923',
+  surface: '#1B1D29',
+  inset: '#14161F',
+  textPrimary: '#F4F6FB',
+  textSecondary: '#7C829D',
+  yellow: '#FFD15C',
+  coral: '#FF6B6B',
+  pink: '#FF3E8D',
+  // Aliases kept for backwards compatibility across existing imports
+  magenta: '#FF3E8D',
+  teal: '#FFD15C',
+  sky: '#FF6B6B',
+  primaryGradient: 'linear-gradient(135deg, #FFD15C 0%, #FF6B6B 50%, #FF3E8D 100%)',
+  progressGradient: 'linear-gradient(90deg, #FFD15C 0%, #FF6B6B 50%, #FF3E8D 100%)',
+  checkboxGradient: 'linear-gradient(135deg, #FFD15C 0%, #FF6B6B 50%, #FF3E8D 100%)',
 } as const;
 
-export const UNIVERSAL_THEME: ThemeTokens = {
+export const SUNSET_NEON_THEME: ThemeTokens = {
   mode: 'universal',
-  primary: '#FF6B8B',
-  secondary: '#C084FC',
-  glow: 'rgba(255, 107, 139, 0.25)',
-  softBg: 'rgba(255, 107, 139, 0.12)',
-  borderAccent: 'rgba(192, 132, 252, 0.35)',
-  gradientCss: 'linear-gradient(135deg, #FF6B8B 0%, #C084FC 100%)',
-  badgeText: '#C084FC',
+  primary: '#FF6B6B',
+  secondary: '#FF3E8D',
+  glow: 'rgba(255, 62, 141, 0.32)',
+  softBg: 'rgba(255, 62, 141, 0.12)',
+  borderAccent: 'rgba(255, 107, 107, 0.35)',
+  gradientCss: 'linear-gradient(135deg, #FFD15C 0%, #FF6B6B 50%, #FF3E8D 100%)',
+  badgeText: '#FFD15C',
 };
 
+export const UNIVERSAL_THEME: ThemeTokens = SUNSET_NEON_THEME;
+
 export const FEMALE_THEME: ThemeTokens = {
+  ...SUNSET_NEON_THEME,
   mode: 'female',
-  primary: '#FF6B8B',
-  secondary: '#C084FC',
-  glow: 'rgba(255, 107, 139, 0.25)',
-  softBg: 'rgba(255, 107, 139, 0.13)',
-  borderAccent: 'rgba(192, 132, 252, 0.35)',
-  gradientCss: 'linear-gradient(135deg, #FF6B8B 0%, #C084FC 100%)',
-  badgeText: '#C084FC',
 };
 
 export const MALE_THEME: ThemeTokens = {
+  ...SUNSET_NEON_THEME,
   mode: 'male',
-  primary: '#2DD4BF',
-  secondary: '#38BDF8',
-  glow: 'rgba(45, 212, 191, 0.24)',
-  softBg: 'rgba(45, 212, 191, 0.13)',
-  borderAccent: 'rgba(56, 189, 248, 0.35)',
-  gradientCss: 'linear-gradient(135deg, #2DD4BF 0%, #38BDF8 100%)',
-  badgeText: '#38BDF8',
 };
 
 export function resolveTheme(gender?: Gender | null): ThemeTokens {

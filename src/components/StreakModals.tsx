@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Flame, RotateCcw, Sparkles, Zap } from 'lucide-react';
 import type { ThemeTokens } from '../types/kinetix';
 import { getStreakMilestoneCopy } from '../services/dateStreakEngine';
+import { NEU_PALETTE } from '../services/theme';
 
 interface MissedDayModalProps {
   open: boolean;
@@ -15,7 +16,6 @@ export function MissedDayModal({
   open,
   todayDayName,
   missedDayName,
-  theme,
   onDismiss,
 }: MissedDayModalProps) {
   return (
@@ -25,7 +25,7 @@ export function MissedDayModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[10010] flex items-center justify-center bg-[#14161B]/82 backdrop-blur-md p-5"
+          className="fixed inset-0 z-[10010] flex items-center justify-center bg-[#0B0C11]/84 backdrop-blur-md p-5"
           role="dialog"
           aria-modal="true"
           aria-labelledby="missed-day-title"
@@ -35,26 +35,24 @@ export function MissedDayModal({
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.92, y: 14, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-            className="w-full max-w-[372px] rounded-3xl neu-raised p-6 text-center space-y-5 relative overflow-hidden"
+            className="w-full max-w-[372px] rounded-[24px] neu-card p-6 text-center space-y-5 relative overflow-hidden"
             style={{
-              boxShadow: `10px 10px 24px #14161B, -8px -8px 20px #2A2E38, 0 0 36px ${theme.glow}`,
+              boxShadow:
+                '10px 10px 24px #0D0E14, -8px -8px 20px #252838, 0 0 32px rgba(255, 62, 141, 0.25)',
             }}
           >
-            {/* Ambient radial glow */}
+            {/* Ambient Sunset aura */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full blur-3xl opacity-25"
-              style={{ background: theme.gradientCss }}
+              className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full blur-3xl opacity-22"
+              style={{ background: NEU_PALETTE.primaryGradient }}
             />
 
             <div className="relative flex justify-center">
               <motion.div
                 animate={{ scale: [1, 1.06, 1] }}
                 transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                className="w-16 h-16 rounded-2xl flex items-center justify-center text-[#F1F5F9] neu-btn-primary"
-                style={{
-                  background: theme.gradientCss,
-                }}
+                className="w-16 h-16 rounded-2xl flex items-center justify-center text-[#F4F6FB] neu-btn-primary"
               >
                 <RotateCcw className="w-7 h-7" />
               </motion.div>
@@ -62,26 +60,28 @@ export function MissedDayModal({
 
             <div className="relative space-y-2.5">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg neu-inset-sm neu-section-label font-semibold">
-                <span>Streak Reset · <span className="font-stats">0</span> Days</span>
+                <span>
+                  Streak Reset · <span className="font-stats">0</span> Days
+                </span>
               </div>
-              <h2 id="missed-day-title" className="font-display text-2xl font-bold text-[#F1F5F9]">
+              <h2 id="missed-day-title" className="font-display text-2xl font-bold text-[#F4F6FB]">
                 Clean Slate Protocol
               </h2>
               <p className="text-sm sm:text-[15px] leading-relaxed neu-quote-italic px-1">
                 &ldquo;You missed yesterday&mdash;don&apos;t miss twice. Your streak reset to{' '}
-                <span className="font-stats font-bold not-italic text-[#F1F5F9]">0</span>, but today is a clean slate. Lock
-                in for <span className="font-semibold not-italic text-[#F1F5F9]">{todayDayName}</span>.&rdquo;
+                <span className="font-stats font-bold not-italic text-[#F4F6FB]">0</span>, but today is a clean slate. Lock
+                in for <span className="font-semibold not-italic text-[#F4F6FB]">{todayDayName}</span>.&rdquo;
               </p>
             </div>
 
             <div className="relative grid grid-cols-2 gap-2.5">
               <div className="p-3 rounded-2xl neu-inset-sm">
                 <p className="neu-section-label font-semibold">Missed</p>
-                <p className="text-xs font-bold text-[#FF6B8B] mt-1">{missedDayName}</p>
+                <p className="text-xs font-bold text-[#FF3E8D] mt-1">{missedDayName}</p>
               </div>
               <div className="p-3 rounded-2xl neu-inset-sm">
                 <p className="neu-section-label font-semibold">Locked In For</p>
-                <p className="text-xs font-bold text-[#2DD4BF] mt-1">
+                <p className="text-xs font-bold text-[#FFD15C] mt-1">
                   {todayDayName}
                 </p>
               </div>
@@ -90,10 +90,7 @@ export function MissedDayModal({
             <button
               type="button"
               onClick={onDismiss}
-              className="relative w-full min-h-[52px] rounded-2xl text-sm font-bold text-[#F1F5F9] flex items-center justify-center gap-2 neu-btn-primary"
-              style={{
-                background: theme.gradientCss,
-              }}
+              className="relative w-full min-h-[52px] rounded-2xl text-sm font-bold text-[#F4F6FB] flex items-center justify-center gap-2 neu-btn-primary"
             >
               <Zap className="w-4 h-4" />
               <span>Let&apos;s Go</span>
@@ -113,20 +110,19 @@ interface StreakMilestoneModalProps {
 }
 
 const CONFETTI_PARTICLES = [
-  { x: -120, y: -90, delay: 0.05, size: 7, color: '#FF6B8B' },
-  { x: 115, y: -85, delay: 0.1, size: 8, color: '#C084FC' },
-  { x: -95, y: 40, delay: 0.14, size: 6, color: '#2DD4BF' },
-  { x: 100, y: 48, delay: 0.08, size: 7, color: '#38BDF8' },
-  { x: -48, y: -120, delay: 0.12, size: 6, color: '#FF6B8B' },
-  { x: 52, y: -118, delay: 0.16, size: 8, color: '#2DD4BF' },
-  { x: -135, y: -15, delay: 0.2, size: 5, color: '#C084FC' },
-  { x: 132, y: -18, delay: 0.18, size: 6, color: '#38BDF8' },
+  { x: -120, y: -90, delay: 0.05, size: 7, color: '#FFD15C' },
+  { x: 115, y: -85, delay: 0.1, size: 8, color: '#FF3E8D' },
+  { x: -95, y: 40, delay: 0.14, size: 6, color: '#FF6B6B' },
+  { x: 100, y: 48, delay: 0.08, size: 7, color: '#FFD15C' },
+  { x: -48, y: -120, delay: 0.12, size: 6, color: '#FF3E8D' },
+  { x: 52, y: -118, delay: 0.16, size: 8, color: '#FF6B6B' },
+  { x: -135, y: -15, delay: 0.2, size: 5, color: '#FFD15C' },
+  { x: 132, y: -18, delay: 0.18, size: 6, color: '#FF3E8D' },
 ];
 
 export function StreakMilestoneModal({
   open,
   streakDays,
-  theme,
   onDismiss,
 }: StreakMilestoneModalProps) {
   const { headline, message } = getStreakMilestoneCopy(streakDays);
@@ -138,7 +134,7 @@ export function StreakMilestoneModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[10020] flex items-center justify-center bg-[#14161B]/85 backdrop-blur-md p-5"
+          className="fixed inset-0 z-[10020] flex items-center justify-center bg-[#0B0C11]/86 backdrop-blur-md p-5"
           role="dialog"
           aria-modal="true"
           aria-labelledby="streak-milestone-title"
@@ -148,20 +144,21 @@ export function StreakMilestoneModal({
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.9, y: 16, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 290, damping: 22 }}
-            className="w-full max-w-[380px] rounded-[28px] neu-raised p-6 text-center space-y-5 relative overflow-hidden"
+            className="w-full max-w-[380px] rounded-[28px] neu-card p-6 text-center space-y-5 relative overflow-hidden"
             style={{
-              boxShadow: `10px 10px 26px #14161B, -8px -8px 22px #2A2E38, 0 0 42px ${theme.glow}`,
+              boxShadow:
+                '10px 10px 26px #0D0E14, -8px -8px 22px #252838, 0 0 40px rgba(255, 62, 141, 0.3)',
             }}
           >
-            {/* Glowing Coral/Magenta/Teal aura */}
+            {/* Glowing Sunset Neon aura */}
             <motion.div
               aria-hidden="true"
-              animate={{ opacity: [0.28, 0.52, 0.28], scale: [0.96, 1.06, 0.96] }}
+              animate={{ opacity: [0.24, 0.46, 0.24], scale: [0.96, 1.06, 0.96] }}
               transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
               className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full blur-3xl"
               style={{
                 background:
-                  'radial-gradient(circle, rgba(255,107,139,0.5) 0%, rgba(192,132,252,0.32) 55%, transparent 75%)',
+                  'radial-gradient(circle, rgba(255,209,92,0.45) 0%, rgba(255,107,107,0.32) 50%, rgba(255,62,141,0.22) 75%, transparent 90%)',
               }}
             />
 
@@ -201,10 +198,7 @@ export function StreakMilestoneModal({
               <motion.div
                 animate={{ scale: [1, 1.1, 1] }}
                 transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="w-20 h-20 rounded-3xl flex items-center justify-center text-[#F1F5F9] neu-btn-primary"
-                style={{
-                  background: 'linear-gradient(135deg, #FF6B8B 0%, #C084FC 100%)',
-                }}
+                className="w-20 h-20 rounded-3xl flex items-center justify-center text-[#F4F6FB] neu-btn-primary"
               >
                 <Flame className="w-10 h-10" />
               </motion.div>
@@ -213,7 +207,7 @@ export function StreakMilestoneModal({
             {/* Giant Streak Display */}
             <div className="relative space-y-2.5">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg neu-inset-sm neu-section-label font-semibold">
-                <Sparkles className="w-3 h-3 text-[#2DD4BF]" />
+                <Sparkles className="w-3 h-3 text-[#FFD15C]" />
                 <span>Momentum Unlocked</span>
               </div>
 
@@ -223,7 +217,7 @@ export function StreakMilestoneModal({
                 </span>
                 <h2
                   id="streak-milestone-title"
-                  className="font-display text-2xl font-bold text-[#F1F5F9] leading-tight mt-1.5"
+                  className="font-display text-2xl font-bold text-[#F4F6FB] leading-tight mt-1.5"
                 >
                   {headline.replace(/^\d+\s*/, '') || 'DAYS STRONG'}
                 </h2>
@@ -237,10 +231,7 @@ export function StreakMilestoneModal({
             <button
               type="button"
               onClick={onDismiss}
-              className="relative w-full min-h-[54px] rounded-2xl text-sm font-extrabold text-[#F1F5F9] flex items-center justify-center gap-2 neu-btn-primary"
-              style={{
-                background: 'linear-gradient(135deg, #FF6B8B 0%, #C084FC 100%)',
-              }}
+              className="relative w-full min-h-[54px] rounded-2xl text-sm font-bold text-[#F4F6FB] flex items-center justify-center gap-2 neu-btn-primary"
             >
               <Flame className="w-4 h-4" />
               <span>Keep Crushing It</span>

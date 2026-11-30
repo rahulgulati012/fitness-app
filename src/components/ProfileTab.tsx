@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Bell,
+  Flame,
   Lock,
   LogOut,
   RefreshCw,
@@ -110,11 +111,14 @@ function ToggleSwitch({
       onClick={onToggle}
       className="w-12 h-7 rounded-full p-1 transition-all shrink-0 flex items-center neu-inset-sm"
       style={{
-        background: checked ? NEU_PALETTE.progressGradient : '#191C22',
+        background: checked ? NEU_PALETTE.primaryGradient : '#14161F',
         justifyContent: checked ? 'flex-end' : 'flex-start',
+        boxShadow: checked
+          ? '0 0 12px rgba(255, 62, 141, 0.35)'
+          : 'inset 3px 3px 7px #0B0C11, inset -3px -3px 7px #222534',
       }}
     >
-      <span className="w-5 h-5 rounded-full bg-[#F1F5F9] shadow-md block" />
+      <span className="w-5 h-5 rounded-full bg-[#F4F6FB] shadow-md block" />
     </button>
   );
 }
@@ -139,13 +143,11 @@ export function ProfileTab({
   const [customInstruction, setCustomInstruction] = useState('');
   const [regenerating, setRegenerating] = useState(false);
 
-  // 3-Attempt / 24h lock state per user
   const [regenLimit, setRegenLimit] = useState<RegenLimitState>(() =>
     readRegenLimit(user.id)
   );
   const [nowMs, setNowMs] = useState(() => Date.now());
 
-  // Refresh lock countdown while locked
   useEffect(() => {
     const fresh = readRegenLimit(user.id);
     setRegenLimit(fresh);
@@ -238,49 +240,51 @@ export function ProfileTab({
 
   return (
     <div className="px-4 pt-4 pb-36 space-y-4">
-      {/* Athlete Summary Card */}
+      {/* Athlete Summary Card with Raised Circular Ring + Top-Right Gradient Badge */}
       <StaggerCard index={0} className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <h1 className="font-display text-xl font-bold text-[#F1F5F9]">Profile</h1>
+          <h1 className="font-display text-xl font-bold text-[#F4F6FB]">Profile</h1>
           <span className="neu-section-label font-semibold">Athlete Settings</span>
         </div>
-        <section className="neu-raised rounded-3xl p-5 flex items-center gap-4">
+        <section className="neu-card p-5 flex items-center gap-4">
           <AthleteAvatar
             name={user.name}
             avatarUrl={user.avatarUrl}
             gender={user.gender}
-            sizeClass="w-14 h-14"
+            sizeClass="w-16 h-16"
+            ring
+            badge={
+              <span className="inline-flex items-center gap-0.5 font-stats">
+                <Flame className="w-3 h-3" />
+                {user.streakDays}
+              </span>
+            }
           />
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-lg font-bold text-[#F1F5F9] truncate">{user.name}</h2>
-            <p className="text-xs text-[#94A3B8] truncate">
+            <h2 className="font-display text-lg font-bold text-[#F4F6FB] truncate">{user.name}</h2>
+            <p className="text-xs text-[#7C829D] truncate">
               {user.username} · {user.email}
             </p>
-            <p className="text-[11px] font-semibold mt-1" style={{ color: NEU_PALETTE.teal }}>
+            <p className="text-[11px] font-semibold mt-1 text-[#FFD15C]">
               {user.goal} · <span className="font-stats">BMI {bmi} · {waterTarget.toLocaleString()}</span> ml/day
             </p>
           </div>
         </section>
       </StaggerCard>
 
-      {/* Body Metrics & Goal Editor (Strictly Gender-Filtered) */}
+      {/* Body Metrics & Goal Editor */}
       <StaggerCard index={1}>
-        <section className="neu-raised rounded-3xl p-5 space-y-4">
+        <section className="neu-card p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Sliders className="w-4 h-4" style={{ color: NEU_PALETTE.coral }} />
+              <Sliders className="w-4 h-4 text-[#FF6B6B]" />
               <h2 className="neu-section-label font-semibold">Personalize Routine</h2>
             </div>
             <div className="flex items-center gap-1.5">
-              <span
-                className="text-[10px] font-semibold px-2.5 py-0.5 rounded-lg neu-inset-sm"
-                style={{
-                  color: theme.secondary,
-                }}
-              >
+              <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-lg neu-inset-sm text-[#FFD15C]">
                 {user.gender === 'female' ? 'Female Protocol' : 'Male Protocol'}
               </span>
-              <span className="text-[10px] text-[#94A3B8] font-stats">
+              <span className="text-[10px] text-[#7C829D] font-stats">
                 v{user.planVersion ?? 1}
               </span>
             </div>
@@ -288,7 +292,7 @@ export function ProfileTab({
 
           <div className="grid grid-cols-3 gap-2.5">
             <div className="space-y-1">
-              <label htmlFor="edit-weight" className="text-[11px] text-[#94A3B8] block">
+              <label htmlFor="edit-weight" className="text-[11px] text-[#7C829D] block">
                 Weight (kg)
               </label>
               <input
@@ -299,11 +303,11 @@ export function ProfileTab({
                 max={180}
                 value={weightKg}
                 onChange={(e) => setWeightKg(Number(e.target.value) || 55)}
-                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-sm font-mono-tabular"
+                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-sm font-stats"
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="edit-height" className="text-[11px] text-[#94A3B8] block">
+              <label htmlFor="edit-height" className="text-[11px] text-[#7C829D] block">
                 Height (cm)
               </label>
               <input
@@ -313,11 +317,11 @@ export function ProfileTab({
                 max={220}
                 value={heightCm}
                 onChange={(e) => setHeightCm(Number(e.target.value) || 168)}
-                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-sm font-mono-tabular"
+                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-sm font-stats"
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="edit-age" className="text-[11px] text-[#94A3B8] block">
+              <label htmlFor="edit-age" className="text-[11px] text-[#7C829D] block">
                 Age
               </label>
               <input
@@ -327,13 +331,13 @@ export function ProfileTab({
                 max={85}
                 value={age}
                 onChange={(e) => setAge(Number(e.target.value) || 26)}
-                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-sm font-mono-tabular"
+                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-sm font-stats"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="edit-goal" className="text-[11px] text-[#94A3B8] block">
+            <label htmlFor="edit-goal" className="text-[11px] text-[#7C829D] block">
               Active Physique Goal
             </label>
             <select
@@ -343,7 +347,7 @@ export function ProfileTab({
               className="w-full min-h-[44px] px-3 rounded-2xl neu-input text-sm font-medium"
             >
               {goalOptions.map((g) => (
-                <option key={g.title} value={g.title} className="bg-[#232730] text-[#F1F5F9]">
+                <option key={g.title} value={g.title} className="bg-[#1B1D29] text-[#F4F6FB]">
                   {g.title}
                 </option>
               ))}
@@ -352,7 +356,7 @@ export function ProfileTab({
 
           <div className="grid grid-cols-2 gap-2.5">
             <div className="space-y-1">
-              <label htmlFor="edit-workout-time" className="text-[11px] text-[#94A3B8] block">
+              <label htmlFor="edit-workout-time" className="text-[11px] text-[#7C829D] block">
                 Workout Alert Time
               </label>
               <input
@@ -360,11 +364,11 @@ export function ProfileTab({
                 type="time"
                 value={workoutTime}
                 onChange={(e) => setWorkoutTime(e.target.value)}
-                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-xs font-mono-tabular"
+                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-xs font-stats"
               />
             </div>
             <div className="space-y-1">
-              <label htmlFor="edit-bed-time" className="text-[11px] text-[#94A3B8] block">
+              <label htmlFor="edit-bed-time" className="text-[11px] text-[#7C829D] block">
                 Target Bedtime
               </label>
               <input
@@ -372,21 +376,21 @@ export function ProfileTab({
                 type="time"
                 value={bedTime}
                 onChange={(e) => setBedTime(e.target.value)}
-                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-xs font-mono-tabular"
+                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-xs font-stats"
               />
             </div>
           </div>
 
-          <div className="px-3.5 py-2.5 rounded-2xl neu-inset-sm text-[11px] text-[#94A3B8] space-y-0.5">
+          <div className="px-3.5 py-2.5 rounded-2xl neu-inset-sm text-[11px] text-[#7C829D] space-y-0.5">
             <p className="neu-section-label font-semibold">Active Split Lead</p>
-            <p className="font-semibold text-[#F1F5F9] truncate">
+            <p className="font-semibold text-[#F4F6FB] truncate">
               {user.split[0]?.title} · {user.split[0]?.exercises[0]?.name}
             </p>
           </div>
 
           {/* Custom Plan Instruction Input + Daily Attempt Limit */}
           <div className="space-y-1.5">
-            <label htmlFor="custom-plan-prompt" className="text-[11px] font-medium text-[#F1F5F9] block">
+            <label htmlFor="custom-plan-prompt" className="text-[11px] font-medium text-[#F4F6FB] block">
               Customize Plan Instructions (Optional)
             </label>
             <textarea
@@ -398,8 +402,8 @@ export function ProfileTab({
               placeholder="Want something specific? (e.g., focus more on upper chest, replace barbell squats, dumbbells only...)"
               className="w-full px-3.5 py-2.5 rounded-2xl neu-input text-xs resize-none disabled:opacity-50 disabled:cursor-not-allowed"
             />
-            <p className="text-[11px] text-[#94A3B8] leading-snug">
-              ⚠️ You can customize or regenerate your plan up to <span className="font-stats font-semibold text-[#F1F5F9]">3</span> times per day (<span className="font-stats font-bold text-[#2DD4BF]">{attemptsRemaining}/3</span> left).
+            <p className="text-[11px] text-[#7C829D] leading-snug">
+              ⚠️ You can customize or regenerate your plan up to <span className="font-stats font-semibold text-[#F4F6FB]">3</span> times per day (<span className="font-stats font-bold text-[#FFD15C]">{attemptsRemaining}/3</span> left).
             </p>
           </div>
 
@@ -417,17 +421,19 @@ export function ProfileTab({
             type="button"
             disabled={isLocked || regenerating}
             onClick={handleSaveAndRegenerate}
-            className={`w-full min-h-[46px] rounded-2xl text-xs font-semibold text-[#F1F5F9] flex items-center justify-center gap-2 disabled:opacity-65 disabled:cursor-not-allowed ${
+            className={`w-full min-h-[46px] rounded-2xl text-xs font-semibold text-[#F4F6FB] flex items-center justify-center gap-2 disabled:opacity-65 disabled:cursor-not-allowed ${
               isLocked ? 'neu-inset-sm' : 'neu-btn-primary'
             }`}
-            style={{
-              background: isLocked ? '#191C22' : NEU_PALETTE.primaryGradient,
-            }}
+            style={
+              isLocked
+                ? { background: '#14161F' }
+                : undefined
+            }
           >
             {isLocked ? (
               <>
-                <Lock className="w-4 h-4 text-[#FF6B8B] shrink-0" />
-                <span className="font-mono-tabular">{lockCountdownLabel}</span>
+                <Lock className="w-4 h-4 text-[#FF3E8D] shrink-0" />
+                <span className="font-stats">{lockCountdownLabel}</span>
               </>
             ) : regenerating ? (
               <NeuDumbbellLoader compact title="Updating Custom Blueprint..." />
@@ -443,9 +449,9 @@ export function ProfileTab({
 
       {/* Smart Push Notification & Reminder Center */}
       <StaggerCard index={2}>
-        <section className="neu-raised rounded-3xl p-5 space-y-4">
+        <section className="neu-card p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <Bell className="w-4 h-4" style={{ color: NEU_PALETTE.teal }} />
+            <Bell className="w-4 h-4 text-[#FFD15C]" />
             <h2 className="neu-section-label font-semibold">Smart Reminder Center</h2>
           </div>
 
@@ -453,8 +459,8 @@ export function ProfileTab({
             <div className="pt-1 space-y-2.5">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#F1F5F9]">Workout Time Alert</p>
-                  <p className="text-[11px] text-[#94A3B8]">
+                  <p className="text-xs font-semibold text-[#F4F6FB]">Workout Time Alert</p>
+                  <p className="text-[11px] text-[#7C829D]">
                     Personalized quote nudge at {workoutTime}
                   </p>
                 </div>
@@ -473,9 +479,9 @@ export function ProfileTab({
               <button
                 type="button"
                 onClick={() => onTestReminder('workout')}
-                className="w-full min-h-[40px] rounded-xl neu-btn text-xs font-medium text-[#F1F5F9] flex items-center justify-center gap-1.5"
+                className="w-full min-h-[40px] rounded-xl neu-btn text-xs font-medium text-[#F4F6FB] flex items-center justify-center gap-1.5"
               >
-                <Bell className="w-3.5 h-3.5" style={{ color: NEU_PALETTE.coral }} />
+                <Bell className="w-3.5 h-3.5 text-[#FFD15C]" />
                 <span>Test Notification Now</span>
               </button>
             </div>
@@ -483,8 +489,8 @@ export function ProfileTab({
             <div className="pt-3 space-y-2.5">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#F1F5F9]">Hydration &amp; Step Pings</p>
-                  <p className="text-[11px] text-[#94A3B8]">
+                  <p className="text-xs font-semibold text-[#F4F6FB]">Hydration &amp; Step Pings</p>
+                  <p className="text-[11px] text-[#7C829D]">
                     Every 3h: 300ml water + 1,000 step prompt
                   </p>
                 </div>
@@ -503,9 +509,9 @@ export function ProfileTab({
               <button
                 type="button"
                 onClick={() => onTestReminder('hydration')}
-                className="w-full min-h-[40px] rounded-xl neu-btn text-xs font-medium text-[#F1F5F9] flex items-center justify-center gap-1.5"
+                className="w-full min-h-[40px] rounded-xl neu-btn text-xs font-medium text-[#F4F6FB] flex items-center justify-center gap-1.5"
               >
-                <Bell className="w-3.5 h-3.5" style={{ color: NEU_PALETTE.teal }} />
+                <Bell className="w-3.5 h-3.5 text-[#FF6B6B]" />
                 <span>Test Hydration &amp; Step Ping</span>
               </button>
             </div>
@@ -513,8 +519,8 @@ export function ProfileTab({
             <div className="pt-3 space-y-2.5">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#F1F5F9]">Bedtime Wind-Down Alert</p>
-                  <p className="text-[11px] text-[#94A3B8]">
+                  <p className="text-xs font-semibold text-[#F4F6FB]">Bedtime Wind-Down Alert</p>
+                  <p className="text-[11px] text-[#7C829D]">
                     30m before {bedTime} for {sleepTarget.toFixed(1)}h recovery
                   </p>
                 </div>
@@ -533,9 +539,9 @@ export function ProfileTab({
               <button
                 type="button"
                 onClick={() => onTestReminder('bedtime')}
-                className="w-full min-h-[40px] rounded-xl neu-btn text-xs font-medium text-[#F1F5F9] flex items-center justify-center gap-1.5"
+                className="w-full min-h-[40px] rounded-xl neu-btn text-xs font-medium text-[#F4F6FB] flex items-center justify-center gap-1.5"
               >
-                <Bell className="w-3.5 h-3.5" style={{ color: NEU_PALETTE.magenta }} />
+                <Bell className="w-3.5 h-3.5 text-[#FF3E8D]" />
                 <span>Test Bedtime Alert Now</span>
               </button>
             </div>
@@ -545,15 +551,15 @@ export function ProfileTab({
 
       {/* PWA Install + Account Controls */}
       <StaggerCard index={3}>
-        <section className="neu-raised rounded-3xl p-5 space-y-3">
+        <section className="neu-card p-5 space-y-3">
           <PWAInstallButton theme={theme} />
 
           <button
             type="button"
             onClick={onSignOut}
-            className="w-full min-h-[46px] rounded-2xl neu-btn text-xs font-semibold text-[#F1F5F9] flex items-center justify-center gap-2"
+            className="w-full min-h-[46px] rounded-2xl neu-btn text-xs font-semibold text-[#F4F6FB] flex items-center justify-center gap-2"
           >
-            <LogOut className="w-4 h-4 text-[#FF6B8B]" />
+            <LogOut className="w-4 h-4 text-[#FF3E8D]" />
             <span>Sign Out</span>
           </button>
         </section>

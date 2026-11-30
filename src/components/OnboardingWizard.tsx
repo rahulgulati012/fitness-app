@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check, Flame } from 'lucide-react';
 import type {
   BioSchedule,
@@ -12,11 +11,12 @@ import type {
 import {
   calculateBmi,
   calculateWaterTargetMl,
+  NEU_PALETTE,
   resolveTheme,
 } from '../services/theme';
 import { FEMALE_GOALS, MALE_GOALS } from '../services/db';
 import { generateAthleteBlueprint } from '../services/blueprintFallback';
-import { NeuDumbbellLoader, StaggerCard } from './NeuMotion';
+import { NeuDumbbellLoader, NeuProgressTrack, StaggerCard } from './NeuMotion';
 
 interface OnboardingWizardProps {
   initialEmail?: string;
@@ -161,12 +161,12 @@ export function OnboardingWizard({
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between px-5 pt-6 pb-8 relative overflow-hidden bg-[#1E2128]">
-      {/* Live Gender-Adaptive Aura */}
+    <div className="min-h-screen flex flex-col justify-between px-5 pt-6 pb-8 relative overflow-hidden bg-[#171923]">
+      {/* Subtle Sunset Neon Ambient Aura */}
       <div
         aria-hidden="true"
-        className="absolute -top-24 left-1/2 -translate-x-1/2 w-[340px] h-[340px] rounded-full blur-[95px] opacity-40 pointer-events-none transition-all duration-500"
-        style={{ background: theme.glow }}
+        className="absolute -top-24 left-1/2 -translate-x-1/2 w-[340px] h-[340px] rounded-full blur-[100px] opacity-25 pointer-events-none"
+        style={{ background: NEU_PALETTE.primaryGradient }}
       />
 
       <div className="relative z-10 space-y-6">
@@ -176,42 +176,34 @@ export function OnboardingWizard({
             <button
               type="button"
               onClick={handleBack}
-              className="min-h-[42px] px-3 rounded-xl neu-btn flex items-center gap-1.5 text-sm font-medium text-[#F1F5F9]"
+              className="min-h-[42px] px-3 rounded-2xl neu-btn flex items-center gap-1.5 text-sm font-medium text-[#F4F6FB]"
             >
-              <ArrowLeft className="w-4 h-4 text-[#94A3B8]" />
+              <ArrowLeft className="w-4 h-4 text-[#7C829D]" />
               <span>Back</span>
             </button>
-            <span className="text-xs font-semibold text-[#94A3B8] font-stats px-3 py-1 rounded-xl neu-inset-sm">
+            <span className="text-xs font-semibold text-[#7C829D] font-stats px-3 py-1 rounded-xl neu-inset-sm">
               Step {step} of 4
             </span>
           </div>
 
-          <div className="h-2.5 w-full rounded-full neu-inset-sm overflow-hidden p-0.5">
-            <motion.div
-              className="h-full rounded-full"
-              initial={false}
-              animate={{ width: `${(step / 4) * 100}%` }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              style={{ background: 'linear-gradient(90deg, #2DD4BF 0%, #38BDF8 100%)' }}
-            />
-          </div>
+          <NeuProgressTrack percent={(step / 4) * 100} heightClass="h-2.5" />
         </div>
 
         {/* STEP 1: Identity & Gender */}
         {step === 1 && (
           <StaggerCard key="step-1" index={0} className="space-y-5">
             <div>
-              <h1 className="font-display text-2xl font-bold leading-[1.25] text-[#F1F5F9] text-balance">
+              <h1 className="font-display text-2xl font-bold leading-[1.25] text-[#F4F6FB] text-balance">
                 Build your athlete profile
               </h1>
-              <p className="text-sm text-[#94A3B8] mt-1">
-                Your physiology calibrates your training split, theme, and recovery targets.
+              <p className="text-sm text-[#7C829D] mt-1">
+                Your physiology calibrates your training split and recovery targets.
               </p>
             </div>
 
-            <div className="neu-raised rounded-3xl p-5 space-y-4">
+            <div className="neu-card p-5 space-y-4">
               <div className="space-y-2">
-                <label htmlFor="athlete-name" className="text-xs font-semibold text-[#F1F5F9] block">
+                <label htmlFor="athlete-name" className="text-xs font-semibold text-[#F4F6FB] block">
                   Display Name
                 </label>
                 <input
@@ -226,7 +218,7 @@ export function OnboardingWizard({
 
               <div className="grid grid-cols-1 gap-3">
                 <div className="space-y-1.5">
-                  <label htmlFor="athlete-email" className="text-xs font-semibold text-[#F1F5F9] block">
+                  <label htmlFor="athlete-email" className="text-xs font-semibold text-[#F4F6FB] block">
                     Email (used for cloud sync &amp; sign-in)
                   </label>
                   <input
@@ -240,7 +232,7 @@ export function OnboardingWizard({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="athlete-password" className="text-xs font-semibold text-[#F1F5F9] block">
+                  <label htmlFor="athlete-password" className="text-xs font-semibold text-[#F4F6FB] block">
                     Password (min 6 characters)
                   </label>
                   <input
@@ -256,8 +248,8 @@ export function OnboardingWizard({
               </div>
 
               <div className="space-y-2.5 pt-1">
-                <span className="text-xs font-semibold text-[#F1F5F9] block">
-                  Physiological Profile &amp; Theme
+                <span className="text-xs font-semibold text-[#F4F6FB] block">
+                  Physiological Profile
                 </span>
                 <div className="grid grid-cols-1 gap-3">
                   <button
@@ -267,26 +259,26 @@ export function OnboardingWizard({
                     style={
                       gender === 'female'
                         ? {
-                            borderColor: 'rgba(255, 107, 139, 0.55)',
+                            borderColor: 'rgba(255, 62, 141, 0.5)',
                             boxShadow:
-                              '6px 6px 14px #14161B, -6px -6px 14px #2A2E38, 0 0 20px rgba(255, 107, 139, 0.2)',
+                              '6px 6px 14px #0D0E14, -4px -4px 10px #252838, 0 0 18px rgba(255, 62, 141, 0.22)',
                           }
                         : undefined
                     }
                   >
                     <div>
-                      <p className="text-base font-semibold text-[#F1F5F9]">Female</p>
-                      <p className="text-xs text-[#94A3B8] mt-0.5">
-                        Coral Magenta · 8.5h hormonal recovery · Glute &amp; taper splits
+                      <p className="text-base font-semibold text-[#F4F6FB]">Female</p>
+                      <p className="text-xs text-[#7C829D] mt-0.5">
+                        8.5h hormonal recovery · Glute &amp; hourglass splits
                       </p>
                     </div>
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
-                        gender === 'female' ? 'text-[#F1F5F9]' : 'neu-inset-sm'
+                        gender === 'female' ? 'text-[#F4F6FB]' : 'neu-inset-sm'
                       }`}
                       style={
                         gender === 'female'
-                          ? { background: 'linear-gradient(135deg, #FF6B8B 0%, #C084FC 100%)' }
+                          ? { background: NEU_PALETTE.primaryGradient }
                           : undefined
                       }
                     >
@@ -301,26 +293,26 @@ export function OnboardingWizard({
                     style={
                       gender === 'male'
                         ? {
-                            borderColor: 'rgba(45, 212, 191, 0.55)',
+                            borderColor: 'rgba(255, 62, 141, 0.5)',
                             boxShadow:
-                              '6px 6px 14px #14161B, -6px -6px 14px #2A2E38, 0 0 20px rgba(45, 212, 191, 0.2)',
+                              '6px 6px 14px #0D0E14, -4px -4px 10px #252838, 0 0 18px rgba(255, 62, 141, 0.22)',
                           }
                         : undefined
                     }
                   >
                     <div>
-                      <p className="text-base font-semibold text-[#F1F5F9]">Male</p>
-                      <p className="text-xs text-[#94A3B8] mt-0.5">
-                        Teal Cyan · 8.0h CNS recovery · V-Taper &amp; hypertrophy splits
+                      <p className="text-base font-semibold text-[#F4F6FB]">Male</p>
+                      <p className="text-xs text-[#7C829D] mt-0.5">
+                        8.0h CNS recovery · V-Taper &amp; hypertrophy splits
                       </p>
                     </div>
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
-                        gender === 'male' ? 'text-[#F1F5F9]' : 'neu-inset-sm'
+                        gender === 'male' ? 'text-[#F4F6FB]' : 'neu-inset-sm'
                       }`}
                       style={
                         gender === 'male'
-                          ? { background: 'linear-gradient(135deg, #2DD4BF 0%, #38BDF8 100%)' }
+                          ? { background: NEU_PALETTE.primaryGradient }
                           : undefined
                       }
                     >
@@ -337,25 +329,22 @@ export function OnboardingWizard({
         {step === 2 && (
           <StaggerCard key="step-2" index={0} className="space-y-5">
             <div>
-              <h1 className="font-display text-2xl font-bold leading-[1.25] text-[#F1F5F9] text-balance">
+              <h1 className="font-display text-2xl font-bold leading-[1.25] text-[#F4F6FB] text-balance">
                 Calibrate your metrics
               </h1>
-              <p className="text-sm text-[#94A3B8] mt-1">
+              <p className="text-sm text-[#7C829D] mt-1">
                 Used to compute starter training loads and baseline hydration targets.
               </p>
             </div>
 
-            <div className="neu-raised rounded-3xl p-5 space-y-6">
+            <div className="neu-card p-5 space-y-6">
               {/* Height */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="slider-height" className="text-sm font-medium text-[#F1F5F9]">
+                  <label htmlFor="slider-height" className="text-sm font-medium text-[#F4F6FB]">
                     Height
                   </label>
-                  <span
-                    className="px-3 py-1 rounded-xl text-xs font-semibold font-mono-tabular neu-inset-sm"
-                    style={{ color: theme.secondary }}
-                  >
+                  <span className="px-3 py-1 rounded-xl text-xs font-semibold font-stats neu-inset-sm text-[#FFD15C]">
                     {heightCm} cm
                   </span>
                 </div>
@@ -373,13 +362,10 @@ export function OnboardingWizard({
               {/* Weight */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="slider-weight" className="text-sm font-medium text-[#F1F5F9]">
+                  <label htmlFor="slider-weight" className="text-sm font-medium text-[#F4F6FB]">
                     Weight
                   </label>
-                  <span
-                    className="px-3 py-1 rounded-xl text-xs font-semibold font-mono-tabular neu-inset-sm"
-                    style={{ color: theme.secondary }}
-                  >
+                  <span className="px-3 py-1 rounded-xl text-xs font-semibold font-stats neu-inset-sm text-[#FF6B6B]">
                     {weightKg} kg
                   </span>
                 </div>
@@ -398,13 +384,10 @@ export function OnboardingWizard({
               {/* Age */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="slider-age" className="text-sm font-medium text-[#F1F5F9]">
+                  <label htmlFor="slider-age" className="text-sm font-medium text-[#F4F6FB]">
                     Age
                   </label>
-                  <span
-                    className="px-3 py-1 rounded-xl text-xs font-semibold font-mono-tabular neu-inset-sm"
-                    style={{ color: theme.secondary }}
-                  >
+                  <span className="px-3 py-1 rounded-xl text-xs font-semibold font-stats neu-inset-sm text-[#FF3E8D]">
                     {age} yrs
                   </span>
                 </div>
@@ -420,17 +403,14 @@ export function OnboardingWizard({
               </div>
 
               {/* Live Calculation Footer */}
-              <div className="pt-4 border-t border-white/[0.05] grid grid-cols-2 gap-4">
+              <div className="pt-4 border-t border-white/[0.04] grid grid-cols-2 gap-4">
                 <div className="p-3 rounded-2xl neu-inset-sm">
-                  <p className="text-xs text-[#94A3B8]">Calculated BMI</p>
-                  <p className="text-xl font-bold font-mono-tabular text-[#F1F5F9] mt-0.5">{bmi}</p>
+                  <p className="neu-section-label font-semibold">Calculated BMI</p>
+                  <p className="text-xl font-bold font-stats text-[#F4F6FB] mt-1">{bmi}</p>
                 </div>
                 <div className="p-3 rounded-2xl neu-inset-sm">
-                  <p className="text-xs text-[#94A3B8]">Hydration Baseline</p>
-                  <p
-                    className="text-xl font-bold font-mono-tabular mt-0.5"
-                    style={{ color: '#2DD4BF' }}
-                  >
+                  <p className="neu-section-label font-semibold">Hydration</p>
+                  <p className="text-xl font-bold font-stats neu-text-gradient mt-1">
                     {waterTarget.toLocaleString()} ml
                   </p>
                 </div>
@@ -443,10 +423,10 @@ export function OnboardingWizard({
         {step === 3 && (
           <StaggerCard key="step-3" index={0} className="space-y-5">
             <div>
-              <h1 className="font-display text-2xl font-bold leading-[1.25] text-[#F1F5F9] text-balance">
+              <h1 className="font-display text-2xl font-bold leading-[1.25] text-[#F4F6FB] text-balance">
                 Select your physique target
               </h1>
-              <p className="text-sm text-[#94A3B8] mt-1">
+              <p className="text-sm text-[#7C829D] mt-1">
                 {gender === 'female'
                   ? 'Tailored female silhouettes & hormone-aligned volume.'
                   : 'Tailored male proportions & progressive overload mechanics.'}
@@ -461,31 +441,32 @@ export function OnboardingWizard({
                     key={card.title}
                     type="button"
                     onClick={() => setGoal(card.title)}
-                    className="w-full p-4 rounded-3xl text-left neu-btn"
+                    className="w-full p-4 rounded-[22px] text-left neu-btn"
                     style={
                       selected
                         ? {
-                            borderColor: theme.primary,
-                            boxShadow: `6px 6px 14px #14161B, -6px -6px 14px #2A2E38, 0 0 22px ${theme.glow}`,
+                            borderColor: 'rgba(255, 62, 141, 0.55)',
+                            boxShadow:
+                              '8px 8px 18px #0D0E14, -6px -6px 16px #252838, 0 0 18px rgba(255, 62, 141, 0.25)',
                           }
                         : undefined
                     }
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1.5">
-                        <h3 className="text-base font-semibold text-[#F1F5F9]">{card.title}</h3>
-                        <p className="text-xs text-[#94A3B8] leading-relaxed">{card.subtitle}</p>
-                        <p className="text-[11px] font-medium pt-0.5" style={{ color: theme.secondary }}>
+                        <h3 className="text-base font-semibold text-[#F4F6FB]">{card.title}</h3>
+                        <p className="text-xs text-[#7C829D] leading-relaxed">{card.subtitle}</p>
+                        <p className="text-[11px] font-medium pt-0.5 text-[#FFD15C]">
                           {card.focus}
                         </p>
                       </div>
                       <div
                         className={`w-6 h-6 rounded-full shrink-0 flex items-center justify-center mt-0.5 ${
-                          selected ? 'text-[#F1F5F9]' : 'neu-inset-sm'
+                          selected ? 'text-[#F4F6FB]' : 'neu-inset-sm'
                         }`}
                         style={
                           selected
-                            ? { background: theme.gradientCss }
+                            ? { background: NEU_PALETTE.primaryGradient }
                             : undefined
                         }
                       >
@@ -503,18 +484,18 @@ export function OnboardingWizard({
         {step === 4 && (
           <StaggerCard key="step-4" index={0} className="space-y-5">
             <div>
-              <h1 className="font-display text-2xl font-bold leading-[1.25] text-[#F1F5F9] text-balance">
+              <h1 className="font-display text-2xl font-bold leading-[1.25] text-[#F4F6FB] text-balance">
                 Align your bio-rhythm
               </h1>
-              <p className="text-sm text-[#94A3B8] mt-1">
+              <p className="text-sm text-[#7C829D] mt-1">
                 Schedule smart nudges and choose your coaching voice.
               </p>
             </div>
 
-            <div className="neu-raised rounded-3xl p-5 space-y-5">
+            <div className="neu-card p-5 space-y-5">
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="space-y-1.5">
-                  <label htmlFor="time-workout" className="text-[11px] font-medium text-[#94A3B8] block">
+                  <label htmlFor="time-workout" className="text-[11px] font-medium text-[#7C829D] block">
                     Workout
                   </label>
                   <input
@@ -522,11 +503,11 @@ export function OnboardingWizard({
                     type="time"
                     value={workoutTime}
                     onChange={(e) => setWorkoutTime(e.target.value)}
-                    className="w-full min-h-[44px] px-2.5 rounded-2xl text-xs font-mono-tabular neu-input"
+                    className="w-full min-h-[44px] px-2.5 rounded-2xl text-xs font-stats neu-input"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="time-wake" className="text-[11px] font-medium text-[#94A3B8] block">
+                  <label htmlFor="time-wake" className="text-[11px] font-medium text-[#7C829D] block">
                     Wake-Up
                   </label>
                   <input
@@ -534,11 +515,11 @@ export function OnboardingWizard({
                     type="time"
                     value={wakeTime}
                     onChange={(e) => setWakeTime(e.target.value)}
-                    className="w-full min-h-[44px] px-2.5 rounded-2xl text-xs font-mono-tabular neu-input"
+                    className="w-full min-h-[44px] px-2.5 rounded-2xl text-xs font-stats neu-input"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="time-bed" className="text-[11px] font-medium text-[#94A3B8] block">
+                  <label htmlFor="time-bed" className="text-[11px] font-medium text-[#7C829D] block">
                     Bedtime
                   </label>
                   <input
@@ -546,13 +527,13 @@ export function OnboardingWizard({
                     type="time"
                     value={bedTime}
                     onChange={(e) => setBedTime(e.target.value)}
-                    className="w-full min-h-[44px] px-2.5 rounded-2xl text-xs font-mono-tabular neu-input"
+                    className="w-full min-h-[44px] px-2.5 rounded-2xl text-xs font-stats neu-input"
                   />
                 </div>
               </div>
 
-              <div className="space-y-2.5 pt-2 border-t border-white/[0.05]">
-                <span className="text-xs font-semibold text-[#F1F5F9] block">
+              <div className="space-y-2.5 pt-2 border-t border-white/[0.04]">
+                <span className="text-xs font-semibold text-[#F4F6FB] block">
                   Motivation Vibe
                 </span>
                 <div className="space-y-2">
@@ -567,19 +548,20 @@ export function OnboardingWizard({
                         style={
                           active
                             ? {
-                                borderColor: theme.primary,
-                                boxShadow: `4px 4px 10px #14161B, -4px -4px 10px #2A2E38, 0 0 16px ${theme.glow}`,
+                                borderColor: 'rgba(255, 62, 141, 0.5)',
+                                boxShadow:
+                                  '5px 5px 12px #0D0E14, -4px -4px 10px #252838, 0 0 16px rgba(255, 62, 141, 0.22)',
                               }
                             : undefined
                         }
                       >
                         <div>
-                          <p className="text-sm font-semibold text-[#F1F5F9]">{item.title}</p>
-                          <p className="text-xs text-[#94A3B8]">{item.preview}</p>
+                          <p className="text-sm font-semibold text-[#F4F6FB]">{item.title}</p>
+                          <p className="text-xs text-[#7C829D]">{item.preview}</p>
                         </div>
                         <div
                           className={`w-5 h-5 rounded-full shrink-0 flex items-center justify-center ${
-                            active ? 'text-[#F1F5F9]' : 'neu-inset-sm'
+                            active ? 'text-[#F4F6FB]' : 'neu-inset-sm'
                           }`}
                           style={active ? { background: theme.gradientCss } : undefined}
                         >
@@ -598,7 +580,7 @@ export function OnboardingWizard({
       {/* Bottom Action CTA */}
       <div className="relative z-10 pt-6 space-y-2.5">
         {signupError && (
-          <p className="text-xs text-[#FF6B8B] leading-relaxed px-1 text-center">
+          <p className="text-xs text-[#FF6B6B] leading-relaxed px-1 text-center">
             {signupError}
           </p>
         )}
@@ -607,10 +589,7 @@ export function OnboardingWizard({
             type="button"
             disabled={step === 1 && !name.trim()}
             onClick={handleNext}
-            className="w-full min-h-[52px] rounded-2xl text-sm font-semibold text-[#F1F5F9] flex items-center justify-center gap-2 neu-btn-primary disabled:opacity-40 disabled:cursor-not-allowed"
-            style={{
-              background: theme.gradientCss,
-            }}
+            className="w-full min-h-[52px] rounded-2xl text-sm font-semibold text-[#F4F6FB] flex items-center justify-center gap-2 neu-btn-primary disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <span>Continue</span>
             <ArrowRight className="w-4 h-4" />
@@ -620,10 +599,7 @@ export function OnboardingWizard({
             type="button"
             disabled={isGenerating}
             onClick={handleGenerate}
-            className="w-full min-h-[52px] rounded-2xl text-sm font-semibold text-[#F1F5F9] flex items-center justify-center gap-2 neu-btn-primary disabled:opacity-80"
-            style={{
-              background: theme.gradientCss,
-            }}
+            className="w-full min-h-[52px] rounded-2xl text-sm font-semibold text-[#F4F6FB] flex items-center justify-center gap-2 neu-btn-primary disabled:opacity-80"
           >
             {isGenerating ? (
               <NeuDumbbellLoader compact title="Architecting 7-Day Blueprint..." />

@@ -1,5 +1,7 @@
 import { CheckCircle2, Pause, Play, Timer, X } from 'lucide-react';
 import type { ThemeTokens } from '../types/kinetix';
+import { NEU_PALETTE } from '../services/theme';
+import { NeuProgressTrack } from './NeuMotion';
 
 export interface GlobalRestTimerState {
   active: boolean;
@@ -51,7 +53,6 @@ interface FloatingRestTimerProps {
 
 export function FloatingRestTimer({
   timer,
-  theme,
   onTogglePause,
   onAdjustSeconds,
   onDismiss,
@@ -69,17 +70,17 @@ export function FloatingRestTimer({
       aria-label="Global active rest timer"
       className="fixed left-3 right-3 z-[9998] max-w-[406px] mx-auto"
       style={{
-        bottom: 'calc(7.6rem + env(safe-area-inset-bottom))',
+        bottom: 'calc(7.9rem + env(safe-area-inset-bottom))',
       }}
     >
       <div
-        className="rounded-3xl neu-pill-float px-3.5 py-2.5 space-y-2 transition-all"
+        className="rounded-[22px] neu-pill-float px-3.5 py-2.5 space-y-2 transition-all"
         style={{
           borderColor: timer.completed
-            ? 'rgba(45, 212, 191, 0.55)'
-            : 'rgba(192, 132, 252, 0.22)',
+            ? 'rgba(255, 209, 92, 0.45)'
+            : 'rgba(255, 62, 141, 0.2)',
           boxShadow: timer.completed
-            ? '8px 8px 18px #14161B, -6px -6px 16px #2A2E38, 0 0 26px rgba(45, 212, 191, 0.28)'
+            ? '8px 8px 20px #0D0E14, -6px -6px 16px #252838, 0 0 26px rgba(255, 209, 92, 0.25)'
             : undefined,
         }}
       >
@@ -87,11 +88,10 @@ export function FloatingRestTimer({
           {/* Left: Countdown + Exercise Name */}
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-[#F1F5F9]"
+              className="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-[#F4F6FB]"
               style={{
-                background: timer.completed
-                  ? 'linear-gradient(135deg, #2DD4BF 0%, #38BDF8 100%)'
-                  : theme.gradientCss,
+                background: NEU_PALETTE.primaryGradient,
+                boxShadow: '0 0 12px rgba(255, 62, 141, 0.35)',
               }}
             >
               {timer.completed ? (
@@ -106,11 +106,11 @@ export function FloatingRestTimer({
                 <span className="text-base font-bold font-stats neu-timer-glow leading-none">
                   {formatRestCountdown(timer.secondsLeft)}
                 </span>
-                <span className="text-[10px] font-semibold text-[#94A3B8] uppercase tracking-wider">
+                <span className="text-[10px] font-semibold text-[#7C829D] uppercase tracking-wider">
                   {timer.completed ? 'Rest Done' : timer.running ? 'Resting' : 'Paused'}
                 </span>
               </div>
-              <p className="text-[11px] font-medium text-[#94A3B8] truncate max-w-[140px]">
+              <p className="text-[11px] font-medium text-[#7C829D] truncate max-w-[140px]">
                 {timer.exerciseName}
               </p>
             </div>
@@ -122,7 +122,7 @@ export function FloatingRestTimer({
               type="button"
               onClick={() => onAdjustSeconds(-15)}
               aria-label="Subtract 15 seconds"
-              className="min-h-[34px] px-2 rounded-xl neu-btn text-[11px] font-semibold font-stats text-[#F1F5F9]"
+              className="min-h-[34px] px-2 rounded-xl neu-btn text-[11px] font-semibold font-stats text-[#F4F6FB]"
             >
               -15s
             </button>
@@ -131,8 +131,7 @@ export function FloatingRestTimer({
               type="button"
               onClick={onTogglePause}
               aria-label={timer.running ? 'Pause rest timer' : 'Resume rest timer'}
-              className="min-w-[34px] min-h-[34px] rounded-xl neu-btn-primary flex items-center justify-center text-[#F1F5F9]"
-              style={{ background: theme.gradientCss }}
+              className="min-w-[34px] min-h-[34px] rounded-xl neu-btn-primary flex items-center justify-center text-[#F4F6FB]"
             >
               {timer.running ? (
                 <Pause className="w-3.5 h-3.5" />
@@ -145,7 +144,7 @@ export function FloatingRestTimer({
               type="button"
               onClick={() => onAdjustSeconds(15)}
               aria-label="Add 15 seconds"
-              className="min-h-[34px] px-2 rounded-xl neu-btn text-[11px] font-semibold font-stats text-[#F1F5F9]"
+              className="min-h-[34px] px-2 rounded-xl neu-btn text-[11px] font-semibold font-stats text-[#F4F6FB]"
             >
               +15s
             </button>
@@ -154,23 +153,15 @@ export function FloatingRestTimer({
               type="button"
               onClick={onDismiss}
               aria-label="Dismiss rest timer"
-              className="min-w-[30px] min-h-[34px] rounded-xl flex items-center justify-center text-[#94A3B8] hover:text-[#F1F5F9] active:scale-95 transition-all"
+              className="min-w-[30px] min-h-[34px] rounded-xl flex items-center justify-center text-[#7C829D] hover:text-[#F4F6FB] active:scale-95 transition-all"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        {/* Live Inset Progress Bar */}
-        <div className="h-2 w-full rounded-full neu-inset-sm p-[1px] overflow-hidden">
-          <div
-            className="h-full rounded-full transition-all duration-300"
-            style={{
-              width: `${pct}%`,
-              background: 'linear-gradient(90deg, #2DD4BF 0%, #38BDF8 100%)',
-            }}
-          />
-        </div>
+        {/* Live Inset Progress Bar with Glowing Sunset Dot */}
+        <NeuProgressTrack percent={pct} heightClass="h-2.5" />
       </div>
     </div>
   );

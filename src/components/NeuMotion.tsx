@@ -4,8 +4,8 @@ import { GymFreakLogo } from './GymFreakLogo';
 
 /**
  * Branded Opening Splash Screen (~1.4s on initial app load)
- * Full-screen #1E2128 backdrop, raised neumorphic circle with pulsing coral/teal ring,
- * new Gym Freak icon emerging, and wordmark fading up cleanly.
+ * Full-screen #171923 backdrop, raised neumorphic circle with pulsing Sunset Neon ring,
+ * Gym Freak icon emerging, and wordmark fading up cleanly.
  */
 export function SplashScreen() {
   return (
@@ -14,19 +14,19 @@ export function SplashScreen() {
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.02 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-0 z-[10050] bg-[#1E2128] flex flex-col items-center justify-center px-6 text-center select-none"
+      className="fixed inset-0 z-[10050] bg-[#171923] flex flex-col items-center justify-center px-6 text-center select-none"
       aria-label="Gym Freak loading"
     >
-      {/* Pulsing Coral / Teal Ambient Ring */}
+      {/* Pulsing Sunset Neon Ambient Ring */}
       <div className="relative flex items-center justify-center">
         <motion.div
           aria-hidden="true"
-          animate={{ scale: [0.96, 1.09, 0.96], opacity: [0.45, 0.85, 0.45] }}
+          animate={{ scale: [0.96, 1.09, 0.96], opacity: [0.42, 0.85, 0.42] }}
           transition={{ duration: 1.35, repeat: Infinity, ease: 'easeInOut' }}
           className="absolute w-40 h-40 rounded-full p-[3px]"
           style={{
-            background: 'linear-gradient(135deg, #FF6B8B 0%, #C084FC 50%, #2DD4BF 100%)',
-            filter: 'blur(6px)',
+            background: 'linear-gradient(135deg, #FFD15C 0%, #FF6B6B 50%, #FF3E8D 100%)',
+            filter: 'blur(7px)',
           }}
         />
         <motion.div
@@ -36,7 +36,7 @@ export function SplashScreen() {
           className="absolute w-36 h-36 rounded-full"
           style={{
             background:
-              'conic-gradient(from 0deg, #FF6B8B, #C084FC, #2DD4BF, transparent 65%)',
+              'conic-gradient(from 0deg, #FFD15C, #FF6B6B, #FF3E8D, transparent 68%)',
             padding: '2.5px',
             WebkitMask:
               'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
@@ -50,7 +50,7 @@ export function SplashScreen() {
           initial={{ scale: 0.72, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 280, damping: 20 }}
-          className="relative w-32 h-32 rounded-full neu-raised flex items-center justify-center"
+          className="relative w-32 h-32 rounded-full neu-raised-sm flex items-center justify-center"
         >
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
@@ -72,7 +72,7 @@ export function SplashScreen() {
         <h1 className="font-display text-3xl font-bold tracking-[0.06em] neu-text-gradient">
           GYM FREAK
         </h1>
-        <p className="font-body text-xs font-medium tracking-wide text-[#94A3B8]">
+        <p className="font-body text-xs font-medium tracking-wide text-[#7C829D]">
           Sculpted By Science. Driven By You.
         </p>
       </motion.div>
@@ -81,8 +81,47 @@ export function SplashScreen() {
 }
 
 /**
+ * Sleek Dark Inset Progress Track with Sunset Neon Gradient Fill & Glowing Dot Thumb
+ */
+export function NeuProgressTrack({
+  percent,
+  heightClass = 'h-2.5',
+}: {
+  percent: number;
+  heightClass?: string;
+}) {
+  const clamped = Math.max(0, Math.min(100, percent));
+
+  return (
+    <div
+      className={`relative w-full ${heightClass} rounded-full neu-inset p-[2px] flex items-center`}
+    >
+      {clamped > 0 && (
+        <div
+          className="relative h-full rounded-full transition-all duration-300 flex items-center justify-end"
+          style={{
+            width: `${Math.max(4, clamped)}%`,
+            background: 'linear-gradient(90deg, #FFD15C 0%, #FF6B6B 50%, #FF3E8D 100%)',
+            boxShadow: '0 0 10px rgba(255, 62, 141, 0.4)',
+          }}
+        >
+          <span
+            aria-hidden="true"
+            className="w-3 h-3 rounded-full shrink-0 translate-x-0.5 border border-[#F4F6FB]/80"
+            style={{
+              background: 'linear-gradient(135deg, #FFD15C 0%, #FF3E8D 100%)',
+              boxShadow: '0 0 8px rgba(255, 62, 141, 0.75)',
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * Tactile Neumorphic Exercise Checkbox
- * Pops cleanly, fills with Coral-to-Teal gradient glow, and draws the checkmark SVG stroke in.
+ * Pops cleanly, fills with Sunset Neon gradient glow, and draws the checkmark SVG stroke in.
  */
 interface NeuCheckboxProps {
   checked: boolean;
@@ -115,10 +154,10 @@ export function NeuCheckbox({
       style={
         checked
           ? {
-              background: 'linear-gradient(135deg, #FF6B8B 0%, #C084FC 50%, #2DD4BF 100%)',
+              background: 'linear-gradient(135deg, #FFD15C 0%, #FF6B6B 50%, #FF3E8D 100%)',
               boxShadow:
-                '4px 4px 10px #14161B, -4px -4px 10px #2A2E38, 0 0 18px rgba(45, 212, 191, 0.32)',
-              border: '1px solid rgba(241, 245, 249, 0.25)',
+                '4px 4px 10px #0D0E14, -4px -4px 10px #252838, 0 0 18px rgba(255, 62, 141, 0.42)',
+              border: '1px solid rgba(244, 246, 251, 0.28)',
             }
           : undefined
       }
@@ -133,7 +172,7 @@ export function NeuCheckbox({
           <motion.path
             key="checked-path"
             d="M5 12.5L9.8 17.2L19 7.5"
-            stroke="#F1F5F9"
+            stroke="#F4F6FB"
             strokeWidth="2.8"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -144,7 +183,7 @@ export function NeuCheckbox({
         ) : (
           <path
             d="M5 12.5L9.8 17.2L19 7.5"
-            stroke="rgba(148, 163, 184, 0.35)"
+            stroke="rgba(124, 130, 157, 0.45)"
             strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -157,7 +196,6 @@ export function NeuCheckbox({
 
 /**
  * Custom Neumorphic Animated Dumbbell & Ring Loader
- * Replaces plain spinning loaders across Auth, Plan Regeneration, and Cloud Sync.
  */
 interface NeuDumbbellLoaderProps {
   title?: string;
@@ -180,7 +218,7 @@ export function NeuDumbbellLoader({
             className="w-5 h-5 rounded-full block"
             style={{
               background:
-                'conic-gradient(from 0deg, #FF6B8B, #C084FC, #2DD4BF, transparent 70%)',
+                'conic-gradient(from 0deg, #FFD15C, #FF6B6B, #FF3E8D, transparent 70%)',
               padding: '2px',
               WebkitMask:
                 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
@@ -189,7 +227,7 @@ export function NeuDumbbellLoader({
             }}
           />
         </div>
-        <span className="text-xs font-semibold text-[#F1F5F9]">{title}</span>
+        <span className="text-xs font-semibold text-[#F4F6FB]">{title}</span>
       </div>
     );
   }
@@ -203,7 +241,7 @@ export function NeuDumbbellLoader({
           className="w-20 h-20 rounded-full"
           style={{
             background:
-              'conic-gradient(from 0deg, #FF6B8B 0%, #C084FC 45%, #2DD4BF 80%, transparent 92%)',
+              'conic-gradient(from 0deg, #FFD15C 0%, #FF6B6B 45%, #FF3E8D 80%, transparent 92%)',
             padding: '3px',
             WebkitMask:
               'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
@@ -211,7 +249,7 @@ export function NeuDumbbellLoader({
             maskComposite: 'exclude',
           }}
         />
-        <div className="absolute w-16 h-16 rounded-full neu-raised flex items-center justify-center">
+        <div className="absolute w-16 h-16 rounded-full neu-raised-sm flex items-center justify-center">
           <motion.svg
             viewBox="0 0 36 36"
             fill="none"
@@ -222,23 +260,23 @@ export function NeuDumbbellLoader({
           >
             <defs>
               <linearGradient id="neu-db-grad" x1="4" y1="18" x2="32" y2="18" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#FF6B8B" />
-                <stop offset="50%" stopColor="#C084FC" />
-                <stop offset="100%" stopColor="#2DD4BF" />
+                <stop offset="0%" stopColor="#FFD15C" />
+                <stop offset="50%" stopColor="#FF6B6B" />
+                <stop offset="100%" stopColor="#FF3E8D" />
               </linearGradient>
             </defs>
             <rect x="4" y="16.2" width="28" height="3.6" rx="1.8" fill="url(#neu-db-grad)" />
-            <rect x="5" y="11.5" width="3.5" height="13" rx="1.5" fill="#FF6B8B" />
-            <rect x="9.5" y="9" width="4" height="18" rx="1.6" fill="#C084FC" />
-            <rect x="22.5" y="9" width="4" height="18" rx="1.6" fill="#38BDF8" />
-            <rect x="27.5" y="11.5" width="3.5" height="13" rx="1.5" fill="#2DD4BF" />
+            <rect x="5" y="11.5" width="3.5" height="13" rx="1.5" fill="#FFD15C" />
+            <rect x="9.5" y="9" width="4" height="18" rx="1.6" fill="#FF6B6B" />
+            <rect x="22.5" y="9" width="4" height="18" rx="1.6" fill="#FF6B6B" />
+            <rect x="27.5" y="11.5" width="3.5" height="13" rx="1.5" fill="#FF3E8D" />
           </motion.svg>
         </div>
       </div>
 
       <div className="space-y-1">
-        <p className="text-sm font-bold text-[#F1F5F9]">{title}</p>
-        <p className="text-xs text-[#94A3B8] max-w-[260px] mx-auto">{subtitle}</p>
+        <p className="text-sm font-bold text-[#F4F6FB]">{title}</p>
+        <p className="text-xs text-[#7C829D] max-w-[260px] mx-auto">{subtitle}</p>
       </div>
     </div>
   );
@@ -251,10 +289,10 @@ export function NeuSkeletonCards({ count = 2 }: { count?: number }) {
   return (
     <div className="w-full space-y-3" aria-hidden="true">
       {Array.from({ length: count }, (_, idx) => (
-        <div key={idx} className="rounded-3xl neu-raised p-4 space-y-3">
+        <div key={idx} className="neu-card p-4 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 flex-1">
-              <div className="w-10 h-10 rounded-2xl neu-skeleton shrink-0" />
+              <div className="w-10 h-10 rounded-full neu-skeleton shrink-0" />
               <div className="space-y-2 flex-1">
                 <div className="h-3 w-2/3 rounded-full neu-skeleton" />
                 <div className="h-2.5 w-1/2 rounded-full neu-skeleton" />

@@ -705,24 +705,24 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#1E2128] text-[#F1F5F9]">
+    <div className="min-h-screen bg-[#171923] text-[#F4F6FB]">
       <AnimatePresence>{showSplash && <SplashScreen />}</AnimatePresence>
 
-      <div className="max-w-[430px] mx-auto min-h-screen bg-[#1E2128] text-[#F1F5F9] relative overflow-x-hidden shadow-[0_24px_64px_#14161B] border-x border-white/[0.04]">
+      <div className="max-w-[430px] mx-auto min-h-screen bg-[#171923] text-[#F4F6FB] relative overflow-x-hidden shadow-[0_24px_64px_#0D0E14] border-x border-white/[0.03]">
         {supabaseErrorBanner && (
           <div
             role="alert"
-            className="sticky top-0 z-50 px-3 py-2.5 bg-[#232730]/95 border-b border-[#FF6B8B]/40 text-xs text-[#F1F5F9] flex items-start justify-between gap-2 backdrop-blur-md"
+            className="sticky top-0 z-50 px-3 py-2.5 bg-[#1B1D29]/95 border-b border-[#FF3E8D]/40 text-xs text-[#F4F6FB] flex items-start justify-between gap-2 backdrop-blur-md"
           >
             <div className="flex items-start gap-2 min-w-0">
-              <AlertTriangle className="w-4 h-4 text-[#FF6B8B] shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 text-[#FF6B6B] shrink-0 mt-0.5" />
               <span className="leading-snug break-words">{supabaseErrorBanner}</span>
             </div>
             <button
               type="button"
               onClick={() => setSupabaseErrorBanner(null)}
               aria-label="Dismiss Supabase error banner"
-              className="text-[#94A3B8] hover:text-[#F1F5F9] shrink-0"
+              className="text-[#7C829D] hover:text-[#F4F6FB] shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

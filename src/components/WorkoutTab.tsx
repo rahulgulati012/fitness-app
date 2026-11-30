@@ -5,6 +5,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Dumbbell,
   Flame,
   Footprints,
   HeartPulse,
@@ -20,7 +21,7 @@ import {
   formatRestCountdown,
   type GlobalRestTimerState,
 } from './FloatingRestTimer';
-import { NeuCheckbox, StaggerCard } from './NeuMotion';
+import { NeuCheckbox, NeuProgressTrack, StaggerCard } from './NeuMotion';
 
 interface WorkoutTabProps {
   user: UserProfile;
@@ -46,7 +47,6 @@ interface WorkoutTabProps {
 
 export function WorkoutTab({
   user,
-  theme,
   selectedDayIndex,
   todayDayIndex,
   restTimer,
@@ -89,7 +89,6 @@ export function WorkoutTab({
     }
   }, [allWarmupsDone, selectedDayIndex, currentDay.isRestDay]);
 
-  // Overall completion percentage (includes warm-up/recovery items, sets, and optional cardio finisher)
   const totalSets = currentDay.isRestDay
     ? 0
     : currentDay.exercises.reduce((sum, ex) => sum + ex.sets.length, 0);
@@ -132,13 +131,13 @@ export function WorkoutTab({
       {/* 1. Horizontal 7-Day Split Selector (Mon-Sun Mapped) */}
       <div className="px-4 pt-3 space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
-          <h1 className="font-display text-xl font-bold text-[#F1F5F9]">Workout</h1>
+          <h1 className="font-display text-xl font-bold text-[#F4F6FB]">Workout</h1>
           <span className="neu-section-label font-semibold">
             {user.gender === 'female' ? 'Female Split' : 'Male Split'}
           </span>
         </div>
         <div className="flex items-center justify-between text-[11px] gap-2">
-          <span className="font-semibold text-[#94A3B8] truncate">
+          <span className="font-semibold text-[#7C829D] truncate">
             {user.goal}
           </span>
           <div className="flex items-center gap-2 shrink-0">
@@ -146,15 +145,12 @@ export function WorkoutTab({
               <button
                 type="button"
                 onClick={() => onSelectDay(todayDayIndex)}
-                className="px-2.5 py-1 rounded-xl neu-btn text-[10px] font-bold uppercase tracking-wider"
-                style={{
-                  color: NEU_PALETTE.teal,
-                }}
+                className="px-2.5 py-1 rounded-xl neu-btn text-[10px] font-bold uppercase tracking-wider text-[#FFD15C]"
               >
                 Jump to Today
               </button>
             )}
-            <span className="font-stats text-[#94A3B8]">
+            <span className="font-stats text-[#7C829D]">
               Plan v{user.planVersion ?? 1}
             </span>
           </div>
@@ -168,18 +164,19 @@ export function WorkoutTab({
                 key={day.dayIndex}
                 type="button"
                 onClick={() => onSelectDay(day.dayIndex)}
-                className={`shrink-0 min-h-[60px] px-3.5 py-2 rounded-2xl text-left neu-day-pill neu-raised-sm ${
-                  active ? 'text-[#F1F5F9]' : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                className={`shrink-0 min-h-[60px] px-3.5 py-2 rounded-[18px] text-left neu-day-pill neu-btn ${
+                  active ? 'text-[#F4F6FB]' : 'text-[#7C829D] hover:text-[#F4F6FB]'
                 }`}
                 style={
                   active
                     ? {
-                        borderColor: theme.primary,
-                        boxShadow: `5px 5px 12px #14161B, -5px -5px 12px #2A2E38, 0 0 18px ${theme.glow}`,
+                        borderColor: 'rgba(255, 62, 141, 0.55)',
+                        boxShadow:
+                          '5px 5px 12px #0D0E14, -4px -4px 10px #252838, 0 0 14px rgba(255, 62, 141, 0.3)',
                       }
                     : isToday
                       ? {
-                          borderColor: 'rgba(45, 212, 191, 0.35)',
+                          borderColor: 'rgba(255, 209, 92, 0.35)',
                         }
                       : undefined
                 }
@@ -190,17 +187,17 @@ export function WorkoutTab({
                   </span>
                   {isToday && (
                     <span
-                      className="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold tracking-wider uppercase leading-none text-[#F1F5F9] shrink-0"
+                      className="px-1.5 py-0.5 rounded-md text-[9px] font-bold tracking-wider uppercase leading-none text-[#F4F6FB] shrink-0"
                       style={{ background: NEU_PALETTE.primaryGradient }}
                     >
                       TODAY
                     </span>
                   )}
                   {day.completedToday && (
-                    <Check className="w-3.5 h-3.5 shrink-0" style={{ color: NEU_PALETTE.teal }} />
+                    <Check className="w-3.5 h-3.5 shrink-0 text-[#FFD15C]" />
                   )}
                 </div>
-                <p className="text-[10px] text-[#94A3B8] truncate max-w-[140px] mt-0.5">
+                <p className="text-[10px] text-[#7C829D] truncate max-w-[140px] mt-0.5">
                   {day.isRestDay ? 'Rest & Recovery' : day.targetMuscle}
                 </p>
               </button>
@@ -212,30 +209,27 @@ export function WorkoutTab({
       {/* 2. Sticky Workout Progress Header & Live Rest Timer Bar */}
       <div className="sticky top-[57px] z-30 px-4">
         <div
-          className="neu-raised rounded-2xl p-3.5 space-y-2.5 transition-all"
+          className="neu-card p-3.5 space-y-2.5 transition-all"
           style={
             timerCompleted
               ? {
-                  borderColor: 'rgba(45, 212, 191, 0.5)',
-                  boxShadow: '6px 6px 14px #14161B, -6px -6px 14px #2A2E38, 0 0 24px rgba(45, 212, 191, 0.25)',
+                  borderColor: 'rgba(255, 209, 92, 0.5)',
+                  boxShadow:
+                    '8px 8px 18px #0D0E14, -6px -6px 16px #252838, 0 0 24px rgba(255, 209, 92, 0.25)',
                 }
               : undefined
           }
         >
           <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="font-display text-xs font-bold leading-[1.25] text-[#F1F5F9] truncate">{currentDay.title}</p>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-xs font-bold leading-[1.25] text-[#F4F6FB] truncate">
+                {currentDay.title}
+              </p>
               <div className="flex items-center gap-2 mt-1.5">
-                <div className="w-28 h-2 rounded-full neu-inset-sm overflow-hidden p-[1px]">
-                  <div
-                    className="h-full rounded-full transition-all duration-300"
-                    style={{
-                      width: `${completionPct}%`,
-                      background: NEU_PALETTE.progressGradient,
-                    }}
-                  />
+                <div className="w-28">
+                  <NeuProgressTrack percent={completionPct} heightClass="h-2.5" />
                 </div>
-                <span className="text-[11px] font-semibold font-stats text-[#94A3B8]">
+                <span className="text-[11px] font-semibold font-stats text-[#7C829D] whitespace-nowrap">
                   {completionPct}% Done
                 </span>
               </div>
@@ -246,11 +240,11 @@ export function WorkoutTab({
               <div className="px-2.5 py-1.5 rounded-xl neu-inset-sm flex items-center gap-1.5">
                 <Timer
                   className="w-3.5 h-3.5"
-                  style={{ color: timerCompleted ? NEU_PALETTE.teal : NEU_PALETTE.coral }}
+                  style={{ color: timerCompleted ? NEU_PALETTE.yellow : NEU_PALETTE.coral }}
                 />
                 <span
                   className={`text-xs font-bold font-stats ${
-                    timerCompleted ? 'neu-timer-glow' : 'text-[#F1F5F9]'
+                    timerCompleted ? 'neu-timer-glow' : 'text-[#F4F6FB]'
                   }`}
                 >
                   {timerCompleted ? 'GO!' : formatRestCountdown(timerDisplay)}
@@ -267,8 +261,7 @@ export function WorkoutTab({
                   }
                 }}
                 aria-label={timerRunning ? 'Pause rest timer' : 'Start rest timer'}
-                className="min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-[#F1F5F9] neu-btn-primary"
-                style={{ background: NEU_PALETTE.primaryGradient }}
+                className="min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-[#F4F6FB] neu-btn-primary"
               >
                 {timerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               </button>
@@ -282,7 +275,7 @@ export function WorkoutTab({
                     onAdjustRestTimer(15);
                   }
                 }}
-                className="min-h-[36px] px-2.5 rounded-xl neu-btn text-[11px] font-semibold font-mono-tabular text-[#94A3B8] hover:text-[#F1F5F9]"
+                className="min-h-[36px] px-2.5 rounded-xl neu-btn text-[11px] font-semibold font-stats text-[#7C829D] hover:text-[#F4F6FB]"
               >
                 +15s
               </button>
@@ -300,10 +293,10 @@ export function WorkoutTab({
                       key={sec}
                       type="button"
                       onClick={() => onStartRestTimer(sec, currentDay.title)}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold font-mono-tabular neu-btn ${
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold font-stats neu-btn ${
                         isSelected
-                          ? 'text-[#2DD4BF] border-[#2DD4BF]/40'
-                          : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                          ? 'text-[#FFD15C] border-[#FF3E8D]/45'
+                          : 'text-[#7C829D] hover:text-[#F4F6FB]'
                       }`}
                     >
                       {sec === 150 ? '2.5m' : `${sec}s`}
@@ -314,7 +307,7 @@ export function WorkoutTab({
                   type="button"
                   onClick={() => onResetRestTimer(restTimer.totalSeconds || 90)}
                   aria-label="Reset rest timer"
-                  className="p-1.5 rounded-lg neu-btn text-[#94A3B8] hover:text-[#F1F5F9]"
+                  className="p-1.5 rounded-lg neu-btn text-[#7C829D] hover:text-[#F4F6FB]"
                 >
                   <RotateCcw className="w-3 h-3" />
                 </button>
@@ -328,34 +321,20 @@ export function WorkoutTab({
       {currentDay.isRestDay ? (
         <div className="px-4 space-y-4">
           <StaggerCard index={0}>
-            <section
-              className="rounded-3xl neu-raised p-5 space-y-4"
-              style={{
-                borderColor: theme.borderAccent,
-                boxShadow: `6px 6px 14px #14161B, -6px -6px 14px #2A2E38, 0 0 22px ${theme.glow}`,
-              }}
-            >
+            <section className="neu-card p-5 space-y-4">
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3 min-w-0">
-                  <div
-                    className="w-11 h-11 rounded-2xl shrink-0 flex items-center justify-center text-[#F1F5F9] neu-btn-primary"
-                    style={{ background: NEU_PALETTE.primaryGradient }}
-                  >
-                    <HeartPulse className="w-5 h-5" />
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="w-11 h-11 rounded-full shrink-0 flex items-center justify-center neu-inset-sm">
+                    <HeartPulse className="w-5 h-5 text-[#FF6B6B]" />
                   </div>
                   <div className="min-w-0">
-                    <span
-                      className="neu-section-label font-semibold px-2.5 py-0.5 rounded-md inline-block neu-inset-sm"
-                      style={{
-                        color: NEU_PALETTE.teal,
-                      }}
-                    >
+                    <span className="neu-section-label font-semibold px-2.5 py-0.5 rounded-md inline-block neu-inset-sm text-[#FFD15C]">
                       Active Recovery · Rest Day
                     </span>
-                    <h2 className="font-display text-[22px] font-bold leading-[1.25] text-[#F1F5F9] mt-1.5">
+                    <h2 className="font-display text-[22px] font-bold leading-[1.25] text-[#F4F6FB] mt-1.5">
                       {currentDay.title}
                     </h2>
-                    <p className="text-xs text-[#94A3B8] mt-0.5">{currentDay.targetMuscle}</p>
+                    <p className="text-xs text-[#7C829D] mt-0.5">{currentDay.targetMuscle}</p>
                   </div>
                 </div>
               </div>
@@ -365,7 +344,7 @@ export function WorkoutTab({
                   <h3 className="neu-section-label font-semibold">
                     Recovery Checklist
                   </h3>
-                  <span className="text-[11px] font-stats text-[#94A3B8]">
+                  <span className="text-[11px] font-stats text-[#7C829D]">
                     {warmupDone}/{warmupTotal} completed
                   </span>
                 </div>
@@ -389,12 +368,12 @@ export function WorkoutTab({
                         <div className="min-w-0">
                           <p
                             className={`text-xs font-semibold ${
-                              item.completed ? 'text-[#94A3B8] line-through' : 'text-[#F1F5F9]'
+                              item.completed ? 'text-[#7C829D] line-through' : 'text-[#F4F6FB]'
                             }`}
                           >
                             {item.name}
                           </p>
-                          <p className="text-[11px] text-[#94A3B8] mt-0.5">{item.prescription}</p>
+                          <p className="text-[11px] text-[#7C829D] mt-0.5">{item.prescription}</p>
                         </div>
                         <NeuCheckbox
                           checked={item.completed}
@@ -412,8 +391,8 @@ export function WorkoutTab({
                         key={item.id}
                         className="px-3.5 py-2.5 rounded-2xl neu-inset-sm"
                       >
-                        <p className="text-xs font-semibold text-[#F1F5F9]">{item.name}</p>
-                        <p className="text-[11px] text-[#94A3B8] mt-0.5">{item.cue}</p>
+                        <p className="text-xs font-semibold text-[#F4F6FB]">{item.name}</p>
+                        <p className="text-[11px] text-[#7C829D] mt-0.5">{item.cue}</p>
                       </div>
                     ))}
                   </div>
@@ -426,10 +405,7 @@ export function WorkoutTab({
             <button
               type="button"
               onClick={handleFinish}
-              className="w-full min-h-[54px] rounded-2xl text-sm font-bold text-[#F1F5F9] flex items-center justify-center gap-2 neu-btn-primary"
-              style={{
-                background: NEU_PALETTE.primaryGradient,
-              }}
+              className="w-full min-h-[54px] rounded-2xl text-sm font-bold text-[#F4F6FB] flex items-center justify-center gap-2 neu-btn-primary"
             >
               <Trophy className="w-4 h-4" />
               <span>
@@ -445,11 +421,11 @@ export function WorkoutTab({
           {/* 3B. TRAINING DAY: Dedicated Warm-Up Session (5–8 mins) */}
           <StaggerCard index={0} className="px-4">
             <section
-              className="rounded-3xl neu-raised overflow-hidden transition-all"
+              className="neu-card overflow-hidden transition-all"
               style={{
                 borderColor: allWarmupsDone
-                  ? 'rgba(45, 212, 191, 0.35)'
-                  : 'rgba(255, 107, 139, 0.35)',
+                  ? 'rgba(255, 209, 92, 0.35)'
+                  : 'rgba(255, 107, 107, 0.3)',
               }}
             >
               <button
@@ -459,27 +435,26 @@ export function WorkoutTab({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-[#F1F5F9]"
+                    className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center text-[#F4F6FB]"
                     style={{
-                      background: allWarmupsDone
-                        ? NEU_PALETTE.progressGradient
-                        : NEU_PALETTE.primaryGradient,
+                      background: NEU_PALETTE.primaryGradient,
+                      boxShadow: '0 0 12px rgba(255, 62, 141, 0.35)',
                     }}
                   >
                     {allWarmupsDone ? <Check className="w-4 h-4" /> : <Flame className="w-4 h-4" />}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#F1F5F9] truncate">
+                    <p className="text-xs font-bold text-[#F4F6FB] truncate">
                       {allWarmupsDone ? 'Warm-Up Session Primed' : warmupHeaderTitle}
                     </p>
-                    <p className="text-[11px] text-[#94A3B8] truncate">
+                    <p className="text-[11px] text-[#7C829D] truncate">
                       {allWarmupsDone
                         ? `${warmupTotal} drills completed · Joints & CNS ready for working sets`
                         : `${warmupDone} of ${warmupTotal} drills checked · Complete before working sets`}
                     </p>
                   </div>
                 </div>
-                <div className="text-[#94A3B8] shrink-0">
+                <div className="text-[#7C829D] shrink-0">
                   {warmupExpanded ? (
                     <ChevronUp className="w-4 h-4" />
                   ) : (
@@ -515,12 +490,12 @@ export function WorkoutTab({
                           <div className="min-w-0">
                             <p
                               className={`text-xs font-semibold ${
-                                drill.completed ? 'text-[#94A3B8] line-through' : 'text-[#F1F5F9]'
+                                drill.completed ? 'text-[#7C829D] line-through' : 'text-[#F4F6FB]'
                               }`}
                             >
                               {drill.name}
                             </p>
-                            <p className="text-[11px] text-[#94A3B8] mt-0.5">{drill.prescription}</p>
+                            <p className="text-[11px] text-[#7C829D] mt-0.5">{drill.prescription}</p>
                           </div>
                           <NeuCheckbox
                             checked={drill.completed}
@@ -537,30 +512,46 @@ export function WorkoutTab({
             </section>
           </StaggerCard>
 
-          {/* 4. Main Working Sets & Set Logger */}
+          {/* 4. Main Working Sets & Set Logger (Sculpted List Cards) */}
           <div className="px-4 space-y-3.5">
-            {currentDay.exercises.map((exercise, exIdx) => (
-              <StaggerCard key={exercise.id} index={exIdx + 1}>
-                <section className="neu-raised rounded-3xl p-4 space-y-3.5">
-                  <div className="space-y-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <span className="text-[11px] font-medium text-[#94A3B8]">
-                          {String(exIdx + 1).padStart(2, '0')} · {exercise.muscle}
-                        </span>
-                        <h3 className="text-base font-bold text-[#F1F5F9] leading-snug">
-                          {exercise.name}
-                        </h3>
+            {currentDay.exercises.map((exercise, exIdx) => {
+              const exCompletedSets = exercise.sets.filter((s) => s.completed).length;
+              return (
+                <StaggerCard key={exercise.id} index={exIdx + 1}>
+                  <section className="neu-card p-4 space-y-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
+                        {/* Recessed/Raised Circular Icon Well */}
+                        <div className="w-10 h-10 rounded-full shrink-0 neu-inset-sm flex items-center justify-center">
+                          <Dumbbell
+                            className="w-4 h-4"
+                            style={{
+                              color:
+                                exCompletedSets === exercise.sets.length && exercise.sets.length > 0
+                                  ? NEU_PALETTE.yellow
+                                  : NEU_PALETTE.coral,
+                            }}
+                          />
+                        </div>
+
+                        <div className="min-w-0">
+                          <span className="neu-section-label font-semibold block">
+                            {String(exIdx + 1).padStart(2, '0')} · {exercise.muscle}
+                          </span>
+                          <h3 className="text-base font-bold text-[#F4F6FB] leading-snug mt-0.5">
+                            {exercise.name}
+                          </h3>
+                        </div>
                       </div>
+
+                      {/* Subtle Right-Aligned Stats */}
+                      <span className="text-[11px] font-stats font-bold px-2.5 py-1 rounded-xl neu-inset-sm text-[#FFD15C] shrink-0">
+                        {exCompletedSets}/{exercise.sets.length}
+                      </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                      <span
-                        className="text-[11px] font-semibold font-stats px-2.5 py-1 rounded-xl neu-inset-sm"
-                        style={{
-                          color: NEU_PALETTE.teal,
-                        }}
-                      >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-semibold font-stats px-2.5 py-1 rounded-xl neu-inset-sm text-[#FFD15C]">
                         {exercise.sets.length} ×{' '}
                         {exercise.repRange || `${exercise.sets[0]?.reps ?? 10} reps`}
                       </span>
@@ -570,102 +561,102 @@ export function WorkoutTab({
                           onStartRestTimer(exercise.restSeconds || 60, exercise.name)
                         }
                         title="Start rest timer"
-                        className="inline-flex items-center gap-1 text-[11px] font-stats font-semibold px-2.5 py-1 rounded-xl neu-btn text-[#F1F5F9]"
+                        className="inline-flex items-center gap-1 text-[11px] font-stats font-semibold px-2.5 py-1 rounded-xl neu-btn text-[#F4F6FB]"
                       >
-                        <Timer className="w-3 h-3" style={{ color: NEU_PALETTE.coral }} />
+                        <Timer className="w-3 h-3 text-[#FF6B6B]" />
                         <span>Rest: {exercise.restLabel || `${exercise.restSeconds}s`}</span>
                       </button>
                     </div>
 
-                    <p className="text-xs text-[#94A3B8] leading-relaxed">{exercise.cue}</p>
-                  </div>
+                    <p className="text-xs text-[#7C829D] leading-relaxed">{exercise.cue}</p>
 
-                  {/* Set Table Header */}
-                  <div className="grid grid-cols-[44px_1fr_1fr_48px] gap-2 text-[10px] font-semibold text-[#94A3B8] px-1">
-                    <span>Set</span>
-                    <span>Weight (kg)</span>
-                    <span>Reps / Sec</span>
-                    <span className="text-center">Done</span>
-                  </div>
+                    {/* Set Table Header */}
+                    <div className="grid grid-cols-[44px_1fr_1fr_48px] gap-2 text-[10px] font-semibold text-[#7C829D] px-1">
+                      <span>Set</span>
+                      <span>Weight (kg)</span>
+                      <span>Reps / Sec</span>
+                      <span className="text-center">Done</span>
+                    </div>
 
-                  {/* Set Rows */}
-                  <div className="space-y-2">
-                    {exercise.sets.map((setRow) => (
-                      <div
-                        key={setRow.id}
-                        className="grid grid-cols-[44px_1fr_1fr_48px] gap-2 items-center p-1.5 rounded-2xl neu-inset-sm"
-                        style={
-                          setRow.completed
-                            ? {
-                                borderColor: 'rgba(45, 212, 191, 0.28)',
-                              }
-                            : undefined
-                        }
-                      >
-                        <span className="text-xs font-bold font-mono-tabular text-[#94A3B8] text-center">
-                          {setRow.setNumber}
-                        </span>
-
-                        <input
-                          type="number"
-                          min={0}
-                          step={0.5}
-                          aria-label={`${exercise.name} set ${setRow.setNumber} weight kg`}
-                          value={setRow.weightKg}
-                          onChange={(e) =>
-                            onUpdateSet(currentDay.dayIndex, exercise.id, setRow.id, {
-                              weightKg: Math.max(0, Number(e.target.value) || 0),
-                            })
+                    {/* Set Rows */}
+                    <div className="space-y-2">
+                      {exercise.sets.map((setRow) => (
+                        <div
+                          key={setRow.id}
+                          className="grid grid-cols-[44px_1fr_1fr_48px] gap-2 items-center p-1.5 rounded-2xl neu-inset-sm"
+                          style={
+                            setRow.completed
+                              ? {
+                                  borderColor: 'rgba(255, 62, 141, 0.28)',
+                                }
+                              : undefined
                           }
-                          className="w-full min-h-[40px] px-2.5 rounded-xl neu-input text-center text-sm font-semibold font-mono-tabular"
-                        />
+                        >
+                          <span className="text-xs font-bold font-stats text-[#7C829D] text-center">
+                            {setRow.setNumber}
+                          </span>
 
-                        <input
-                          type="number"
-                          min={0}
-                          step={1}
-                          aria-label={`${exercise.name} set ${setRow.setNumber} reps`}
-                          value={setRow.reps}
-                          onChange={(e) =>
-                            onUpdateSet(currentDay.dayIndex, exercise.id, setRow.id, {
-                              reps: Math.max(0, Number(e.target.value) || 0),
-                            })
-                          }
-                          className="w-full min-h-[40px] px-2.5 rounded-xl neu-input text-center text-sm font-semibold font-mono-tabular"
-                        />
-
-                        <div className="flex items-center justify-center">
-                          <NeuCheckbox
-                            checked={setRow.completed}
-                            onToggle={() => {
-                              const nextDone = !setRow.completed;
+                          <input
+                            type="number"
+                            min={0}
+                            step={0.5}
+                            aria-label={`${exercise.name} set ${setRow.setNumber} weight kg`}
+                            value={setRow.weightKg}
+                            onChange={(e) =>
                               onUpdateSet(currentDay.dayIndex, exercise.id, setRow.id, {
-                                completed: nextDone,
-                              });
-                              if (nextDone) {
-                                onStartRestTimer(exercise.restSeconds || 90, exercise.name);
-                              }
-                            }}
-                            ariaLabel={`Mark set ${setRow.setNumber} complete`}
-                            sizeClass="w-11 h-11"
+                                weightKg: Math.max(0, Number(e.target.value) || 0),
+                              })
+                            }
+                            className="w-full min-h-[40px] px-2.5 rounded-xl neu-input text-center text-sm font-semibold font-stats"
                           />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              </StaggerCard>
-            ))}
 
-            {/* 4B. Dedicated Cardio Finisher Card (when specified for the day) */}
+                          <input
+                            type="number"
+                            min={0}
+                            step={1}
+                            aria-label={`${exercise.name} set ${setRow.setNumber} reps`}
+                            value={setRow.reps}
+                            onChange={(e) =>
+                              onUpdateSet(currentDay.dayIndex, exercise.id, setRow.id, {
+                                reps: Math.max(0, Number(e.target.value) || 0),
+                              })
+                            }
+                            className="w-full min-h-[40px] px-2.5 rounded-xl neu-input text-center text-sm font-semibold font-stats"
+                          />
+
+                          <div className="flex items-center justify-center">
+                            <NeuCheckbox
+                              checked={setRow.completed}
+                              onToggle={() => {
+                                const nextDone = !setRow.completed;
+                                onUpdateSet(currentDay.dayIndex, exercise.id, setRow.id, {
+                                  completed: nextDone,
+                                });
+                                if (nextDone) {
+                                  onStartRestTimer(exercise.restSeconds || 90, exercise.name);
+                                }
+                              }}
+                              ariaLabel={`Mark set ${setRow.setNumber} complete`}
+                              sizeClass="w-11 h-11"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                </StaggerCard>
+              );
+            })}
+
+            {/* 4B. Dedicated Cardio Finisher Card */}
             {currentDay.cardioFinisher && (
               <StaggerCard index={currentDay.exercises.length + 1}>
                 <section
-                  className="rounded-3xl neu-raised p-4 space-y-3"
+                  className="neu-card p-4 space-y-3"
                   style={
                     currentDay.cardioFinisher.completed
                       ? {
-                          borderColor: 'rgba(45, 212, 191, 0.35)',
+                          borderColor: 'rgba(255, 62, 141, 0.35)',
                         }
                       : undefined
                   }
@@ -673,33 +664,33 @@ export function WorkoutTab({
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
                       <div
-                        className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-[#F1F5F9]"
-                        style={{
-                          background: currentDay.cardioFinisher.completed
-                            ? NEU_PALETTE.progressGradient
-                            : '#191C22',
-                        }}
+                        className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center text-[#F4F6FB] neu-inset-sm"
+                        style={
+                          currentDay.cardioFinisher.completed
+                            ? {
+                                background: NEU_PALETTE.primaryGradient,
+                                boxShadow: '0 0 12px rgba(255, 62, 141, 0.35)',
+                              }
+                            : undefined
+                        }
                       >
                         <Activity
                           className="w-4 h-4"
                           style={{
                             color: currentDay.cardioFinisher.completed
-                              ? '#F1F5F9'
-                              : NEU_PALETTE.teal,
+                              ? '#F4F6FB'
+                              : NEU_PALETTE.yellow,
                           }}
                         />
                       </div>
                       <div className="min-w-0">
-                        <span
-                          className="neu-section-label font-semibold block"
-                          style={{ color: NEU_PALETTE.teal }}
-                        >
+                        <span className="neu-section-label font-semibold block">
                           {currentDay.cardioFinisher.label || 'Cardio Finisher'}
                         </span>
-                        <h3 className="text-base font-bold text-[#F1F5F9] leading-snug">
+                        <h3 className="text-base font-bold text-[#F4F6FB] leading-snug mt-0.5">
                           {currentDay.cardioFinisher.name}
                         </h3>
-                        <p className="text-xs text-[#94A3B8] mt-0.5">
+                        <p className="text-xs text-[#7C829D] mt-0.5">
                           <span className="font-stats">{currentDay.cardioFinisher.duration}</span> · {currentDay.cardioFinisher.details}
                         </p>
                       </div>
@@ -716,25 +707,19 @@ export function WorkoutTab({
               </StaggerCard>
             )}
 
-            {/* 4C. Daily Step Goal Note (when specified for Upper days) */}
+            {/* 4C. Daily Step Goal Note */}
             {currentDay.dailyGoal && (
               <StaggerCard index={currentDay.exercises.length + 2}>
-                <section className="rounded-3xl neu-raised p-4">
+                <section className="neu-card p-4">
                   <div className="flex items-center gap-3">
-                    <div
-                      className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center neu-inset-sm"
-                      style={{ color: NEU_PALETTE.teal }}
-                    >
+                    <div className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center neu-inset-sm text-[#FFD15C]">
                       <Footprints className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <span
-                        className="neu-section-label font-semibold block"
-                        style={{ color: NEU_PALETTE.teal }}
-                      >
+                      <span className="neu-section-label font-semibold block">
                         Daily Goal
                       </span>
-                      <p className="text-sm font-bold text-[#F1F5F9] leading-snug">
+                      <p className="text-sm font-bold text-[#F4F6FB] leading-snug mt-0.5">
                         {currentDay.dailyGoal}
                       </p>
                     </div>
@@ -748,10 +733,7 @@ export function WorkoutTab({
               <button
                 type="button"
                 onClick={handleFinish}
-                className="w-full min-h-[54px] rounded-2xl text-sm font-bold text-[#F1F5F9] flex items-center justify-center gap-2 neu-btn-primary"
-                style={{
-                  background: NEU_PALETTE.primaryGradient,
-                }}
+                className="w-full min-h-[54px] rounded-2xl text-sm font-bold text-[#F4F6FB] flex items-center justify-center gap-2 neu-btn-primary"
               >
                 <Trophy className="w-4 h-4" />
                 <span>
@@ -770,7 +752,7 @@ export function WorkoutTab({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[10000] flex items-center justify-center bg-[#14161B]/82 backdrop-blur-sm p-5"
+            className="fixed inset-0 z-[10000] flex items-center justify-center bg-[#0B0C11]/84 backdrop-blur-sm p-5"
             role="dialog"
             aria-modal="true"
           >
@@ -778,9 +760,10 @@ export function WorkoutTab({
               initial={{ scale: 0.92, y: 16 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.92, y: 16 }}
-              className="w-full max-w-[360px] neu-raised rounded-3xl p-6 text-center space-y-4 relative overflow-hidden"
+              className="w-full max-w-[360px] neu-card p-6 text-center space-y-4 relative overflow-hidden"
               style={{
-                boxShadow: `10px 10px 26px #14161B, -8px -8px 22px #2A2E38, 0 0 36px ${theme.glow}`,
+                boxShadow:
+                  '10px 10px 26px #0D0E14, -8px -8px 22px #252838, 0 0 32px rgba(255, 62, 141, 0.25)',
               }}
             >
               <div className="flex justify-center">
@@ -788,41 +771,35 @@ export function WorkoutTab({
                   initial={{ scale: 0.7 }}
                   animate={{ scale: [0.9, 1.08, 1] }}
                   transition={{ duration: 0.45 }}
-                  className="w-16 h-16 rounded-2xl flex items-center justify-center text-[#F1F5F9] neu-btn-primary"
-                  style={{
-                    background: NEU_PALETTE.primaryGradient,
-                  }}
+                  className="w-16 h-16 rounded-2xl flex items-center justify-center text-[#F4F6FB] neu-btn-primary"
                 >
                   <Trophy className="w-8 h-8" />
                 </motion.div>
               </div>
 
               <div className="space-y-1.5">
-                <h2 className="font-display text-xl font-bold text-[#F1F5F9]">Session Locked In</h2>
-                <p className="text-xs text-[#94A3B8] leading-relaxed">
+                <h2 className="font-display text-xl font-bold text-[#F4F6FB]">Session Locked In</h2>
+                <p className="text-xs text-[#7C829D] leading-relaxed">
                   {user.name.split(/\s+/)[0]}, {currentDay.title} is logged. Your streak is now{' '}
-                  <span className="font-stats font-bold text-[#F1F5F9]">{user.streakDays} days</span> and your Squad
+                  <span className="font-stats font-bold text-[#F4F6FB]">{user.streakDays} days</span> and your Squad
                   feed has been updated.
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 <div className="p-3 rounded-2xl neu-inset-sm">
-                  <p className="text-[10px] text-[#94A3B8]">
+                  <p className="text-[10px] text-[#7C829D]">
                     {currentDay.isRestDay ? 'Recovery Items' : 'Sets Logged'}
                   </p>
-                  <p className="text-base font-bold font-mono-tabular text-[#F1F5F9] mt-0.5">
+                  <p className="text-base font-bold font-stats text-[#F4F6FB] mt-0.5">
                     {currentDay.isRestDay
                       ? `${warmupDone}/${warmupTotal}`
                       : `${completedSets}/${totalSets}`}
                   </p>
                 </div>
                 <div className="p-3 rounded-2xl neu-inset-sm">
-                  <p className="text-[10px] text-[#94A3B8]">Active Streak</p>
-                  <p
-                    className="text-base font-bold font-mono-tabular mt-0.5"
-                    style={{ color: NEU_PALETTE.teal }}
-                  >
+                  <p className="text-[10px] text-[#7C829D]">Active Streak</p>
+                  <p className="text-base font-bold font-stats neu-text-gradient mt-0.5">
                     {user.streakDays} Days
                   </p>
                 </div>
@@ -831,8 +808,7 @@ export function WorkoutTab({
               <button
                 type="button"
                 onClick={() => setCelebrationOpen(false)}
-                className="w-full min-h-[48px] rounded-2xl text-sm font-semibold text-[#F1F5F9] flex items-center justify-center gap-1.5 neu-btn-primary"
-                style={{ background: NEU_PALETTE.primaryGradient }}
+                className="w-full min-h-[48px] rounded-2xl text-sm font-semibold text-[#F4F6FB] flex items-center justify-center gap-1.5 neu-btn-primary"
               >
                 <span>Back to Command</span>
               </button>

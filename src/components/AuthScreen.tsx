@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, Lock, Mail, UserPlus } from 'lucide-react';
-import { UNIVERSAL_THEME } from '../services/theme';
+import { NEU_PALETTE, UNIVERSAL_THEME } from '../services/theme';
 import { GymFreakLogo } from './GymFreakLogo';
 import { NeuDumbbellLoader, StaggerCard } from './NeuMotion';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -50,16 +50,16 @@ export function AuthScreen({
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between px-5 pt-8 pb-8 relative overflow-hidden bg-[#1E2128]">
-      {/* Animated Soft Coral / Teal Ambient Aura */}
+    <div className="min-h-screen flex flex-col justify-between px-5 pt-8 pb-8 relative overflow-hidden bg-[#171923]">
+      {/* Subtle Sunset Neon Ambient Aura */}
       <motion.div
         aria-hidden="true"
-        animate={{ opacity: [0.22, 0.36, 0.22], scale: [1, 1.05, 1] }}
+        animate={{ opacity: [0.16, 0.28, 0.16], scale: [1, 1.05, 1] }}
         transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -top-28 left-1/2 -translate-x-1/2 w-[360px] h-[360px] rounded-full blur-[95px] pointer-events-none"
+        className="absolute -top-28 left-1/2 -translate-x-1/2 w-[360px] h-[360px] rounded-full blur-[100px] pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle, rgba(255,107,139,0.38) 0%, rgba(192,132,252,0.22) 55%, rgba(45,212,191,0.14) 100%)',
+            'radial-gradient(circle, rgba(255,209,92,0.28) 0%, rgba(255,107,107,0.22) 50%, rgba(255,62,141,0.18) 100%)',
         }}
       />
 
@@ -67,23 +67,23 @@ export function AuthScreen({
         {/* Hero Header */}
         <StaggerCard index={0} className="flex flex-col items-center text-center pt-2">
           <div
-            className="w-20 h-20 rounded-3xl neu-raised flex items-center justify-center mb-4 p-2"
+            className="w-20 h-20 rounded-[22px] neu-card flex items-center justify-center mb-4 p-2"
             style={{
               boxShadow:
-                '8px 8px 18px #14161B, -8px -8px 18px #2A2E38, 0 0 28px rgba(255,107,139,0.18)',
+                '8px 8px 18px #0D0E14, -6px -6px 16px #252838, 0 0 24px rgba(255, 62, 141, 0.18)',
             }}
           >
             <GymFreakLogo className="w-14 h-14" />
           </div>
           <h1 className="font-display text-3xl font-bold tracking-[0.06em] neu-text-gradient">GYM FREAK</h1>
-          <p className="font-body text-sm text-[#94A3B8] mt-1.5 font-medium max-w-[280px] text-balance">
+          <p className="font-body text-sm text-[#7C829D] mt-1.5 font-medium max-w-[280px] text-balance">
             Sculpted By Science. Driven By You.
           </p>
         </StaggerCard>
 
         {/* Sign In / Create Account Card */}
         <StaggerCard index={1}>
-          <section className="neu-raised rounded-3xl p-5 space-y-4">
+          <section className="neu-card p-5 space-y-4">
             <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl neu-inset">
               <button
                 type="button"
@@ -93,8 +93,8 @@ export function AuthScreen({
                 }}
                 className={`min-h-[40px] rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                   mode === 'signin'
-                    ? 'neu-raised-sm text-[#F1F5F9]'
-                    : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                    ? 'neu-raised-sm text-[#F4F6FB]'
+                    : 'text-[#7C829D] hover:text-[#F4F6FB]'
                 }`}
               >
                 Sign In
@@ -107,8 +107,8 @@ export function AuthScreen({
                 }}
                 className={`min-h-[40px] rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                   mode === 'create'
-                    ? 'neu-raised-sm text-[#F1F5F9]'
-                    : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                    ? 'neu-raised-sm text-[#F4F6FB]'
+                    : 'text-[#7C829D] hover:text-[#F4F6FB]'
                 }`}
               >
                 Create Account
@@ -117,7 +117,7 @@ export function AuthScreen({
 
             <form onSubmit={handleSubmit} className="space-y-3">
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Mail className="w-4 h-4 text-[#7C829D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="email"
                   value={email}
@@ -129,7 +129,7 @@ export function AuthScreen({
               </div>
 
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Lock className="w-4 h-4 text-[#7C829D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="password"
                   value={password}
@@ -140,14 +140,14 @@ export function AuthScreen({
                 />
               </div>
 
-              {error && <p className="text-xs text-[#FF6B8B] leading-relaxed px-1">{error}</p>}
+              {error && <p className="text-xs text-[#FF6B6B] leading-relaxed px-1">{error}</p>}
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full min-h-[48px] rounded-2xl text-sm font-semibold text-[#F1F5F9] flex items-center justify-center gap-2 neu-btn-primary disabled:opacity-70"
+                className="w-full min-h-[48px] rounded-2xl text-sm font-semibold text-[#F4F6FB] flex items-center justify-center gap-2 neu-btn-primary disabled:opacity-70"
                 style={{
-                  background: theme.gradientCss,
+                  background: NEU_PALETTE.primaryGradient,
                 }}
               >
                 {submitting ? (
@@ -169,9 +169,9 @@ export function AuthScreen({
               <button
                 type="button"
                 onClick={() => onStartOnboarding()}
-                className="w-full min-h-[46px] rounded-2xl neu-btn text-xs font-semibold text-[#F1F5F9] flex items-center justify-center gap-2"
+                className="w-full min-h-[46px] rounded-2xl neu-btn text-xs font-semibold text-[#F4F6FB] flex items-center justify-center gap-2"
               >
-                <UserPlus className="w-4 h-4 text-[#2DD4BF]" />
+                <UserPlus className="w-4 h-4 text-[#FFD15C]" />
                 <span>Create New Athlete Profile</span>
               </button>
             </div>
