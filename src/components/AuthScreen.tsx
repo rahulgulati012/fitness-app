@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, Lock, Mail, UserPlus } from 'lucide-react';
 import { UNIVERSAL_THEME } from '../services/theme';
 import { GymFreakLogo } from './GymFreakLogo';
+import { NeuDumbbellLoader, StaggerCard } from './NeuMotion';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface AuthScreenProps {
@@ -49,127 +50,133 @@ export function AuthScreen({
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between px-5 pt-8 pb-8 relative overflow-hidden">
-      {/* Animated Ambient Aura */}
+    <div className="min-h-screen flex flex-col justify-between px-5 pt-8 pb-8 relative overflow-hidden bg-[#1E2128]">
+      {/* Animated Soft Coral / Teal Ambient Aura */}
       <motion.div
         aria-hidden="true"
-        animate={{ opacity: [0.32, 0.48, 0.32], scale: [1, 1.06, 1] }}
+        animate={{ opacity: [0.22, 0.36, 0.22], scale: [1, 1.05, 1] }}
         transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
         className="absolute -top-28 left-1/2 -translate-x-1/2 w-[360px] h-[360px] rounded-full blur-[95px] pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle, rgba(255,46,99,0.45) 0%, rgba(255,140,66,0.22) 60%, transparent 100%)',
+            'radial-gradient(circle, rgba(255,107,139,0.38) 0%, rgba(192,132,252,0.22) 55%, rgba(45,212,191,0.14) 100%)',
         }}
       />
 
       <div className="relative z-10 space-y-6">
         {/* Hero Header */}
-        <div className="flex flex-col items-center text-center pt-2">
+        <StaggerCard index={0} className="flex flex-col items-center text-center pt-2">
           <div
-            className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4 p-1"
+            className="w-20 h-20 rounded-3xl neu-raised flex items-center justify-center mb-4 p-2"
             style={{
-              boxShadow: `0 0 36px ${theme.glow}`,
+              boxShadow:
+                '8px 8px 18px #14161B, -8px -8px 18px #2A2E38, 0 0 28px rgba(255,107,139,0.18)',
             }}
           >
             <GymFreakLogo className="w-14 h-14" />
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">GYM FREAK</h1>
-          <p className="text-sm text-white/75 mt-1.5 font-medium max-w-[280px] text-balance">
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#F1F5F9]">GYM FREAK</h1>
+          <p className="text-sm text-[#94A3B8] mt-1.5 font-medium max-w-[280px] text-balance">
             Sculpted By Science. Driven By You.
           </p>
-        </div>
+        </StaggerCard>
 
         {/* Sign In / Create Account Card */}
-        <section className="bg-[#12141C]/85 backdrop-blur-xl border border-white/[0.08] rounded-3xl p-5 shadow-lg space-y-4">
-          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#090A0F] border border-white/[0.06]">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('signin');
-                setError(null);
-              }}
-              className={`min-h-[40px] rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
-                mode === 'signin'
-                  ? 'bg-[#1A1D28] text-white shadow-sm border border-white/10'
-                  : 'text-white/55 hover:text-white/80'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('create');
-                setError(null);
-              }}
-              className={`min-h-[40px] rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
-                mode === 'create'
-                  ? 'bg-[#1A1D28] text-white shadow-sm border border-white/10'
-                  : 'text-white/55 hover:text-white/80'
-              }`}
-            >
-              Create Account
-            </button>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <div className="relative">
-              <Mail className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={mode === 'signin' ? 'athlete@gymfreak.fit' : 'athlete@domain.com'}
-                autoComplete="email"
-                className="w-full min-h-[46px] pl-10 pr-4 bg-[#1A1D28] border border-white/10 rounded-2xl text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-rose-500/60"
-              />
+        <StaggerCard index={1}>
+          <section className="neu-raised rounded-3xl p-5 space-y-4">
+            <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl neu-inset">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin');
+                  setError(null);
+                }}
+                className={`min-h-[40px] rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
+                  mode === 'signin'
+                    ? 'neu-raised-sm text-[#F1F5F9]'
+                    : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('create');
+                  setError(null);
+                }}
+                className={`min-h-[40px] rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
+                  mode === 'create'
+                    ? 'neu-raised-sm text-[#F1F5F9]'
+                    : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                }`}
+              >
+                Create Account
+              </button>
             </div>
 
-            <div className="relative">
-              <Lock className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Password (min 6 characters)"
-                autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                className="w-full min-h-[46px] pl-10 pr-4 bg-[#1A1D28] border border-white/10 rounded-2xl text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-rose-500/60"
-              />
+            <form onSubmit={handleSubmit} className="space-y-3">
+              <div className="relative">
+                <Mail className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={mode === 'signin' ? 'athlete@gymfreak.fit' : 'athlete@domain.com'}
+                  autoComplete="email"
+                  className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl text-sm neu-input"
+                />
+              </div>
+
+              <div className="relative">
+                <Lock className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Password (min 6 characters)"
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                  className="w-full min-h-[46px] pl-10 pr-4 rounded-2xl text-sm neu-input"
+                />
+              </div>
+
+              {error && <p className="text-xs text-[#FF6B8B] leading-relaxed px-1">{error}</p>}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full min-h-[48px] rounded-2xl text-sm font-semibold text-[#F1F5F9] flex items-center justify-center gap-2 neu-btn-primary disabled:opacity-70"
+                style={{
+                  background: theme.gradientCss,
+                }}
+              >
+                {submitting ? (
+                  <NeuDumbbellLoader compact title="Signing In..." />
+                ) : (
+                  <>
+                    <span>
+                      {mode === 'signin'
+                        ? 'Enter Command Center'
+                        : 'Continue to Athlete Setup'}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="pt-2 border-t border-white/[0.04]">
+              <button
+                type="button"
+                onClick={() => onStartOnboarding()}
+                className="w-full min-h-[46px] rounded-2xl neu-btn text-xs font-semibold text-[#F1F5F9] flex items-center justify-center gap-2"
+              >
+                <UserPlus className="w-4 h-4 text-[#2DD4BF]" />
+                <span>Create New Athlete Profile</span>
+              </button>
             </div>
-
-            {error && <p className="text-xs text-rose-400 leading-relaxed px-1">{error}</p>}
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full min-h-[48px] rounded-2xl text-sm font-semibold text-white flex items-center justify-center gap-2 transition-transform active:scale-[0.98] disabled:opacity-65"
-              style={{
-                background: theme.gradientCss,
-                boxShadow: `0 8px 24px ${theme.glow}`,
-              }}
-            >
-              <span>
-                {submitting
-                  ? 'Signing In...'
-                  : mode === 'signin'
-                    ? 'Enter Command Center'
-                    : 'Continue to Athlete Setup'}
-              </span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
-
-          <div className="pt-1 border-t border-white/[0.06]">
-            <button
-              type="button"
-              onClick={() => onStartOnboarding()}
-              className="w-full min-h-[46px] rounded-2xl bg-[#1A1D28] border border-white/10 hover:border-white/20 text-xs font-semibold text-white/90 flex items-center justify-center gap-2 transition-colors"
-            >
-              <UserPlus className="w-4 h-4 text-orange-400" />
-              <span>Create New Athlete Profile</span>
-            </button>
-          </div>
-        </section>
+          </section>
+        </StaggerCard>
       </div>
 
       {/* Footer PWA Install */}

@@ -28,7 +28,7 @@ export function AthleteAvatar({
 
   return (
     <div
-      className={`${sizeClass} rounded-full overflow-hidden shrink-0 flex items-center justify-center relative bg-[#1A1D28]`}
+      className={`${sizeClass} rounded-full overflow-hidden shrink-0 flex items-center justify-center relative bg-[#191C22]`}
       style={
         ring
           ? {
@@ -47,14 +47,14 @@ export function AthleteAvatar({
         />
       ) : (
         <span
-          className="text-xs font-semibold tracking-wide text-white"
+          className="text-xs font-semibold tracking-wide text-[#F1F5F9]"
           style={{
             background: theme.gradientCss,
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
           }}
         >
-          {initials || 'KX'}
+          {initials || 'GF'}
         </span>
       )}
     </div>

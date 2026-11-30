@@ -1,36 +1,51 @@
 import type { Gender, ThemeTokens } from '../types/kinetix';
 
+export const NEU_PALETTE = {
+  baseBg: '#1E2128',
+  surface: '#232730',
+  inset: '#191C22',
+  textPrimary: '#F1F5F9',
+  textSecondary: '#94A3B8',
+  coral: '#FF6B8B',
+  magenta: '#C084FC',
+  teal: '#2DD4BF',
+  sky: '#38BDF8',
+  primaryGradient: 'linear-gradient(135deg, #FF6B8B 0%, #C084FC 100%)',
+  progressGradient: 'linear-gradient(135deg, #2DD4BF 0%, #38BDF8 100%)',
+  checkboxGradient: 'linear-gradient(135deg, #FF6B8B 0%, #C084FC 52%, #2DD4BF 100%)',
+} as const;
+
 export const UNIVERSAL_THEME: ThemeTokens = {
   mode: 'universal',
-  primary: '#FF2E63',
-  secondary: '#FF8C42',
-  glow: 'rgba(255, 46, 99, 0.28)',
-  softBg: 'rgba(255, 46, 99, 0.12)',
-  borderAccent: 'rgba(255, 140, 66, 0.35)',
-  gradientCss: 'linear-gradient(135deg, #FF2E63 0%, #FF8C42 100%)',
-  badgeText: '#FF8C42',
+  primary: '#FF6B8B',
+  secondary: '#C084FC',
+  glow: 'rgba(255, 107, 139, 0.25)',
+  softBg: 'rgba(255, 107, 139, 0.12)',
+  borderAccent: 'rgba(192, 132, 252, 0.35)',
+  gradientCss: 'linear-gradient(135deg, #FF6B8B 0%, #C084FC 100%)',
+  badgeText: '#C084FC',
 };
 
 export const FEMALE_THEME: ThemeTokens = {
   mode: 'female',
-  primary: '#F43F5E',
-  secondary: '#FB7185',
-  glow: 'rgba(244, 63, 94, 0.25)',
-  softBg: 'rgba(244, 63, 94, 0.14)',
-  borderAccent: 'rgba(251, 113, 133, 0.35)',
-  gradientCss: 'linear-gradient(135deg, #F43F5E 0%, #FB7185 100%)',
-  badgeText: '#FB7185',
+  primary: '#FF6B8B',
+  secondary: '#C084FC',
+  glow: 'rgba(255, 107, 139, 0.25)',
+  softBg: 'rgba(255, 107, 139, 0.13)',
+  borderAccent: 'rgba(192, 132, 252, 0.35)',
+  gradientCss: 'linear-gradient(135deg, #FF6B8B 0%, #C084FC 100%)',
+  badgeText: '#C084FC',
 };
 
 export const MALE_THEME: ThemeTokens = {
   mode: 'male',
-  primary: '#F97316',
-  secondary: '#EAB308',
-  glow: 'rgba(249, 115, 22, 0.25)',
-  softBg: 'rgba(249, 115, 22, 0.14)',
-  borderAccent: 'rgba(234, 179, 8, 0.35)',
-  gradientCss: 'linear-gradient(135deg, #F97316 0%, #EAB308 100%)',
-  badgeText: '#EAB308',
+  primary: '#2DD4BF',
+  secondary: '#38BDF8',
+  glow: 'rgba(45, 212, 191, 0.24)',
+  softBg: 'rgba(45, 212, 191, 0.13)',
+  borderAccent: 'rgba(56, 189, 248, 0.35)',
+  gradientCss: 'linear-gradient(135deg, #2DD4BF 0%, #38BDF8 100%)',
+  badgeText: '#38BDF8',
 };
 
 export function resolveTheme(gender?: Gender | null): ThemeTokens {

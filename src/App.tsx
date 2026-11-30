@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Loader2, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { AlertTriangle, X } from 'lucide-react';
 import type {
   PhysiqueGoal,
   ReminderSettings,
@@ -58,6 +59,11 @@ import {
 } from './components/FloatingRestTimer';
 import { MissedDayModal, StreakMilestoneModal } from './components/StreakModals';
 import { ToastOverlay } from './components/ToastOverlay';
+import {
+  NeuDumbbellLoader,
+  NeuSkeletonCards,
+  SplashScreen,
+} from './components/NeuMotion';
 
 export default function App() {
   const [users, setUsers] = useState<UserProfile[]>(() => db.getUsers());
@@ -92,6 +98,7 @@ export default function App() {
     completed: false,
   });
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [showSplash, setShowSplash] = useState<boolean>(true);
   const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
   const [supabaseErrorBanner, setSupabaseErrorBanner] = useState<string | null>(null);
   const [connectionStatus, setConnectionStatus] = useState<SupabaseConnectionStatus>({
@@ -99,6 +106,11 @@ export default function App() {
     label: 'Cloud Synced',
     detail: 'Supabase client active (https://jjiiqxflepnsaybotsdx.supabase.co).',
   });
+
+  useEffect(() => {
+    const t = setTimeout(() => setShowSplash(false), 1400);
+    return () => clearTimeout(t);
+  }, []);
   const manualAuthInFlightRef = useRef(false);
   const activeUserRef = useRef<UserProfile | null>(null);
   const todayDateKeyRef = useRef<string>(todayDateKey);
@@ -693,22 +705,24 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050508] text-white">
-      <div className="max-w-[430px] mx-auto min-h-screen bg-[#090A0F] text-white relative overflow-x-hidden shadow-2xl border-x border-white/5">
+    <div className="min-h-screen bg-[#1E2128] text-[#F1F5F9]">
+      <AnimatePresence>{showSplash && <SplashScreen />}</AnimatePresence>
+
+      <div className="max-w-[430px] mx-auto min-h-screen bg-[#1E2128] text-[#F1F5F9] relative overflow-x-hidden shadow-[0_24px_64px_#14161B] border-x border-white/[0.04]">
         {supabaseErrorBanner && (
           <div
             role="alert"
-            className="sticky top-0 z-50 px-3 py-2.5 bg-rose-950/95 border-b border-rose-500/50 text-xs text-rose-100 flex items-start justify-between gap-2 backdrop-blur-md"
+            className="sticky top-0 z-50 px-3 py-2.5 bg-[#232730]/95 border-b border-[#FF6B8B]/40 text-xs text-[#F1F5F9] flex items-start justify-between gap-2 backdrop-blur-md"
           >
             <div className="flex items-start gap-2 min-w-0">
-              <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 text-[#FF6B8B] shrink-0 mt-0.5" />
               <span className="leading-snug break-words">{supabaseErrorBanner}</span>
             </div>
             <button
               type="button"
               onClick={() => setSupabaseErrorBanner(null)}
               aria-label="Dismiss Supabase error banner"
-              className="text-rose-200/70 hover:text-white shrink-0"
+              className="text-[#94A3B8] hover:text-[#F1F5F9] shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -722,18 +736,13 @@ export default function App() {
         />
 
         {isAuthLoading ? (
-          <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center space-y-4">
-            <div
-              className="w-14 h-14 rounded-2xl flex items-center justify-center border border-white/15 bg-[#12141C]"
-              style={{ boxShadow: `0 0 28px ${theme.glow}` }}
-            >
-              <Loader2 className="w-6 h-6 animate-spin" style={{ color: theme.primary }} />
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm font-bold text-white">Syncing Athlete Profile</p>
-              <p className="text-xs text-white/55">
-                Loading your routine, theme &amp; 30-day progress logs...
-              </p>
+          <div className="min-h-screen flex flex-col items-center justify-center px-5 py-10 space-y-6">
+            <NeuDumbbellLoader
+              title="Syncing Athlete Profile"
+              subtitle="Loading your routine, theme & 30-day progress logs..."
+            />
+            <div className="w-full max-w-[360px]">
+              <NeuSkeletonCards count={2} />
             </div>
           </div>
         ) : (
@@ -771,7 +780,15 @@ export default function App() {
             />
 
             <main className={restTimer.active ? 'pb-16' : ''}>
-              {activeTab === 'home' && (
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.14 }}
+                >
+                  {activeTab === 'home' && (
                 <DashboardTab
                   user={activeUser}
                   theme={theme}
@@ -1010,6 +1027,8 @@ export default function App() {
                   onSignOut={handleSignOut}
                 />
               )}
+                </motion.div>
+              </AnimatePresence>
             </main>
 
             <FloatingRestTimer

@@ -1,74 +1,102 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="gf-bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0D0F17" />
-      <stop offset="100%" stop-color="#05060A" />
+    <linearGradient id="gf-tile-bg" x1="24" y1="24" x2="488" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#272C37" />
+      <stop offset="55%" stop-color="#1E2128" />
+      <stop offset="100%" stop-color="#171A20" />
     </linearGradient>
-    <linearGradient id="gf-neon" x1="64" y1="256" x2="448" y2="256" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FF2E63" />
-      <stop offset="50%" stop-color="#FF5454" />
-      <stop offset="100%" stop-color="#FF8C42" />
+    <linearGradient id="gf-glow-ring" x1="48" y1="48" x2="464" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF6B8B" />
+      <stop offset="50%" stop-color="#C084FC" />
+      <stop offset="100%" stop-color="#2DD4BF" />
     </linearGradient>
-    <linearGradient id="gf-plate" x1="0" y1="120" x2="0" y2="392" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#222533" />
-      <stop offset="50%" stop-color="#11131B" />
-      <stop offset="100%" stop-color="#090A0F" />
-    </linearGradient>
-    <linearGradient id="gf-rim" x1="0" y1="112" x2="0" y2="400" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FF2E63" stop-opacity="0.85" />
-      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.22" />
-      <stop offset="100%" stop-color="#FF8C42" stop-opacity="0.85" />
-    </linearGradient>
-    <radialGradient id="gf-aura" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#FF2E63" stop-opacity="0.38" />
-      <stop offset="65%" stop-color="#FF8C42" stop-opacity="0.12" />
-      <stop offset="100%" stop-color="#090A0F" stop-opacity="0" />
+    <radialGradient id="gf-soft-aura" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#C084FC" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#FF6B8B" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0" />
     </radialGradient>
-    <filter id="gf-glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="10" result="blur" />
-      <feMerge>
-        <feMergeNode in="blur" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    </filter>
+    <linearGradient id="gf-athlete-grad" x1="160" y1="120" x2="352" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF6B8B" />
+      <stop offset="52%" stop-color="#C084FC" />
+      <stop offset="100%" stop-color="#2DD4BF" />
+    </linearGradient>
+    <linearGradient id="gf-bar-grad" x1="54" y1="126" x2="458" y2="126" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF6B8B" />
+      <stop offset="50%" stop-color="#C084FC" />
+      <stop offset="100%" stop-color="#2DD4BF" />
+    </linearGradient>
+    <linearGradient id="gf-plate-left" x1="72" y1="80" x2="120" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF6B8B" />
+      <stop offset="100%" stop-color="#C084FC" />
+    </linearGradient>
+    <linearGradient id="gf-plate-right" x1="392" y1="80" x2="440" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C084FC" />
+      <stop offset="100%" stop-color="#2DD4BF" />
+    </linearGradient>
   </defs>
 
-  <!-- App Tile Base -->
-  <rect width="512" height="512" rx="112" fill="url(#gf-bg)" />
-  <rect x="10" y="10" width="492" height="492" rx="104" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="4" />
+  <!-- Rounded Square Neumorphic Badge -->
+  <rect width="512" height="512" rx="116" fill="url(#gf-tile-bg)" />
+  <rect x="14" y="14" width="484" height="484" rx="104" stroke="url(#gf-glow-ring)" stroke-opacity="0.65" stroke-width="6" />
+  <rect x="26" y="26" width="460" height="460" rx="94" stroke="#F1F5F9" stroke-opacity="0.06" stroke-width="2" />
 
-  <!-- Crimson/Ember Radial Glow -->
-  <circle cx="256" cy="256" r="196" fill="url(#gf-aura)" />
+  <!-- Coral -> Violet -> Teal Ambient Glow -->
+  <circle cx="256" cy="242" r="204" fill="url(#gf-soft-aura)" />
+  <circle cx="256" cy="284" r="144" fill="#191C22" fill-opacity="0.72" stroke="url(#gf-glow-ring)" stroke-opacity="0.28" stroke-width="3" />
 
-  <!-- Glowing Neon Barbell Shaft -->
-  <g filter="url(#gf-glow)">
-    <rect x="44" y="242" width="424" height="28" rx="14" fill="url(#gf-neon)" />
-  </g>
-  <!-- Machined Center Bar Highlight & Knurling Marks -->
-  <rect x="184" y="245" width="144" height="22" rx="4" fill="#181A24" stroke="url(#gf-neon)" stroke-width="3" />
-  <line x1="214" y1="246" x2="214" y2="266" stroke="#FF2E63" stroke-opacity="0.7" stroke-width="3" />
-  <line x1="234" y1="246" x2="234" y2="266" stroke="#FF5454" stroke-opacity="0.7" stroke-width="3" />
-  <line x1="256" y1="244" x2="256" y2="268" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="3" />
-  <line x1="278" y1="246" x2="278" y2="266" stroke="#FF7048" stroke-opacity="0.7" stroke-width="3" />
-  <line x1="298" y1="246" x2="298" y2="266" stroke="#FF8C42" stroke-opacity="0.7" stroke-width="3" />
+  <!-- Overhead Barbell Shaft -->
+  <rect x="52" y="122" width="408" height="16" rx="8" fill="url(#gf-bar-grad)" />
 
-  <!-- Left Outer Matte-Black Plate -->
-  <rect x="66" y="160" width="40" height="192" rx="14" fill="url(#gf-plate)" stroke="#2E3245" stroke-width="4" />
-  <rect x="74" y="182" width="6" height="148" rx="3" fill="#FF2E63" fill-opacity="0.65" />
+  <!-- Left Barbell Plates -->
+  <rect x="66" y="92" width="20" height="76" rx="8" fill="#232730" stroke="#FF6B8B" stroke-width="4" />
+  <rect x="92" y="74" width="28" height="112" rx="11" fill="#191C22" stroke="url(#gf-plate-left)" stroke-width="5" />
+  <rect x="126" y="106" width="12" height="48" rx="5" fill="#FF6B8B" />
 
-  <!-- Left Inner Heavy Matte-Black Plate -->
-  <rect x="114" y="116" width="54" height="280" rx="18" fill="url(#gf-plate)" stroke="url(#gf-rim)" stroke-width="5" />
-  <rect x="128" y="142" width="8" height="228" rx="4" fill="#FF2E63" fill-opacity="0.85" />
-  <!-- Left Collar -->
-  <rect x="172" y="220" width="20" height="72" rx="6" fill="#232635" stroke="#FF2E63" stroke-width="2.5" />
+  <!-- Right Barbell Plates -->
+  <rect x="374" y="106" width="12" height="48" rx="5" fill="#2DD4BF" />
+  <rect x="392" y="74" width="28" height="112" rx="11" fill="#191C22" stroke="url(#gf-plate-right)" stroke-width="5" />
+  <rect x="426" y="92" width="20" height="76" rx="8" fill="#232730" stroke="#2DD4BF" stroke-width="4" />
 
-  <!-- Right Inner Heavy Matte-Black Plate -->
-  <rect x="344" y="116" width="54" height="280" rx="18" fill="url(#gf-plate)" stroke="url(#gf-rim)" stroke-width="5" />
-  <rect x="376" y="142" width="8" height="228" rx="4" fill="#FF8C42" fill-opacity="0.85" />
-  <!-- Right Collar -->
-  <rect x="320" y="220" width="20" height="72" rx="6" fill="#232635" stroke="#FF8C42" stroke-width="2.5" />
+  <!-- Confident Female Athlete Silhouette in Dynamic Overhead Squat/Press Stance -->
+  <!-- Flowing High Ponytail -->
+  <path
+    d="M279 180 C306 164, 336 172, 342 198 C345 212, 334 226, 322 232 C328 214, 318 202, 298 198 C288 196, 281 190, 279 180 Z"
+    fill="#C084FC"
+  />
+  <!-- Athlete Head -->
+  <circle cx="256" cy="186" r="24" fill="#F1F5F9" />
+  <!-- Headband Highlight -->
+  <path d="M235 178 C246 169, 266 169, 277 178" stroke="#FF6B8B" stroke-width="5" stroke-linecap="round" />
 
-  <!-- Right Outer Matte-Black Plate -->
-  <rect x="406" y="160" width="40" height="192" rx="14" fill="url(#gf-plate)" stroke="#2E3245" stroke-width="4" />
-  <rect x="432" y="182" width="6" height="148" rx="3" fill="#FF8C42" fill-opacity="0.65" />
+  <!-- Raised Arms Gripping Overhead Barbell -->
+  <path
+    d="M226 232 L182 184 L172 134"
+    stroke="url(#gf-athlete-grad)"
+    stroke-width="22"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M286 232 L330 184 L340 134"
+    stroke="url(#gf-athlete-grad)"
+    stroke-width="22"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Hands / Grips -->
+  <circle cx="172" cy="130" r="12" fill="#F1F5F9" />
+  <circle cx="340" cy="130" r="12" fill="#F1F5F9" />
+
+  <!-- Sculpted Upper Torso & Tapered Waist -->
+  <path
+    d="M214 224 C214 214, 298 214, 298 224 L282 296 C278 308, 234 308, 230 296 Z"
+    fill="url(#gf-athlete-grad)"
+  />
+  <!-- Dynamic Athletic Stance / Hips & Legs -->
+  <path
+    d="M230 294 C214 318, 200 348, 190 418 C188 430, 206 436, 214 422 L242 346 C248 332, 264 332, 270 346 L298 422 C306 436, 324 430, 322 418 C312 348, 298 318, 282 294 Z"
+    fill="url(#gf-athlete-grad)"
+  />
+  <!-- Subtle Core / Sports-Top Rim Detail -->
+  <path d="M233 272 Q256 280 279 272" stroke="#1E2128" stroke-width="5" stroke-linecap="round" opacity="0.55" />
 </svg>

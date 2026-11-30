@@ -73,23 +73,24 @@ export function FloatingRestTimer({
       }}
     >
       <div
-        className={`rounded-2xl bg-[#12141C]/95 backdrop-blur-xl border px-3.5 py-2.5 shadow-2xl space-y-2 transition-all ${
-          timer.completed ? 'border-amber-400/70' : 'border-white/15'
-        }`}
+        className="rounded-3xl neu-pill-float px-3.5 py-2.5 space-y-2 transition-all"
         style={{
+          borderColor: timer.completed
+            ? 'rgba(45, 212, 191, 0.55)'
+            : 'rgba(192, 132, 252, 0.22)',
           boxShadow: timer.completed
-            ? `0 12px 32px rgba(0, 0, 0, 0.72), 0 0 24px ${theme.glow}`
-            : '0 12px 32px rgba(0, 0, 0, 0.72)',
+            ? '8px 8px 18px #14161B, -6px -6px 16px #2A2E38, 0 0 26px rgba(45, 212, 191, 0.28)'
+            : undefined,
         }}
       >
         <div className="flex items-center justify-between gap-2">
           {/* Left: Countdown + Exercise Name */}
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-white"
+              className="w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-[#F1F5F9]"
               style={{
                 background: timer.completed
-                  ? 'linear-gradient(135deg, #F59E0B 0%, #EF4444 100%)'
+                  ? 'linear-gradient(135deg, #2DD4BF 0%, #38BDF8 100%)'
                   : theme.gradientCss,
               }}
             >
@@ -104,28 +105,28 @@ export function FloatingRestTimer({
               <div className="flex items-center gap-1.5">
                 <span
                   className={`text-sm font-bold font-mono-tabular ${
-                    timer.completed ? 'text-amber-300' : 'text-white'
+                    timer.completed ? 'text-[#2DD4BF]' : 'text-[#F1F5F9]'
                   }`}
                 >
                   {formatRestCountdown(timer.secondsLeft)}
                 </span>
-                <span className="text-[10px] font-semibold text-white/55 uppercase tracking-wider">
+                <span className="text-[10px] font-semibold text-[#94A3B8] uppercase tracking-wider">
                   {timer.completed ? 'Rest Done' : timer.running ? 'Resting' : 'Paused'}
                 </span>
               </div>
-              <p className="text-[11px] font-medium text-white/75 truncate max-w-[140px]">
+              <p className="text-[11px] font-medium text-[#94A3B8] truncate max-w-[140px]">
                 {timer.exerciseName}
               </p>
             </div>
           </div>
 
           {/* Right: -15s, Pause/Resume, +15s, Dismiss */}
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => onAdjustSeconds(-15)}
               aria-label="Subtract 15 seconds"
-              className="min-h-[34px] px-2 rounded-xl bg-[#1A1D28] border border-white/10 hover:border-white/25 text-[11px] font-semibold font-mono-tabular text-white/85 hover:text-white active:scale-95 transition-transform"
+              className="min-h-[34px] px-2 rounded-xl neu-btn text-[11px] font-semibold font-mono-tabular text-[#F1F5F9]"
             >
               -15s
             </button>
@@ -134,7 +135,7 @@ export function FloatingRestTimer({
               type="button"
               onClick={onTogglePause}
               aria-label={timer.running ? 'Pause rest timer' : 'Resume rest timer'}
-              className="min-w-[34px] min-h-[34px] rounded-xl flex items-center justify-center text-white active:scale-95 transition-transform"
+              className="min-w-[34px] min-h-[34px] rounded-xl neu-btn-primary flex items-center justify-center text-[#F1F5F9]"
               style={{ background: theme.gradientCss }}
             >
               {timer.running ? (
@@ -148,7 +149,7 @@ export function FloatingRestTimer({
               type="button"
               onClick={() => onAdjustSeconds(15)}
               aria-label="Add 15 seconds"
-              className="min-h-[34px] px-2 rounded-xl bg-[#1A1D28] border border-white/10 hover:border-white/25 text-[11px] font-semibold font-mono-tabular text-white/85 hover:text-white active:scale-95 transition-transform"
+              className="min-h-[34px] px-2 rounded-xl neu-btn text-[11px] font-semibold font-mono-tabular text-[#F1F5F9]"
             >
               +15s
             </button>
@@ -157,22 +158,20 @@ export function FloatingRestTimer({
               type="button"
               onClick={onDismiss}
               aria-label="Dismiss rest timer"
-              className="min-w-[30px] min-h-[34px] rounded-xl flex items-center justify-center text-white/50 hover:text-white hover:bg-white/5 transition-colors"
+              className="min-w-[30px] min-h-[34px] rounded-xl flex items-center justify-center text-[#94A3B8] hover:text-[#F1F5F9] active:scale-95 transition-all"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        {/* Live Progress Bar */}
-        <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+        {/* Live Inset Progress Bar */}
+        <div className="h-2 w-full rounded-full neu-inset-sm p-[1px] overflow-hidden">
           <div
             className="h-full rounded-full transition-all duration-300"
             style={{
               width: `${pct}%`,
-              background: timer.completed
-                ? 'linear-gradient(90deg, #F59E0B 0%, #EF4444 100%)'
-                : theme.gradientCss,
+              background: 'linear-gradient(90deg, #2DD4BF 0%, #38BDF8 100%)',
             }}
           />
         </div>

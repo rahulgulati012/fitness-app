@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gymfreak-pwa-v3';
+const CACHE_NAME = 'gymfreak-pwa-v4';
 const CORE_SHELL = [
   '/',
   '/index.html',

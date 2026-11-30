@@ -1,9 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --k-primary: #FF2E63;
-  --k-secondary: #FF8C42;
-  --k-glow: rgba(255, 46, 99, 0.25);
+  --neu-bg: #1E2128;
+  --neu-surface: #232730;
+  --neu-inset: #191C22;
+  --neu-text: #F1F5F9;
+  --neu-muted: #94A3B8;
+  --neu-shadow-dark: #14161B;
+  --neu-shadow-light: #2A2E38;
+  --k-primary: #FF6B8B;
+  --k-secondary: #C084FC;
+  --k-teal: #2DD4BF;
+  --k-sky: #38BDF8;
+  --k-glow: rgba(255, 107, 139, 0.25);
   --font-display: 'Outfit', system-ui, sans-serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -12,8 +21,8 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #050508;
-    color: #ffffff;
+    background-color: #1E2128;
+    color: #F1F5F9;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -31,6 +40,138 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ============================================================================
+   SOFT SLATE NEUMORPHISM TOKENS & TACTILE CONTROLS
+   ============================================================================ */
+
+.neu-raised {
+  background-color: #232730;
+  box-shadow: 6px 6px 14px #14161B, -6px -6px 14px #2A2E38;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.neu-raised-sm {
+  background-color: #232730;
+  box-shadow: 4px 4px 10px #14161B, -4px -4px 10px #2A2E38;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.neu-inset {
+  background-color: #191C22;
+  box-shadow: inset 5px 5px 10px #14161B, inset -5px -5px 10px #2A2E38;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.neu-inset-sm {
+  background-color: #191C22;
+  box-shadow: inset 3px 3px 7px #14161B, inset -3px -3px 7px #2A2E38;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.neu-pill-float {
+  background-color: rgba(35, 39, 48, 0.94);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    8px 8px 18px #14161B,
+    -6px -6px 16px #2A2E38,
+    0 0 24px rgba(192, 132, 252, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.neu-btn {
+  background-color: #232730;
+  box-shadow: 5px 5px 12px #14161B, -5px -5px 12px #2A2E38;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  transition:
+    transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 150ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.neu-btn:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.neu-btn:active:not(:disabled) {
+  transform: scale(0.96);
+  box-shadow: inset 5px 5px 10px #14161B, inset -5px -5px 10px #2A2E38;
+}
+
+.neu-btn-primary {
+  box-shadow:
+    6px 6px 14px #14161B,
+    -5px -5px 12px #2A2E38,
+    0 8px 22px var(--k-glow);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition:
+    transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 150ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 150ms ease;
+}
+
+.neu-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.neu-btn-primary:active:not(:disabled) {
+  transform: scale(0.96);
+  box-shadow:
+    inset 4px 4px 10px rgba(20, 22, 27, 0.55),
+    inset -4px -4px 10px rgba(255, 255, 255, 0.16),
+    0 2px 10px var(--k-glow);
+}
+
+.neu-day-pill {
+  transition:
+    transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 150ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.neu-day-pill:active:not(:disabled) {
+  transform: scale(0.96);
+  box-shadow: inset 5px 5px 10px #14161B, inset -5px -5px 10px #2A2E38 !important;
+}
+
+.neu-input {
+  background-color: #191C22;
+  color: #F1F5F9;
+  box-shadow: inset 5px 5px 10px #14161B, inset -5px -5px 10px #2A2E38;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.neu-input::placeholder {
+  color: #64748B;
+}
+
+.neu-input:focus {
+  outline: none;
+  border-color: rgba(192, 132, 252, 0.45);
+  box-shadow:
+    inset 5px 5px 10px #14161B,
+    inset -5px -5px 10px #2A2E38,
+    0 0 0 2px rgba(192, 132, 252, 0.14);
+}
+
+@keyframes neu-pulse-bar {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.neu-skeleton {
+  background: linear-gradient(90deg, #191C22 0%, #262B35 50%, #191C22 100%);
+  box-shadow: inset 3px 3px 6px #14161B, inset -3px -3px 6px #2A2E38;
+  animation: neu-pulse-bar 1.5s ease-in-out infinite;
+}
+
 /* Hide scrollbars cleanly for horizontal split scrollers */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -40,14 +181,15 @@
   scrollbar-width: none;
 }
 
-/* Custom sleek range slider using theme CSS variables */
+/* Custom sleek neumorphic range slider */
 input[type='range'].kinetix-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
+  height: 8px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.1);
+  background: #191C22;
+  box-shadow: inset 3px 3px 6px #14161B, inset -3px -3px 6px #2A2E38;
   outline: none;
   cursor: pointer;
 }
@@ -59,10 +201,10 @@ input[type='range'].kinetix-slider::-webkit-slider-thumb {
   height: 22px;
   border-radius: 9999px;
   background: linear-gradient(135deg, var(--k-primary), var(--k-secondary));
-  border: 2px solid #ffffff;
-  box-shadow: 0 0 14px var(--k-glow);
+  border: 2px solid #F1F5F9;
+  box-shadow: 3px 3px 8px #14161B, 0 0 12px var(--k-glow);
   cursor: pointer;
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 input[type='range'].kinetix-slider::-webkit-slider-thumb:active {
@@ -74,14 +216,14 @@ input[type='range'].kinetix-slider::-moz-range-thumb {
   height: 22px;
   border-radius: 9999px;
   background: linear-gradient(135deg, var(--k-primary), var(--k-secondary));
-  border: 2px solid #ffffff;
-  box-shadow: 0 0 14px var(--k-glow);
+  border: 2px solid #F1F5F9;
+  box-shadow: 3px 3px 8px #14161B, 0 0 12px var(--k-glow);
   cursor: pointer;
 }
 
 /* Time input dark optical fix */
 input[type='time']::-webkit-calendar-picker-indicator {
-  filter: invert(1) opacity(0.7);
+  filter: invert(0.9) opacity(0.75);
   cursor: pointer;
 }
 
@@ -111,4 +253,3 @@ a[href*="netlify.app"][target="_blank"][style*="fixed"] {
   position: fixed !important;
   left: -9999px !important;
 }
-

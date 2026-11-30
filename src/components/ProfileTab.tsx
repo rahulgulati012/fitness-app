@@ -5,7 +5,6 @@ import {
   LogOut,
   RefreshCw,
   Sliders,
-  Sparkles,
 } from 'lucide-react';
 import type {
   Gender,
@@ -18,10 +17,12 @@ import {
   calculateBmi,
   calculateSleepTargetHours,
   calculateWaterTargetMl,
+  NEU_PALETTE,
 } from '../services/theme';
 import { FEMALE_GOALS, MALE_GOALS } from '../services/db';
 import { generateAthleteBlueprint } from '../services/blueprintFallback';
 import { AthleteAvatar } from './AthleteAvatar';
+import { NeuDumbbellLoader, NeuSkeletonCards, StaggerCard } from './NeuMotion';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface RegenLimitState {
@@ -93,7 +94,6 @@ interface ProfileTabProps {
 function ToggleSwitch({
   checked,
   onToggle,
-  theme,
   label,
 }: {
   checked: boolean;
@@ -108,13 +108,13 @@ function ToggleSwitch({
       aria-checked={checked}
       aria-label={label}
       onClick={onToggle}
-      className="w-12 h-7 rounded-full p-1 transition-colors shrink-0 flex items-center"
+      className="w-12 h-7 rounded-full p-1 transition-all shrink-0 flex items-center neu-inset-sm"
       style={{
-        background: checked ? theme.gradientCss : 'rgba(255,255,255,0.14)',
+        background: checked ? NEU_PALETTE.progressGradient : '#191C22',
         justifyContent: checked ? 'flex-end' : 'flex-start',
       }}
     >
-      <span className="w-5 h-5 rounded-full bg-white shadow-md block" />
+      <span className="w-5 h-5 rounded-full bg-[#F1F5F9] shadow-md block" />
     </button>
   );
 }
@@ -239,308 +239,321 @@ export function ProfileTab({
   return (
     <div className="px-4 pt-4 pb-36 space-y-4">
       {/* Athlete Summary Card */}
-      <section className="bg-[#12141C]/85 backdrop-blur-xl border border-white/[0.08] rounded-3xl p-5 shadow-lg flex items-center gap-4">
-        <AthleteAvatar
-          name={user.name}
-          avatarUrl={user.avatarUrl}
-          gender={user.gender}
-          sizeClass="w-14 h-14"
-        />
-        <div className="min-w-0 flex-1">
-          <h1 className="text-lg font-bold text-white truncate">{user.name}</h1>
-          <p className="text-xs text-white/60 truncate">
-            {user.username} · {user.email}
-          </p>
-          <p className="text-[11px] font-semibold mt-1" style={{ color: theme.secondary }}>
-            {user.goal} · BMI {bmi} · {waterTarget.toLocaleString()} ml/day
-          </p>
-        </div>
-      </section>
+      <StaggerCard index={0}>
+        <section className="neu-raised rounded-3xl p-5 flex items-center gap-4">
+          <AthleteAvatar
+            name={user.name}
+            avatarUrl={user.avatarUrl}
+            gender={user.gender}
+            sizeClass="w-14 h-14"
+          />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-lg font-bold text-[#F1F5F9] truncate">{user.name}</h1>
+            <p className="text-xs text-[#94A3B8] truncate">
+              {user.username} · {user.email}
+            </p>
+            <p className="text-[11px] font-semibold mt-1" style={{ color: NEU_PALETTE.teal }}>
+              {user.goal} · BMI {bmi} · {waterTarget.toLocaleString()} ml/day
+            </p>
+          </div>
+        </section>
+      </StaggerCard>
 
       {/* Body Metrics & Goal Editor (Strictly Gender-Filtered) */}
-      <section className="bg-[#12141C]/85 backdrop-blur-xl border border-white/[0.08] rounded-3xl p-5 shadow-lg space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Sliders className="w-4 h-4" style={{ color: theme.primary }} />
-            <h2 className="text-sm font-bold text-white">Personalize Routine</h2>
+      <StaggerCard index={1}>
+        <section className="neu-raised rounded-3xl p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sliders className="w-4 h-4" style={{ color: NEU_PALETTE.coral }} />
+              <h2 className="text-sm font-bold text-[#F1F5F9]">Personalize Routine</h2>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span
+                className="text-[10px] font-semibold px-2.5 py-0.5 rounded-lg neu-inset-sm"
+                style={{
+                  color: theme.secondary,
+                }}
+              >
+                {user.gender === 'female' ? 'Female Protocol' : 'Male Protocol'}
+              </span>
+              <span className="text-[10px] text-[#94A3B8] font-mono-tabular">
+                v{user.planVersion ?? 1}
+              </span>
+            </div>
           </div>
-          <div className="flex items-center gap-1.5">
-            <span
-              className="text-[10px] font-semibold px-2 py-0.5 rounded-lg"
-              style={{
-                backgroundColor: theme.softBg,
-                color: theme.secondary,
-                border: `1px solid ${theme.borderAccent}`,
-              }}
+
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="space-y-1">
+              <label htmlFor="edit-weight" className="text-[11px] text-[#94A3B8] block">
+                Weight (kg)
+              </label>
+              <input
+                id="edit-weight"
+                type="number"
+                step={0.5}
+                min={35}
+                max={180}
+                value={weightKg}
+                onChange={(e) => setWeightKg(Number(e.target.value) || 55)}
+                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-sm font-mono-tabular"
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="edit-height" className="text-[11px] text-[#94A3B8] block">
+                Height (cm)
+              </label>
+              <input
+                id="edit-height"
+                type="number"
+                min={130}
+                max={220}
+                value={heightCm}
+                onChange={(e) => setHeightCm(Number(e.target.value) || 168)}
+                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-sm font-mono-tabular"
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="edit-age" className="text-[11px] text-[#94A3B8] block">
+                Age
+              </label>
+              <input
+                id="edit-age"
+                type="number"
+                min={16}
+                max={85}
+                value={age}
+                onChange={(e) => setAge(Number(e.target.value) || 26)}
+                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-sm font-mono-tabular"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="edit-goal" className="text-[11px] text-[#94A3B8] block">
+              Active Physique Goal
+            </label>
+            <select
+              id="edit-goal"
+              value={goal}
+              onChange={(e) => setGoal(e.target.value as PhysiqueGoal)}
+              className="w-full min-h-[44px] px-3 rounded-2xl neu-input text-sm font-medium"
             >
-              {user.gender === 'female' ? 'Female Protocol' : 'Male Protocol'}
-            </span>
-            <span className="text-[10px] text-white/50 font-mono-tabular">
-              v{user.planVersion ?? 1}
-            </span>
+              {goalOptions.map((g) => (
+                <option key={g.title} value={g.title} className="bg-[#232730] text-[#F1F5F9]">
+                  {g.title}
+                </option>
+              ))}
+            </select>
           </div>
-        </div>
 
-        <div className="grid grid-cols-3 gap-2.5">
-          <div className="space-y-1">
-            <label htmlFor="edit-weight" className="text-[11px] text-white/60 block">
-              Weight (kg)
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="space-y-1">
+              <label htmlFor="edit-workout-time" className="text-[11px] text-[#94A3B8] block">
+                Workout Alert Time
+              </label>
+              <input
+                id="edit-workout-time"
+                type="time"
+                value={workoutTime}
+                onChange={(e) => setWorkoutTime(e.target.value)}
+                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-xs font-mono-tabular"
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="edit-bed-time" className="text-[11px] text-[#94A3B8] block">
+                Target Bedtime
+              </label>
+              <input
+                id="edit-bed-time"
+                type="time"
+                value={bedTime}
+                onChange={(e) => setBedTime(e.target.value)}
+                className="w-full min-h-[42px] px-3 rounded-2xl neu-input text-xs font-mono-tabular"
+              />
+            </div>
+          </div>
+
+          <div className="px-3.5 py-2.5 rounded-2xl neu-inset-sm text-[11px] text-[#94A3B8] space-y-0.5">
+            <p>Active Split Lead</p>
+            <p className="font-semibold text-[#F1F5F9] truncate">
+              {user.split[0]?.title} · {user.split[0]?.exercises[0]?.name}
+            </p>
+          </div>
+
+          {/* Custom Plan Instruction Input + Daily Attempt Limit */}
+          <div className="space-y-1.5">
+            <label htmlFor="custom-plan-prompt" className="text-[11px] font-medium text-[#F1F5F9] block">
+              Customize Plan Instructions (Optional)
             </label>
-            <input
-              id="edit-weight"
-              type="number"
-              step={0.5}
-              min={35}
-              max={180}
-              value={weightKg}
-              onChange={(e) => setWeightKg(Number(e.target.value) || 55)}
-              className="w-full min-h-[42px] px-3 rounded-2xl bg-[#1A1D28] border border-white/10 text-sm font-mono-tabular text-white focus:outline-none focus:border-white/30"
+            <textarea
+              id="custom-plan-prompt"
+              rows={3}
+              disabled={isLocked || regenerating}
+              value={customInstruction}
+              onChange={(e) => setCustomInstruction(e.target.value)}
+              placeholder="Want something specific? (e.g., focus more on upper chest, replace barbell squats, dumbbells only...)"
+              className="w-full px-3.5 py-2.5 rounded-2xl neu-input text-xs resize-none disabled:opacity-50 disabled:cursor-not-allowed"
             />
+            <p className="text-[11px] text-[#94A3B8] leading-snug">
+              ⚠️ You can customize or regenerate your plan up to 3 times per day ({attemptsRemaining}/3 left).
+            </p>
           </div>
-          <div className="space-y-1">
-            <label htmlFor="edit-height" className="text-[11px] text-white/60 block">
-              Height (cm)
-            </label>
-            <input
-              id="edit-height"
-              type="number"
-              min={130}
-              max={220}
-              value={heightCm}
-              onChange={(e) => setHeightCm(Number(e.target.value) || 168)}
-              className="w-full min-h-[42px] px-3 rounded-2xl bg-[#1A1D28] border border-white/10 text-sm font-mono-tabular text-white focus:outline-none focus:border-white/30"
-            />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="edit-age" className="text-[11px] text-white/60 block">
-              Age
-            </label>
-            <input
-              id="edit-age"
-              type="number"
-              min={16}
-              max={85}
-              value={age}
-              onChange={(e) => setAge(Number(e.target.value) || 26)}
-              className="w-full min-h-[42px] px-3 rounded-2xl bg-[#1A1D28] border border-white/10 text-sm font-mono-tabular text-white focus:outline-none focus:border-white/30"
-            />
-          </div>
-        </div>
 
-        <div className="space-y-1.5">
-          <label htmlFor="edit-goal" className="text-[11px] text-white/60 block">
-            Active Physique Goal
-          </label>
-          <select
-            id="edit-goal"
-            value={goal}
-            onChange={(e) => setGoal(e.target.value as PhysiqueGoal)}
-            className="w-full min-h-[44px] px-3 rounded-2xl bg-[#1A1D28] border border-white/10 text-sm font-medium text-white focus:outline-none focus:border-white/30"
-          >
-            {goalOptions.map((g) => (
-              <option key={g.title} value={g.title} className="bg-[#12141C] text-white">
-                {g.title}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="space-y-1">
-            <label htmlFor="edit-workout-time" className="text-[11px] text-white/60 block">
-              Workout Alert Time
-            </label>
-            <input
-              id="edit-workout-time"
-              type="time"
-              value={workoutTime}
-              onChange={(e) => setWorkoutTime(e.target.value)}
-              className="w-full min-h-[42px] px-3 rounded-2xl bg-[#1A1D28] border border-white/10 text-xs font-mono-tabular text-white focus:outline-none"
-            />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor="edit-bed-time" className="text-[11px] text-white/60 block">
-              Target Bedtime
-            </label>
-            <input
-              id="edit-bed-time"
-              type="time"
-              value={bedTime}
-              onChange={(e) => setBedTime(e.target.value)}
-              className="w-full min-h-[42px] px-3 rounded-2xl bg-[#1A1D28] border border-white/10 text-xs font-mono-tabular text-white focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <div className="px-3 py-2.5 rounded-2xl bg-[#090A0F]/70 border border-white/[0.06] text-[11px] text-white/70 space-y-0.5">
-          <p className="text-white/50">Active Split Lead</p>
-          <p className="font-semibold text-white truncate">
-            {user.split[0]?.title} · {user.split[0]?.exercises[0]?.name}
-          </p>
-        </div>
-
-        {/* Custom Plan Instruction Input + Daily Attempt Limit */}
-        <div className="space-y-1.5">
-          <label htmlFor="custom-plan-prompt" className="text-[11px] font-medium text-white/75 block">
-            Customize Plan Instructions (Optional)
-          </label>
-          <textarea
-            id="custom-plan-prompt"
-            rows={3}
-            disabled={isLocked || regenerating}
-            value={customInstruction}
-            onChange={(e) => setCustomInstruction(e.target.value)}
-            placeholder="Want something specific? (e.g., focus more on upper chest, replace barbell squats, dumbbells only...)"
-            className="w-full px-3.5 py-2.5 rounded-2xl bg-[#1A1D28] border border-white/10 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-white/30 resize-none disabled:opacity-50 disabled:cursor-not-allowed"
-          />
-          <p className="text-[11px] text-amber-300/90 leading-snug">
-            ⚠️ You can customize or regenerate your plan up to 3 times per day ({attemptsRemaining}/3 left).
-          </p>
-        </div>
-
-        <button
-          type="button"
-          disabled={isLocked || regenerating}
-          onClick={handleSaveAndRegenerate}
-          className="w-full min-h-[46px] rounded-2xl text-xs font-semibold text-white flex items-center justify-center gap-2 transition-transform active:scale-[0.98] disabled:opacity-55 disabled:cursor-not-allowed"
-          style={{
-            background: isLocked ? '#1A1D28' : theme.gradientCss,
-            border: isLocked ? '1px solid rgba(255,255,255,0.14)' : undefined,
-            boxShadow: isLocked ? undefined : `0 6px 20px ${theme.glow}`,
-          }}
-        >
-          {isLocked ? (
-            <>
-              <Lock className="w-4 h-4 text-amber-300 shrink-0" />
-              <span className="font-mono-tabular">{lockCountdownLabel}</span>
-            </>
-          ) : regenerating ? (
-            <>
-              <Sparkles className="w-4 h-4 animate-spin" />
-              <span>Updating Custom Blueprint...</span>
-            </>
-          ) : (
-            <>
-              <RefreshCw className="w-4 h-4" />
-              <span>Save Metrics &amp; Regenerate Plan</span>
-            </>
+          {regenerating && (
+            <div className="p-4 rounded-2xl neu-inset-sm space-y-4">
+              <NeuDumbbellLoader
+                title="Updating Custom Blueprint..."
+                subtitle="Tailoring exercises, sets, and progression cues..."
+              />
+              <NeuSkeletonCards count={2} />
+            </div>
           )}
-        </button>
-      </section>
+
+          <button
+            type="button"
+            disabled={isLocked || regenerating}
+            onClick={handleSaveAndRegenerate}
+            className={`w-full min-h-[46px] rounded-2xl text-xs font-semibold text-[#F1F5F9] flex items-center justify-center gap-2 disabled:opacity-65 disabled:cursor-not-allowed ${
+              isLocked ? 'neu-inset-sm' : 'neu-btn-primary'
+            }`}
+            style={{
+              background: isLocked ? '#191C22' : NEU_PALETTE.primaryGradient,
+            }}
+          >
+            {isLocked ? (
+              <>
+                <Lock className="w-4 h-4 text-[#FF6B8B] shrink-0" />
+                <span className="font-mono-tabular">{lockCountdownLabel}</span>
+              </>
+            ) : regenerating ? (
+              <NeuDumbbellLoader compact title="Updating Custom Blueprint..." />
+            ) : (
+              <>
+                <RefreshCw className="w-4 h-4" />
+                <span>Save Metrics &amp; Regenerate Plan</span>
+              </>
+            )}
+          </button>
+        </section>
+      </StaggerCard>
 
       {/* Smart Push Notification & Reminder Center */}
-      <section className="bg-[#12141C]/85 backdrop-blur-xl border border-white/[0.08] rounded-3xl p-5 shadow-lg space-y-4">
-        <div className="flex items-center gap-2">
-          <Bell className="w-4 h-4" style={{ color: theme.secondary }} />
-          <h2 className="text-sm font-bold text-white">Smart Reminder Center</h2>
-        </div>
-
-        <div className="space-y-3 divide-y divide-white/[0.06]">
-          <div className="pt-1 space-y-2.5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-white">Workout Time Alert</p>
-                <p className="text-[11px] text-white/55">
-                  Personalized quote nudge at {workoutTime}
-                </p>
-              </div>
-              <ToggleSwitch
-                checked={user.reminders.workoutAlert}
-                label="Toggle Workout Time Alert"
-                theme={theme}
-                onToggle={() =>
-                  onUpdateReminders({
-                    ...user.reminders,
-                    workoutAlert: !user.reminders.workoutAlert,
-                  })
-                }
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => onTestReminder('workout')}
-              className="w-full min-h-[40px] rounded-xl bg-[#1A1D28] border border-white/10 hover:border-white/25 text-xs font-medium text-white/85 flex items-center justify-center gap-1.5"
-            >
-              <Bell className="w-3.5 h-3.5" style={{ color: theme.primary }} />
-              <span>Test Notification Now</span>
-            </button>
+      <StaggerCard index={2}>
+        <section className="neu-raised rounded-3xl p-5 space-y-4">
+          <div className="flex items-center gap-2">
+            <Bell className="w-4 h-4" style={{ color: NEU_PALETTE.teal }} />
+            <h2 className="text-sm font-bold text-[#F1F5F9]">Smart Reminder Center</h2>
           </div>
 
-          <div className="pt-3 space-y-2.5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-white">Hydration &amp; Step Pings</p>
-                <p className="text-[11px] text-white/55">
-                  Every 3h: 300ml water + 1,000 step prompt
-                </p>
+          <div className="space-y-3 divide-y divide-white/[0.04]">
+            <div className="pt-1 space-y-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#F1F5F9]">Workout Time Alert</p>
+                  <p className="text-[11px] text-[#94A3B8]">
+                    Personalized quote nudge at {workoutTime}
+                  </p>
+                </div>
+                <ToggleSwitch
+                  checked={user.reminders.workoutAlert}
+                  label="Toggle Workout Time Alert"
+                  theme={theme}
+                  onToggle={() =>
+                    onUpdateReminders({
+                      ...user.reminders,
+                      workoutAlert: !user.reminders.workoutAlert,
+                    })
+                  }
+                />
               </div>
-              <ToggleSwitch
-                checked={user.reminders.hydrationAndStepsPing}
-                label="Toggle Hydration and Step Pings"
-                theme={theme}
-                onToggle={() =>
-                  onUpdateReminders({
-                    ...user.reminders,
-                    hydrationAndStepsPing: !user.reminders.hydrationAndStepsPing,
-                  })
-                }
-              />
+              <button
+                type="button"
+                onClick={() => onTestReminder('workout')}
+                className="w-full min-h-[40px] rounded-xl neu-btn text-xs font-medium text-[#F1F5F9] flex items-center justify-center gap-1.5"
+              >
+                <Bell className="w-3.5 h-3.5" style={{ color: NEU_PALETTE.coral }} />
+                <span>Test Notification Now</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onTestReminder('hydration')}
-              className="w-full min-h-[40px] rounded-xl bg-[#1A1D28] border border-white/10 hover:border-white/25 text-xs font-medium text-white/85 flex items-center justify-center gap-1.5"
-            >
-              <Bell className="w-3.5 h-3.5" style={{ color: theme.secondary }} />
-              <span>Test Hydration &amp; Step Ping</span>
-            </button>
-          </div>
 
-          <div className="pt-3 space-y-2.5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-white">Bedtime Wind-Down Alert</p>
-                <p className="text-[11px] text-white/55">
-                  30m before {bedTime} for {sleepTarget.toFixed(1)}h recovery
-                </p>
+            <div className="pt-3 space-y-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#F1F5F9]">Hydration &amp; Step Pings</p>
+                  <p className="text-[11px] text-[#94A3B8]">
+                    Every 3h: 300ml water + 1,000 step prompt
+                  </p>
+                </div>
+                <ToggleSwitch
+                  checked={user.reminders.hydrationAndStepsPing}
+                  label="Toggle Hydration and Step Pings"
+                  theme={theme}
+                  onToggle={() =>
+                    onUpdateReminders({
+                      ...user.reminders,
+                      hydrationAndStepsPing: !user.reminders.hydrationAndStepsPing,
+                    })
+                  }
+                />
               </div>
-              <ToggleSwitch
-                checked={user.reminders.bedtimeWindDown}
-                label="Toggle Bedtime Wind-Down Alert"
-                theme={theme}
-                onToggle={() =>
-                  onUpdateReminders({
-                    ...user.reminders,
-                    bedtimeWindDown: !user.reminders.bedtimeWindDown,
-                  })
-                }
-              />
+              <button
+                type="button"
+                onClick={() => onTestReminder('hydration')}
+                className="w-full min-h-[40px] rounded-xl neu-btn text-xs font-medium text-[#F1F5F9] flex items-center justify-center gap-1.5"
+              >
+                <Bell className="w-3.5 h-3.5" style={{ color: NEU_PALETTE.teal }} />
+                <span>Test Hydration &amp; Step Ping</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => onTestReminder('bedtime')}
-              className="w-full min-h-[40px] rounded-xl bg-[#1A1D28] border border-white/10 hover:border-white/25 text-xs font-medium text-white/85 flex items-center justify-center gap-1.5"
-            >
-              <Bell className="w-3.5 h-3.5" style={{ color: theme.primary }} />
-              <span>Test Bedtime Alert Now</span>
-            </button>
+
+            <div className="pt-3 space-y-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#F1F5F9]">Bedtime Wind-Down Alert</p>
+                  <p className="text-[11px] text-[#94A3B8]">
+                    30m before {bedTime} for {sleepTarget.toFixed(1)}h recovery
+                  </p>
+                </div>
+                <ToggleSwitch
+                  checked={user.reminders.bedtimeWindDown}
+                  label="Toggle Bedtime Wind-Down Alert"
+                  theme={theme}
+                  onToggle={() =>
+                    onUpdateReminders({
+                      ...user.reminders,
+                      bedtimeWindDown: !user.reminders.bedtimeWindDown,
+                    })
+                  }
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => onTestReminder('bedtime')}
+                className="w-full min-h-[40px] rounded-xl neu-btn text-xs font-medium text-[#F1F5F9] flex items-center justify-center gap-1.5"
+              >
+                <Bell className="w-3.5 h-3.5" style={{ color: NEU_PALETTE.magenta }} />
+                <span>Test Bedtime Alert Now</span>
+              </button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </StaggerCard>
 
       {/* PWA Install + Account Controls */}
-      <section className="bg-[#12141C]/85 backdrop-blur-xl border border-white/[0.08] rounded-3xl p-5 shadow-lg space-y-2.5">
-        <PWAInstallButton theme={theme} />
+      <StaggerCard index={3}>
+        <section className="neu-raised rounded-3xl p-5 space-y-3">
+          <PWAInstallButton theme={theme} />
 
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="w-full min-h-[46px] rounded-2xl bg-[#1A1D28] border border-white/10 text-xs font-semibold text-white/85 hover:text-white flex items-center justify-center gap-2 transition-colors"
-        >
-          <LogOut className="w-4 h-4" />
-          <span>Sign Out</span>
-        </button>
-      </section>
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="w-full min-h-[46px] rounded-2xl neu-btn text-xs font-semibold text-[#F1F5F9] flex items-center justify-center gap-2"
+          >
+            <LogOut className="w-4 h-4 text-[#FF6B8B]" />
+            <span>Sign Out</span>
+          </button>
+        </section>
+      </StaggerCard>
     </div>
   );
 }
