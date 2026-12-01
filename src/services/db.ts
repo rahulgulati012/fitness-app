@@ -15,6 +15,7 @@ import { loadDaySnapshot, saveDaySnapshot } from './dateStreakEngine';
 
 const STORAGE_KEY = 'kinetix_db_v1';
 const USER_CACHE_PREFIX = 'kinetix_user_';
+const ACTIVE_USER_CACHE_KEY = 'gymfreak_active_user_cache';
 
 function saveUserScopedCache(user: UserProfile): void {
   try {
@@ -24,6 +25,28 @@ function saveUserScopedCache(user: UserProfile): void {
     }
   } catch {
     // Ignore storage quota issues gracefully
+  }
+}
+
+function saveActiveUserInstantCache(user: UserProfile | null): void {
+  try {
+    if (!user) {
+      localStorage.removeItem(ACTIVE_USER_CACHE_KEY);
+      return;
+    }
+    localStorage.setItem(ACTIVE_USER_CACHE_KEY, JSON.stringify(user));
+  } catch {
+    // Ignore storage quota issues gracefully
+  }
+}
+
+function loadActiveUserInstantCache(): UserProfile | null {
+  try {
+    const raw = localStorage.getItem(ACTIVE_USER_CACHE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as UserProfile;
+  } catch {
+    return null;
   }
 }
 
@@ -650,8 +673,9 @@ function saveState(state: KinetixDbState): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     const active = state.activeUserId
-      ? state.users.find((u) => u.id === state.activeUserId)
+      ? state.users.find((u) => u.id === state.activeUserId) ?? null
       : null;
+    saveActiveUserInstantCache(active);
     if (active) {
       saveUserScopedCache(active);
     }
@@ -667,6 +691,10 @@ export const db = {
 
   saveUserCache(user: UserProfile): void {
     saveUserScopedCache(user);
+    const activeId = loadState().activeUserId;
+    if (activeId === user.id) {
+      saveActiveUserInstantCache(user);
+    }
   },
 
   getState(): KinetixDbState {
@@ -679,8 +707,15 @@ export const db = {
 
   getActiveUser(): UserProfile | null {
     const state = loadState();
-    if (!state.activeUserId) return null;
-    return state.users.find((u) => u.id === state.activeUserId) ?? null;
+    if (state.activeUserId) {
+      const match = state.users.find((u) => u.id === state.activeUserId);
+      if (match) return match;
+    }
+    const fallbackCached = loadActiveUserInstantCache();
+    if (fallbackCached) {
+      return hydrateLegacyUser(fallbackCached).user;
+    }
+    return null;
   },
 
   switchUser(userId: string): UserProfile | null {
@@ -696,6 +731,7 @@ export const db = {
     const state = loadState();
     state.activeUserId = null;
     saveState(state);
+    saveActiveUserInstantCache(null);
   },
 
   signInWithEmail(email: string, password: string): { user?: UserProfile; error?: string } {

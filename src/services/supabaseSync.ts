@@ -758,6 +758,14 @@ export async function hydrateAuthenticatedUserFromSupabase(
     return { user: null, error: 'Supabase Error: Invalid athlete UUID (INVALID_ID)' };
   }
 
+  if (pendingDailyLogJob?.user.id === authUser.id) {
+    try {
+      await flushDebouncedDailyLogSync();
+    } catch {
+      // Ignore flush error and continue reading cloud state
+    }
+  }
+
   const { data: profileData, error: profileErr } = await supabase
     .from('profiles')
     .select('*')

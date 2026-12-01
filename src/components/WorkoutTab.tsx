@@ -62,14 +62,16 @@ export function WorkoutTab({
 }: WorkoutTabProps) {
   const currentDay = user.split[selectedDayIndex] ?? user.split[0];
 
-  const [warmupExpanded, setWarmupExpanded] = useState(true);
-  const [celebrationOpen, setCelebrationOpen] = useState(false);
-
-  const prevWarmupCompleteRef = useRef(false);
-
   const warmupTotal = currentDay.warmupDrills.length;
   const warmupDone = currentDay.warmupDrills.filter((d) => d.completed).length;
   const allWarmupsDone = warmupTotal > 0 && warmupDone === warmupTotal;
+
+  const [warmupExpanded, setWarmupExpanded] = useState(
+    () => currentDay.isRestDay || !allWarmupsDone
+  );
+  const [celebrationOpen, setCelebrationOpen] = useState(false);
+
+  const prevWarmupCompleteRef = useRef(!currentDay.isRestDay && allWarmupsDone);
 
   // Collapse smoothly when user finishes checking the final warm-up drill on training days
   useEffect(() => {

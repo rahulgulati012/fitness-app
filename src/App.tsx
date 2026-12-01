@@ -65,19 +65,92 @@ import {
   SplashScreen,
 } from './components/NeuMotion';
 
+const SPLASH_SHOWN_KEY = 'gymfreak_splash_shown';
+const ACTIVE_TAB_KEY = 'gymfreak_active_tab';
+const SELECTED_DAY_KEY = 'gymfreak_selected_day';
+const SCROLL_PREFIX = 'gymfreak_scroll_';
+const VALID_TABS: TabKey[] = ['home', 'workout', 'progress', 'squad', 'profile'];
+
+function readSavedActiveTab(): TabKey {
+  try {
+    const saved = sessionStorage.getItem(ACTIVE_TAB_KEY) as TabKey | null;
+    return saved && VALID_TABS.includes(saved) ? saved : 'home';
+  } catch {
+    return 'home';
+  }
+}
+
+function readSavedWorkoutDay(): number | null {
+  try {
+    const raw = sessionStorage.getItem(SELECTED_DAY_KEY);
+    if (raw === null) return null;
+    const parsed = Number(raw);
+    return Number.isInteger(parsed) && parsed >= 0 && parsed <= 6 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function getTabScrollPosition(tab: TabKey): number {
+  try {
+    const raw = sessionStorage.getItem(`${SCROLL_PREFIX}${tab}`);
+    const val = Number(raw ?? '0');
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveTabScrollPosition(tab: TabKey, scrollY?: number): void {
+  try {
+    const y = Math.max(0, Math.round(scrollY ?? window.scrollY));
+    sessionStorage.setItem(`${SCROLL_PREFIX}${tab}`, String(y));
+  } catch {
+    // Ignore storage restrictions
+  }
+}
+
+function clearNavigationSessionStorage(): void {
+  try {
+    sessionStorage.removeItem(ACTIVE_TAB_KEY);
+    sessionStorage.removeItem(SELECTED_DAY_KEY);
+    for (const tab of VALID_TABS) {
+      sessionStorage.removeItem(`${SCROLL_PREFIX}${tab}`);
+    }
+  } catch {
+    // Ignore storage restrictions
+  }
+}
+
+function hasSupabaseAuthTokenInStorage(): boolean {
+  try {
+    return Object.keys(localStorage).some(
+      (k) =>
+        k.startsWith('sb-') &&
+        k.endsWith('-auth-token') &&
+        Boolean(localStorage.getItem(k))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
+  const [initialCachedUser] = useState<UserProfile | null>(() => db.getActiveUser());
   const [users, setUsers] = useState<UserProfile[]>(() => db.getUsers());
-  const [activeUser, setActiveUser] = useState<UserProfile | null>(null);
-  const [viewMode, setViewMode] = useState<'auth' | 'onboarding' | 'app'>('auth');
+  const [activeUser, setActiveUser] = useState<UserProfile | null>(() => initialCachedUser);
+  const [viewMode, setViewMode] = useState<'auth' | 'onboarding' | 'app'>(() =>
+    initialCachedUser ? 'app' : 'auth'
+  );
   const [onboardingPrefill, setOnboardingPrefill] = useState<{
     email?: string;
     password?: string;
   }>({});
-  const [activeTab, setActiveTab] = useState<TabKey>('home');
+  const [activeTab, setActiveTabState] = useState<TabKey>(() => readSavedActiveTab());
   const [todayDateKey, setTodayDateKey] = useState<string>(() => formatLocalDateKey());
   const todayDayIndex = getSplitDayIndexForDateKey(todayDateKey);
-  const [selectedWorkoutDay, setSelectedWorkoutDay] = useState<number>(() =>
-    getTodaySplitDayIndex()
+  const [selectedWorkoutDay, setSelectedWorkoutDayState] = useState<number>(
+    () => readSavedWorkoutDay() ?? getTodaySplitDayIndex()
   );
   const [missedDayModal, setMissedDayModal] = useState<{
     open: boolean;
@@ -98,8 +171,16 @@ export default function App() {
     completed: false,
   });
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
-  const [showSplash, setShowSplash] = useState<boolean>(true);
-  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
+  const [showSplash, setShowSplash] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(SPLASH_SHOWN_KEY) !== 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(
+    () => !initialCachedUser && hasSupabaseAuthTokenInStorage()
+  );
   const [supabaseErrorBanner, setSupabaseErrorBanner] = useState<string | null>(null);
   const [connectionStatus, setConnectionStatus] = useState<SupabaseConnectionStatus>({
     connected: true,
@@ -108,16 +189,63 @@ export default function App() {
   });
 
   useEffect(() => {
+    if (!showSplash) return;
+    try {
+      sessionStorage.setItem(SPLASH_SHOWN_KEY, 'true');
+    } catch {
+      // Ignore storage restrictions
+    }
     const t = setTimeout(() => setShowSplash(false), 1400);
     return () => clearTimeout(t);
-  }, []);
+  }, [showSplash]);
+
   const manualAuthInFlightRef = useRef(false);
   const activeUserRef = useRef<UserProfile | null>(null);
+  const activeTabRef = useRef<TabKey>(activeTab);
   const todayDateKeyRef = useRef<string>(todayDateKey);
   const rolloverInFlightRef = useRef(false);
+  const isRestoringScrollRef = useRef(false);
+  const lastCloudHydrationAtRef = useRef<number>(0);
 
   activeUserRef.current = activeUser;
+  activeTabRef.current = activeTab;
   todayDateKeyRef.current = todayDateKey;
+
+  const setActiveTab = (nextTab: TabKey) => {
+    if (nextTab !== activeTabRef.current) {
+      saveTabScrollPosition(activeTabRef.current, window.scrollY);
+    }
+    try {
+      sessionStorage.setItem(ACTIVE_TAB_KEY, nextTab);
+    } catch {
+      // Ignore storage restrictions
+    }
+    activeTabRef.current = nextTab;
+    setActiveTabState(nextTab);
+  };
+
+  const setSelectedWorkoutDay = (dayIndex: number) => {
+    try {
+      sessionStorage.setItem(SELECTED_DAY_KEY, String(dayIndex));
+    } catch {
+      // Ignore storage restrictions
+    }
+    setSelectedWorkoutDayState(dayIndex);
+  };
+
+  const restoreScrollForTab = (tab: TabKey) => {
+    const savedY = getTabScrollPosition(tab);
+    isRestoringScrollRef.current = true;
+    requestAnimationFrame(() => {
+      window.scrollTo(0, savedY);
+      requestAnimationFrame(() => {
+        if (Math.abs(window.scrollY - savedY) > 2) {
+          window.scrollTo(0, savedY);
+        }
+        isRestoringScrollRef.current = false;
+      });
+    });
+  };
 
   // Never compute gender theme while auth is loading; wait for profile row
   const theme = resolveTheme(
@@ -282,13 +410,24 @@ export default function App() {
       inMemoryPreviousSnapshot: inMemoryPrevSnapshot,
     });
 
-    setTodayDateKey(evalRes.todayDateKey);
-    todayDateKeyRef.current = evalRes.todayDateKey;
-    setSelectedWorkoutDay(evalRes.todayDayIndex);
+    if (evalRes.todayDateKey !== todayDateKeyRef.current) {
+      setTodayDateKey(evalRes.todayDateKey);
+      todayDateKeyRef.current = evalRes.todayDateKey;
+    }
+
+    const savedDay = readSavedWorkoutDay();
+    if (evalRes.didDayRollover || savedDay === null) {
+      setSelectedWorkoutDay(evalRes.todayDayIndex);
+    }
 
     const finalUser = db.upsertSyncedUser(evalRes.updatedUser, true);
-    setUsers(db.getUsers());
-    setActiveUser(finalUser);
+    const prevUser = activeUserRef.current;
+    const userChanged =
+      !prevUser || JSON.stringify(prevUser) !== JSON.stringify(finalUser);
+    if (userChanged) {
+      setUsers(db.getUsers());
+      setActiveUser(finalUser);
+    }
 
     if (evalRes.archivedPreviousDay) {
       void upsertDailyLogFromSnapshot(finalUser.id, evalRes.archivedPreviousDay);
@@ -323,7 +462,7 @@ export default function App() {
     return finalUser;
   };
 
-  // Boot session restoration & real-time Supabase onAuthStateChange listener
+  // Boot session restoration & real-time Supabase onAuthStateChange listener (background sync, never blocks UI)
   useEffect(() => {
     let cancelled = false;
 
@@ -331,9 +470,10 @@ export default function App() {
       cloudUser: UserProfile,
       logsByDate?: Map<string, DailyLogSummary>
     ) => {
+      lastCloudHydrationAtRef.current = Date.now();
       await runRolloverAndStreakCheck(cloudUser, logsByDate);
       if (cancelled) return;
-      setViewMode('app');
+      setViewMode((prev) => (prev === 'onboarding' ? prev : 'app'));
     };
 
     const verifyCloud = async () => {
@@ -354,7 +494,7 @@ export default function App() {
         }
         if (res.user) {
           await applyHydratedUser(res.user, res.logsByDate);
-        } else {
+        } else if (!res.error) {
           db.signOut();
           setActiveUser(null);
           setViewMode('auth');
@@ -369,6 +509,7 @@ export default function App() {
 
       if (event === 'SIGNED_OUT') {
         db.signOut();
+        clearNavigationSessionStorage();
         setActiveUser(null);
         setMissedDayModal(null);
         setStreakMilestoneModal(null);
@@ -382,7 +523,17 @@ export default function App() {
         session?.user &&
         !manualAuthInFlightRef.current
       ) {
-        setIsAuthLoading(true);
+        const alreadyLoadedSameUser = activeUserRef.current?.id === session.user.id;
+        const syncedRecently = Date.now() - lastCloudHydrationAtRef.current < 15000;
+        if (event === 'TOKEN_REFRESHED' && alreadyLoadedSameUser && syncedRecently) {
+          return;
+        }
+        if (!alreadyLoadedSameUser) {
+          // Only show loader if we truly don't have a cached active user yet
+          if (!activeUserRef.current) {
+            setIsAuthLoading(true);
+          }
+        }
         hydrateAuthenticatedUserFromSupabase(session.user)
           .then(async (res) => {
             if (cancelled) return;
@@ -405,7 +556,23 @@ export default function App() {
     };
   }, []);
 
-  // Midnight calendar rollover watcher & visibility auto-flush
+  // Scroll restoration on mount & tab switches
+  useEffect(() => {
+    try {
+      if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'manual';
+      }
+    } catch {
+      // Ignore history API restrictions
+    }
+  }, []);
+
+  useEffect(() => {
+    if (viewMode !== 'app' || isAuthLoading) return;
+    restoreScrollForTab(activeTab);
+  }, [activeTab, viewMode, isAuthLoading]);
+
+  // Throttled scroll tracking + midnight rollover watcher + visibility auto-flush/restore
   useEffect(() => {
     if (viewMode !== 'app' || !activeUser?.id) return;
 
@@ -439,10 +606,27 @@ export default function App() {
       }
     };
 
+    let scrollThrottleTimer: ReturnType<typeof setTimeout> | null = null;
+    const handleScroll = () => {
+      if (isRestoringScrollRef.current) return;
+      if (scrollThrottleTimer) return;
+      scrollThrottleTimer = setTimeout(() => {
+        scrollThrottleTimer = null;
+        if (!isRestoringScrollRef.current) {
+          saveTabScrollPosition(activeTabRef.current, window.scrollY);
+        }
+      }, 100);
+    };
+
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
+        saveTabScrollPosition(activeTabRef.current, window.scrollY);
+        if (activeUserRef.current) {
+          db.saveUserCache(activeUserRef.current);
+        }
         void flushDebouncedDailyLogSync();
-      } else {
+      } else if (document.visibilityState === 'visible') {
+        restoreScrollForTab(activeTabRef.current);
         void checkDateChange();
       }
     };
@@ -452,6 +636,10 @@ export default function App() {
     };
 
     const handlePageHide = () => {
+      saveTabScrollPosition(activeTabRef.current, window.scrollY);
+      if (activeUserRef.current) {
+        db.saveUserCache(activeUserRef.current);
+      }
       void flushDebouncedDailyLogSync();
     };
 
@@ -459,12 +647,15 @@ export default function App() {
       void checkDateChange();
     }, 30000);
 
+    window.addEventListener('scroll', handleScroll, { passive: true });
     document.addEventListener('visibilitychange', handleVisibility);
     window.addEventListener('focus', handleFocus);
     window.addEventListener('pagehide', handlePageHide);
 
     return () => {
+      if (scrollThrottleTimer) clearTimeout(scrollThrottleTimer);
       clearInterval(interval);
+      window.removeEventListener('scroll', handleScroll);
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('focus', handleFocus);
       window.removeEventListener('pagehide', handlePageHide);
@@ -556,6 +747,8 @@ export default function App() {
         setSupabaseErrorBanner(res.error);
       }
       await runRolloverAndStreakCheck(res.user, res.logsByDate);
+      clearNavigationSessionStorage();
+      setSelectedWorkoutDay(getTodaySplitDayIndex());
       setActiveTab('home');
       setViewMode('app');
       void checkSupabaseConnection().then((status) => {
@@ -601,6 +794,8 @@ export default function App() {
         setSupabaseErrorBanner(res.error);
       }
       const created = await runRolloverAndStreakCheck(res.user, new Map());
+      clearNavigationSessionStorage();
+      setSelectedWorkoutDay(getTodaySplitDayIndex());
       setActiveTab('home');
       setViewMode('app');
       void checkSupabaseConnection().then((status) => {
@@ -624,6 +819,7 @@ export default function App() {
     void flushDebouncedDailyLogSync().finally(() => {
       void signOutFromSupabase();
     });
+    clearNavigationSessionStorage();
     dismissRestTimer();
     setMissedDayModal(null);
     setStreakMilestoneModal(null);
@@ -780,14 +976,12 @@ export default function App() {
             />
 
             <main className={restTimer.active ? 'pb-16' : ''}>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeTab}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.14 }}
-                >
+              <motion.div
+                key={activeTab}
+                initial={false}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.14 }}
+              >
                   {activeTab === 'home' && (
                 <DashboardTab
                   user={activeUser}
@@ -1028,7 +1222,6 @@ export default function App() {
                 />
               )}
                 </motion.div>
-              </AnimatePresence>
             </main>
 
             <FloatingRestTimer
