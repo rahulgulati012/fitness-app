@@ -152,6 +152,7 @@ create table if not exists public.daily_logs (
   date date not null default current_date,
   workout_completed boolean not null default false,
   completed_exercises jsonb not null default '{}'::jsonb,
+  exercise_logs jsonb not null default '{}'::jsonb,
   water_ml integer not null default 0,
   steps_count integer not null default 0,
   sleep_hours numeric(3,1) not null default 8.0,
@@ -957,6 +958,67 @@ export const db = {
                       sets: ex.sets.map((s) => (s.id === setId ? { ...s, ...patch } : s)),
                     }
               ),
+            }
+      ),
+    }));
+  },
+
+  addExerciseSet(
+    userId: string,
+    dayIndex: number,
+    exerciseId: string
+  ): UserProfile | null {
+    return this.updateUser(userId, (u) => ({
+      ...u,
+      split: u.split.map((day) =>
+        day.dayIndex !== dayIndex
+          ? day
+          : {
+              ...day,
+              exercises: day.exercises.map((ex) => {
+                if (ex.id !== exerciseId) return ex;
+                const lastSet = ex.sets[ex.sets.length - 1];
+                const nextSetNumber = (lastSet?.setNumber ?? ex.sets.length) + 1;
+                const newSet = {
+                  id: `${exerciseId}-set-${nextSetNumber}-${Date.now().toString(36)}`,
+                  setNumber: nextSetNumber,
+                  weightKg: lastSet?.weightKg ?? 0,
+                  reps: lastSet?.reps ?? 0,
+                  completed: false,
+                };
+                return {
+                  ...ex,
+                  sets: [...ex.sets, newSet],
+                };
+              }),
+            }
+      ),
+    }));
+  },
+
+  removeExerciseSet(
+    userId: string,
+    dayIndex: number,
+    exerciseId: string,
+    setId: string
+  ): UserProfile | null {
+    return this.updateUser(userId, (u) => ({
+      ...u,
+      split: u.split.map((day) =>
+        day.dayIndex !== dayIndex
+          ? day
+          : {
+              ...day,
+              exercises: day.exercises.map((ex) => {
+                if (ex.id !== exerciseId || ex.sets.length <= 1) return ex;
+                const filtered = ex.sets
+                  .filter((s) => s.id !== setId)
+                  .map((s, idx) => ({ ...s, setNumber: idx + 1 }));
+                return {
+                  ...ex,
+                  sets: filtered,
+                };
+              }),
             }
       ),
     }));

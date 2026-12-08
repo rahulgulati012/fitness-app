@@ -4,7 +4,10 @@ import { buildVariedQuotes, buildVariedSplit } from '../data/workoutEngine';
 import type {
   BodyMeasurementEntry,
   DailyBioLog,
+  DailyExerciseLogsPayload,
+  DailyLogHistoryEntry,
   DailyTrendPoint,
+  ExerciseLogEntry,
   Gender,
   MotivationVibe,
   PhysiqueGoal,
@@ -114,6 +117,7 @@ interface DailyLogRow {
   log_date?: string;
   workout_completed: boolean;
   completed_exercises?: CompletedExercisesSnapshot | string[] | null;
+  exercise_logs?: DailyExerciseLogsPayload | ExerciseLogEntry[] | null;
   water_ml: number;
   steps_count: number;
   sleep_hours: number;
@@ -258,6 +262,79 @@ function buildDailyLogsSummaryMap(logs: DailyLogRow[]): Map<string, DailyLogSumm
   return map;
 }
 
+export function extractExerciseLogsFromSplit(
+  split: WorkoutDay[],
+  targetDayIndex: number,
+  dateKey: string
+): DailyExerciseLogsPayload {
+  const day = split[targetDayIndex] ?? split[0];
+  if (!day) {
+    return {
+      date: dateKey,
+      dayIndex: targetDayIndex,
+      dayLabel: '',
+      splitTitle: 'Training Session',
+      updatedAt: new Date().toISOString(),
+      exercises: [],
+    };
+  }
+
+  const exercises: ExerciseLogEntry[] = day.exercises.map((ex) => ({
+    exerciseId: ex.id,
+    name: ex.name,
+    muscle: ex.muscle,
+    completed: ex.sets.length > 0 && ex.sets.every((s) => s.completed),
+    sets: ex.sets.map((s) => ({
+      setId: s.id,
+      setNumber: s.setNumber,
+      weightKg: s.weightKg,
+      reps: s.reps,
+      completed: s.completed,
+    })),
+  }));
+
+  return {
+    date: dateKey,
+    dayIndex: day.dayIndex,
+    dayLabel: day.dayLabel,
+    splitTitle: day.title,
+    updatedAt: new Date().toISOString(),
+    exercises,
+  };
+}
+
+function extractExerciseLogsPayload(
+  user: UserProfile,
+  targetDayIndex?: number
+): DailyExerciseLogsPayload {
+  const dayIdx =
+    typeof targetDayIndex === 'number'
+      ? targetDayIndex
+      : typeof user.currentSplitDay === 'number'
+        ? user.currentSplitDay
+        : getTodaySplitDayIndex();
+  const dateKey = user.dailyLog?.dateKey || getTodayDateKey();
+  return extractExerciseLogsFromSplit(user.split, dayIdx, dateKey);
+}
+
+function parseExerciseLogsList(
+  raw: DailyExerciseLogsPayload | ExerciseLogEntry[] | null | undefined
+): { dayIndex?: number; exercises: ExerciseLogEntry[]; splitTitle?: string; dayLabel?: string } {
+  if (!raw) return { exercises: [] };
+  if (Array.isArray(raw)) {
+    return { exercises: raw };
+  }
+  if (typeof raw === 'object' && Array.isArray(raw.exercises)) {
+    return {
+      dayIndex: typeof raw.dayIndex === 'number' ? raw.dayIndex : undefined,
+      exercises: raw.exercises,
+      splitTitle: raw.splitTitle,
+      dayLabel: raw.dayLabel,
+    };
+  }
+  return { exercises: [] };
+}
+
 function applyTodayCompletedExercises(
   split: WorkoutDay[],
   todayRow: DailyLogRow | undefined
@@ -265,9 +342,18 @@ function applyTodayCompletedExercises(
   if (!todayRow) return split;
   const todayIdx = getTodaySplitDayIndex();
   const snap = todayRow.completed_exercises;
+  const parsedExLogs = parseExerciseLogsList(todayRow.exercise_logs);
 
   const isObj = snap && !Array.isArray(snap) && typeof snap === 'object';
-  const targetIdx = isObj && typeof snap.dayIndex === 'number' ? snap.dayIndex : todayIdx;
+  const targetIdx =
+    typeof parsedExLogs.dayIndex === 'number'
+      ? parsedExLogs.dayIndex
+      : isObj && typeof snap.dayIndex === 'number'
+        ? snap.dayIndex
+        : todayIdx;
+
+  const exLogById = new Map(parsedExLogs.exercises.map((e) => [e.exerciseId, e]));
+
   const completedSetSet = new Set<string>(
     isObj && Array.isArray(snap.completedSetIds)
       ? snap.completedSetIds
@@ -302,18 +388,58 @@ function applyTodayCompletedExercises(
           }))
         : day.warmupDrills,
       exercises: isTarget
-        ? day.exercises.map((ex) => ({
-            ...ex,
-            sets: ex.sets.map((s) => {
-              const savedVal = setValues[s.id];
+        ? day.exercises.map((ex) => {
+            const loggedEx = exLogById.get(ex.id);
+            if (loggedEx && Array.isArray(loggedEx.sets) && loggedEx.sets.length > 0) {
+              const loggedById = new Map(loggedEx.sets.map((ls) => [ls.setId, ls]));
+              const mergedBaseSets = ex.sets.map((s, idx) => {
+                const match = loggedById.get(s.id) ?? loggedEx.sets[idx];
+                if (!match) {
+                  const savedVal = setValues[s.id];
+                  return {
+                    ...s,
+                    weightKg: savedVal ? savedVal.weightKg : s.weightKg,
+                    reps: savedVal ? savedVal.reps : s.reps,
+                    completed: completedSetSet.has(s.id) ? true : s.completed,
+                  };
+                }
+                return {
+                  ...s,
+                  weightKg: Number(match.weightKg) || 0,
+                  reps: Number(match.reps) || 0,
+                  completed: Boolean(match.completed) || completedSetSet.has(s.id),
+                };
+              });
+              const baseIds = new Set(mergedBaseSets.map((s) => s.id));
+              const extraSets = loggedEx.sets
+                .slice(ex.sets.length)
+                .filter((ls) => !baseIds.has(ls.setId))
+                .map((ls, idx) => ({
+                  id: ls.setId || `${ex.id}-set-${mergedBaseSets.length + idx + 1}`,
+                  setNumber: ls.setNumber || mergedBaseSets.length + idx + 1,
+                  weightKg: Number(ls.weightKg) || 0,
+                  reps: Number(ls.reps) || 0,
+                  completed: Boolean(ls.completed),
+                }));
               return {
-                ...s,
-                weightKg: savedVal ? savedVal.weightKg : s.weightKg,
-                reps: savedVal ? savedVal.reps : s.reps,
-                completed: completedSetSet.has(s.id) ? true : s.completed,
+                ...ex,
+                sets: [...mergedBaseSets, ...extraSets],
               };
-            }),
-          }))
+            }
+
+            return {
+              ...ex,
+              sets: ex.sets.map((s) => {
+                const savedVal = setValues[s.id];
+                return {
+                  ...s,
+                  weightKg: savedVal ? savedVal.weightKg : s.weightKg,
+                  reps: savedVal ? savedVal.reps : s.reps,
+                  completed: completedSetSet.has(s.id) ? true : s.completed,
+                };
+              }),
+            };
+          })
         : day.exercises,
     };
   });
@@ -606,12 +732,14 @@ function toDailyLogPayload(user: UserProfile, activeDayIndex?: number) {
         ? user.currentSplitDay
         : getTodaySplitDayIndex();
   const activeDay = user.split[dayIdx] ?? user.split[getTodaySplitDayIndex()] ?? user.split[0];
+  const dateKey = user.dailyLog.dateKey || getTodayDateKey();
 
   return {
     user_id: user.id,
-    date: user.dailyLog.dateKey || getTodayDateKey(),
+    date: dateKey,
     workout_completed: user.dailyLog.workoutCompleted,
     completed_exercises: extractCompletedExercisesPayload(user, dayIdx),
+    exercise_logs: extractExerciseLogsPayload(user, dayIdx),
     water_ml: user.dailyLog.waterMl,
     steps_count: user.dailyLog.steps,
     sleep_hours: user.dailyLog.sleepHours,
@@ -1067,6 +1195,7 @@ async function upsertDailyLogPayloadToSupabase(payload: {
   date: string;
   workout_completed: boolean;
   completed_exercises: CompletedExercisesSnapshot;
+  exercise_logs?: DailyExerciseLogsPayload;
   water_ml: number;
   steps_count: number;
   sleep_hours: number;
@@ -1090,6 +1219,26 @@ async function upsertDailyLogPayloadToSupabase(payload: {
     }
 
     const { date: dateVal, ...rest } = payload;
+
+    if (payload.exercise_logs) {
+      const { error: coreWithExerciseLogsErr } = await supabase
+        .from('daily_logs')
+        .upsert(
+          {
+            user_id: payload.user_id,
+            date: dateVal,
+            workout_completed: payload.workout_completed,
+            completed_exercises: payload.completed_exercises,
+            exercise_logs: payload.exercise_logs,
+            water_ml: payload.water_ml,
+            steps_count: payload.steps_count,
+            sleep_hours: payload.sleep_hours,
+          },
+          { onConflict: 'user_id,date' }
+        );
+      if (!coreWithExerciseLogsErr) return { ok: true };
+    }
+
     const { error: coreDateErr } = await supabase
       .from('daily_logs')
       .upsert(
@@ -1106,10 +1255,11 @@ async function upsertDailyLogPayloadToSupabase(payload: {
       );
     if (!coreDateErr) return { ok: true };
 
+    const { exercise_logs: _ignoredExLogs, ...restWithoutExLogs } = rest;
     const { error: logDateErr } = await supabase
       .from('daily_logs')
       .upsert(
-        { ...rest, log_date: dateVal },
+        { ...restWithoutExLogs, log_date: dateVal },
         { onConflict: 'user_id,log_date' }
       );
     if (!logDateErr) return { ok: true };
@@ -1151,6 +1301,7 @@ export async function upsertDailyLogFromSnapshot(
     date: snapshot.dateKey,
     workout_completed: Boolean(snapshot.dailyLog.workoutCompleted),
     completed_exercises: extractCompletedExercisesFromSplit(snapshot.split, snapshot.dayIndex),
+    exercise_logs: extractExerciseLogsFromSplit(snapshot.split, snapshot.dayIndex, snapshot.dateKey),
     water_ml: snapshot.dailyLog.waterMl,
     steps_count: snapshot.dailyLog.steps,
     sleep_hours: snapshot.dailyLog.sleepHours,
@@ -1215,7 +1366,7 @@ export function scheduleDebouncedDailyLogSync(
   }
   pendingDailyLogTimer = setTimeout(() => {
     void flushDebouncedDailyLogSync();
-  }, options.delayMs ?? 400);
+  }, options.delayMs ?? 800);
 }
 
 export async function syncAllUserTablesToSupabase(
@@ -1449,6 +1600,168 @@ export async function refreshSquadLiveStatuses(
         err instanceof Error
           ? `Supabase Error: ${err.message} (SQUAD_REFRESH)`
           : 'Supabase Error: Unable to refresh Squad statuses (SQUAD_REFRESH)',
+    };
+  }
+}
+
+export async function fetchUserExerciseLogsHistory(
+  user: UserProfile
+): Promise<{ entries: DailyLogHistoryEntry[]; error?: string }> {
+  const buildEntryFromUserDay = (
+    dateKey: string,
+    dayIdx: number,
+    overrides?: Partial<DailyLogRow>
+  ): DailyLogHistoryEntry => {
+    const splitDay = user.split[dayIdx] ?? user.split[0];
+    const dObj = (() => {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      return new Date(y || 2026, (m || 1) - 1, d || 1, 12, 0, 0);
+    })();
+    const dayLabel = dObj.toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    });
+
+    const parsedEx = parseExerciseLogsList(overrides?.exercise_logs);
+    const snap = overrides?.completed_exercises;
+    const isSnapObj = snap && !Array.isArray(snap) && typeof snap === 'object';
+
+    let exercises: ExerciseLogEntry[] = parsedEx.exercises;
+    if (exercises.length === 0 && splitDay && !splitDay.isRestDay) {
+      const completedSetIds = new Set<string>(
+        isSnapObj && Array.isArray(snap.completedSetIds)
+          ? snap.completedSetIds
+          : Array.isArray(snap)
+            ? snap
+            : []
+      );
+      const setValues = isSnapObj && snap.setValues ? snap.setValues : {};
+      exercises = splitDay.exercises.map((ex) => {
+        const sets = ex.sets.map((s) => {
+          const sv = setValues[s.id];
+          return {
+            setId: s.id,
+            setNumber: s.setNumber,
+            weightKg: sv ? Number(sv.weightKg) || 0 : s.weightKg,
+            reps: sv ? Number(sv.reps) || 0 : s.reps,
+            completed: completedSetIds.has(s.id) || (overrides ? false : s.completed),
+          };
+        });
+        return {
+          exerciseId: ex.id,
+          name: ex.name,
+          muscle: ex.muscle,
+          completed: sets.length > 0 && sets.every((s) => s.completed),
+          sets,
+        };
+      });
+    }
+
+    const splitName =
+      overrides?.split_name ||
+      parsedEx.splitTitle ||
+      splitDay?.title ||
+      `${user.goal} Session`;
+
+    return {
+      dateKey,
+      dayLabel,
+      splitName,
+      workoutCompleted: Boolean(
+        overrides ? overrides.workout_completed : user.dailyLog.workoutCompleted
+      ),
+      waterMl: Number(overrides?.water_ml ?? user.dailyLog.waterMl) || 0,
+      steps: Number(overrides?.steps_count ?? user.dailyLog.steps) || 0,
+      sleepHours: Number(overrides?.sleep_hours ?? user.dailyLog.sleepHours) || 0,
+      bodyWeight: overrides?.body_weight ? Number(overrides.body_weight) : user.metrics.weightKg,
+      exercises,
+    };
+  };
+
+  if (!isUuid(user.id)) {
+    const todayKey = user.dailyLog?.dateKey || getTodayDateKey();
+    const todayIdx =
+      typeof user.currentSplitDay === 'number'
+        ? user.currentSplitDay
+        : getTodaySplitDayIndex();
+    return { entries: [buildEntryFromUserDay(todayKey, todayIdx)] };
+  }
+
+  try {
+    let rows: DailyLogRow[] = [];
+    const primaryRes = await supabase
+      .from('daily_logs')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('date', { ascending: false })
+      .limit(90);
+
+    if (!primaryRes.error && primaryRes.data) {
+      rows = primaryRes.data as DailyLogRow[];
+    } else {
+      const fallbackRes = await supabase
+        .from('daily_logs')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('log_date', { ascending: false })
+        .limit(90);
+      if (fallbackRes.error) {
+        return {
+          entries: [],
+          error: formatSupabaseError(fallbackRes.error, 'Unable to load exercise logs'),
+        };
+      }
+      rows = (fallbackRes.data as DailyLogRow[] | null) ?? [];
+    }
+
+    const entries: DailyLogHistoryEntry[] = [];
+    const seenDates = new Set<string>();
+
+    for (const row of rows) {
+      const dateKey = (row.date || row.log_date || '').slice(0, 10);
+      if (!dateKey || seenDates.has(dateKey)) continue;
+      seenDates.add(dateKey);
+
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const jsDay = new Date(y || 2026, (m || 1) - 1, d || 1, 12, 0, 0).getDay();
+      const defaultDayIdx = jsDay === 0 ? 6 : jsDay - 1;
+      const parsedEx = parseExerciseLogsList(row.exercise_logs);
+      const snap = row.completed_exercises;
+      const isSnapObj = snap && !Array.isArray(snap) && typeof snap === 'object';
+      const resolvedDayIdx =
+        typeof parsedEx.dayIndex === 'number'
+          ? parsedEx.dayIndex
+          : isSnapObj && typeof snap.dayIndex === 'number'
+            ? snap.dayIndex
+            : defaultDayIdx;
+
+      entries.push(buildEntryFromUserDay(dateKey, resolvedDayIdx, row));
+    }
+
+    // Ensure today's live in-memory exercise log state is reflected immediately
+    const todayKey = user.dailyLog?.dateKey || getTodayDateKey();
+    const todayIdx =
+      typeof user.currentSplitDay === 'number'
+        ? user.currentSplitDay
+        : getTodaySplitDayIndex();
+    const liveToday = buildEntryFromUserDay(todayKey, todayIdx);
+    const existingTodayIdx = entries.findIndex((e) => e.dateKey === todayKey);
+    if (existingTodayIdx >= 0) {
+      entries[existingTodayIdx] = liveToday;
+    } else {
+      entries.unshift(liveToday);
+    }
+
+    entries.sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+    return { entries };
+  } catch (err) {
+    return {
+      entries: [],
+      error:
+        err instanceof Error
+          ? `Supabase Error: ${err.message} (LOGS_HISTORY)`
+          : 'Supabase Error: Unable to load exercise history (LOGS_HISTORY)',
     };
   }
 }

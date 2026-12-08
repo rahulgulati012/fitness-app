@@ -11,6 +11,7 @@ import {
   HeartPulse,
   Pause,
   Play,
+  Plus,
   RotateCcw,
   Timer,
   Trophy,
@@ -42,6 +43,7 @@ interface WorkoutTabProps {
     setId: string,
     patch: { weightKg?: number; reps?: number; completed?: boolean }
   ) => void;
+  onAddSet: (dayIndex: number, exerciseId: string) => void;
   onFinishWorkout: (dayIndex: number) => Promise<boolean | void> | boolean | void;
 }
 
@@ -58,6 +60,7 @@ export function WorkoutTab({
   onToggleWarmupDrill,
   onToggleCardioFinisher,
   onUpdateSet,
+  onAddSet,
   onFinishWorkout,
 }: WorkoutTabProps) {
   const currentDay = user.split[selectedDayIndex] ?? user.split[0];
@@ -600,30 +603,36 @@ export function WorkoutTab({
 
                           <input
                             type="number"
+                            inputMode="decimal"
                             min={0}
                             step={0.5}
+                            placeholder="0"
                             aria-label={`${exercise.name} set ${setRow.setNumber} weight kg`}
-                            value={setRow.weightKg}
-                            onChange={(e) =>
+                            value={setRow.weightKg === 0 ? '' : setRow.weightKg}
+                            onChange={(e) => {
+                              const val = e.target.value;
                               onUpdateSet(currentDay.dayIndex, exercise.id, setRow.id, {
-                                weightKg: Math.max(0, Number(e.target.value) || 0),
-                              })
-                            }
-                            className="w-full min-h-[40px] px-2.5 rounded-xl neu-input text-center text-sm font-semibold font-stats"
+                                weightKg: val === '' ? 0 : Math.max(0, Number(val) || 0),
+                              });
+                            }}
+                            className="w-full min-h-[40px] px-2.5 rounded-xl neu-inset neu-input text-center text-sm font-semibold font-stats"
                           />
 
                           <input
                             type="number"
+                            inputMode="numeric"
                             min={0}
                             step={1}
+                            placeholder="0"
                             aria-label={`${exercise.name} set ${setRow.setNumber} reps`}
-                            value={setRow.reps}
-                            onChange={(e) =>
+                            value={setRow.reps === 0 ? '' : setRow.reps}
+                            onChange={(e) => {
+                              const val = e.target.value;
                               onUpdateSet(currentDay.dayIndex, exercise.id, setRow.id, {
-                                reps: Math.max(0, Number(e.target.value) || 0),
-                              })
-                            }
-                            className="w-full min-h-[40px] px-2.5 rounded-xl neu-input text-center text-sm font-semibold font-stats"
+                                reps: val === '' ? 0 : Math.max(0, Math.round(Number(val) || 0)),
+                              });
+                            }}
+                            className="w-full min-h-[40px] px-2.5 rounded-xl neu-inset neu-input text-center text-sm font-semibold font-stats"
                           />
 
                           <div className="flex items-center justify-center">
@@ -644,6 +653,15 @@ export function WorkoutTab({
                           </div>
                         </div>
                       ))}
+
+                      <button
+                        type="button"
+                        onClick={() => onAddSet(currentDay.dayIndex, exercise.id)}
+                        className="w-full min-h-[36px] rounded-xl neu-btn text-[11px] font-semibold text-[#7C829D] hover:text-[#F4F6FB] flex items-center justify-center gap-1.5"
+                      >
+                        <Plus className="w-3.5 h-3.5 text-[#FF6B6B]" />
+                        <span>Add Set</span>
+                      </button>
                     </div>
                   </section>
                 </StaggerCard>

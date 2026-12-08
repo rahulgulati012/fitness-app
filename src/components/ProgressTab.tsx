@@ -1,7 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  ClipboardList,
   Droplets,
   Dumbbell,
   Flame,
@@ -13,14 +17,19 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
-import type { ThemeTokens, UserProfile } from '../types/kinetix';
+import type {
+  DailyLogHistoryEntry,
+  ThemeTokens,
+  UserProfile,
+} from '../types/kinetix';
 import {
   calculateSleepTargetHours,
   calculateStepTarget,
   calculateWaterTargetMl,
   NEU_PALETTE,
 } from '../services/theme';
-import { NeuProgressTrack, StaggerCard } from './NeuMotion';
+import { fetchUserExerciseLogsHistory } from '../services/supabaseSync';
+import { NeuDumbbellLoader, NeuProgressTrack, StaggerCard } from './NeuMotion';
 
 interface ProgressTabProps {
   user: UserProfile;
@@ -49,9 +58,40 @@ export function ProgressTab({
   user,
   onLogMeasurements,
 }: ProgressTabProps) {
+  const [sectionTab, setSectionTab] = useState<'analytics' | 'logs'>('analytics');
   const [activeMetric, setActiveMetric] = useState<PhysiqueMetricKey>('weightKg');
   const [selectedPointIdx, setSelectedPointIdx] = useState<number | null>(null);
   const [logModalOpen, setLogModalOpen] = useState(false);
+
+  const [exerciseLogsHistory, setExerciseLogsHistory] = useState<DailyLogHistoryEntry[]>([]);
+  const [loadingExerciseLogs, setLoadingExerciseLogs] = useState(false);
+  const [exerciseLogsError, setExerciseLogsError] = useState<string | null>(null);
+  const [expandedDateKey, setExpandedDateKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (exerciseLogsHistory.length === 0) {
+      setLoadingExerciseLogs(true);
+    }
+    setExerciseLogsError(null);
+
+    fetchUserExerciseLogsHistory(user)
+      .then(({ entries, error }) => {
+        if (cancelled) return;
+        if (error) {
+          setExerciseLogsError(error);
+        }
+        setExerciseLogsHistory(entries);
+        setExpandedDateKey((prev) => prev ?? entries[0]?.dateKey ?? null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingExerciseLogs(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   const latestMeasurement =
     user.bodyMeasurements[user.bodyMeasurements.length - 1] ?? {
@@ -165,9 +205,52 @@ export function ProgressTab({
         </div>
       </StaggerCard>
 
-      {/* A. Weekly Averages Summary Strip */}
-      <StaggerCard index={1}>
-        <section className="grid grid-cols-2 gap-3">
+      {/* Sleek Segmented Section Toggle: Analytics vs Exercise Logs */}
+      <StaggerCard index={0}>
+        <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl neu-inset">
+          <button
+            type="button"
+            onClick={() => setSectionTab('analytics')}
+            className={`min-h-[40px] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+              sectionTab === 'analytics'
+                ? 'neu-raised-sm text-[#F4F6FB]'
+                : 'text-[#7C829D] hover:text-[#F4F6FB]'
+            }`}
+          >
+            <Activity
+              className="w-3.5 h-3.5"
+              style={{ color: sectionTab === 'analytics' ? NEU_PALETTE.yellow : '#7C829D' }}
+            />
+            <span>Analytics</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSectionTab('logs')}
+            className={`min-h-[40px] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+              sectionTab === 'logs'
+                ? 'neu-raised-sm text-[#F4F6FB]'
+                : 'text-[#7C829D] hover:text-[#F4F6FB]'
+            }`}
+          >
+            <ClipboardList
+              className="w-3.5 h-3.5"
+              style={{ color: sectionTab === 'logs' ? NEU_PALETTE.coral : '#7C829D' }}
+            />
+            <span>Exercise Logs</span>
+            {exerciseLogsHistory.length > 0 && (
+              <span className="px-1.5 py-0.5 rounded-md text-[10px] font-stats neu-inset-sm text-[#FFD15C]">
+                {exerciseLogsHistory.length}
+              </span>
+            )}
+          </button>
+        </div>
+      </StaggerCard>
+
+      {sectionTab === 'analytics' ? (
+        <>
+          {/* A. Weekly Averages Summary Strip */}
+          <StaggerCard index={1}>
+            <section className="grid grid-cols-2 gap-3">
           <div className="neu-card p-4 space-y-1">
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-[#7C829D]">Avg Daily Steps</span>
@@ -448,6 +531,237 @@ export function ProgressTab({
           />
         </section>
       </StaggerCard>
+        </>
+      ) : (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <div>
+              <h2 className="neu-section-label font-semibold">Permanent Training Archive</h2>
+              <p className="text-xs text-[#7C829D] mt-0.5">
+                Tap any date card to inspect sets, weights (kg) &amp; reps
+              </p>
+            </div>
+            <span className="text-[11px] font-stats text-[#7C829D]">
+              {exerciseLogsHistory.length} Days
+            </span>
+          </div>
+
+          {exerciseLogsError && (
+            <div className="neu-card p-3.5 border border-[#FF3E8D]/35 text-xs text-[#FF6B6B]">
+              {exerciseLogsError}
+            </div>
+          )}
+
+          {loadingExerciseLogs && exerciseLogsHistory.length === 0 ? (
+            <div className="neu-card p-6 flex items-center justify-center">
+              <NeuDumbbellLoader compact title="Loading exercise logs..." />
+            </div>
+          ) : exerciseLogsHistory.length === 0 ? (
+            <div className="neu-card p-6 text-center space-y-1.5">
+              <p className="text-sm font-semibold text-[#F4F6FB]">No Exercise Logs Yet</p>
+              <p className="text-xs text-[#7C829D]">
+                Log weights and reps in the Workout tab and they will appear here permanently.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {exerciseLogsHistory.map((entry, idx) => {
+                const isExpanded = expandedDateKey === entry.dateKey;
+                const cleanSplitTitle = entry.splitName.replace(/^Day\s+\d+:\s*/i, '');
+                const totalSets = entry.exercises.reduce((s, ex) => s + ex.sets.length, 0);
+                const doneSets = entry.exercises.reduce(
+                  (s, ex) => s + ex.sets.filter((st) => st.completed).length,
+                  0
+                );
+                const loggedVolumeKg = Math.round(
+                  entry.exercises.reduce(
+                    (s, ex) =>
+                      s +
+                      ex.sets.reduce(
+                        (ss, st) =>
+                          ss + (st.completed || st.weightKg > 0 ? st.weightKg * st.reps : 0),
+                        0
+                      ),
+                    0
+                  )
+                );
+
+                return (
+                  <StaggerCard key={entry.dateKey} index={Math.min(idx + 1, 6)}>
+                    <div className="neu-card overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedDateKey((prev) =>
+                            prev === entry.dateKey ? null : entry.dateKey
+                          )
+                        }
+                        className="w-full p-4 flex items-center justify-between gap-3 text-left"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center neu-inset-sm"
+                            style={
+                              entry.workoutCompleted || (totalSets > 0 && doneSets === totalSets)
+                                ? {
+                                    background: NEU_PALETTE.primaryGradient,
+                                    boxShadow: '0 0 12px rgba(255, 62, 141, 0.3)',
+                                  }
+                                : undefined
+                            }
+                          >
+                            {entry.workoutCompleted || (totalSets > 0 && doneSets === totalSets) ? (
+                              <Check className="w-4 h-4 text-[#F4F6FB]" />
+                            ) : (
+                              <Dumbbell className="w-4 h-4 text-[#FF6B6B]" />
+                            )}
+                          </div>
+
+                          <div className="min-w-0">
+                            <span className="neu-section-label font-semibold block">
+                              <span className="font-stats">{entry.dateKey}</span>
+                              {loggedVolumeKg > 0 && (
+                                <>
+                                  {' '}
+                                  · <span className="font-stats">{loggedVolumeKg.toLocaleString()} kg vol</span>
+                                </>
+                              )}
+                            </span>
+                            <h3 className="text-sm font-bold text-[#F4F6FB] leading-snug truncate mt-0.5">
+                              {entry.dayLabel} — {cleanSplitTitle}
+                            </h3>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="px-2.5 py-1 rounded-xl text-[11px] font-bold font-stats neu-inset-sm text-[#FFD15C]">
+                            {totalSets > 0 ? `${doneSets}/${totalSets}` : entry.workoutCompleted ? 'Done' : 'Rest'}
+                          </span>
+                          {isExpanded ? (
+                            <ChevronUp className="w-4 h-4 text-[#7C829D]" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4 text-[#7C829D]" />
+                          )}
+                        </div>
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {isExpanded && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="overflow-hidden border-t border-white/[0.04]"
+                          >
+                            <div className="p-4 pt-3 space-y-3">
+                              {entry.exercises.length === 0 ? (
+                                <div className="p-3 rounded-2xl neu-inset-sm text-xs text-[#7C829D]">
+                                  Active recovery / rest day logged.
+                                </div>
+                              ) : (
+                                entry.exercises.map((ex) => {
+                                  const exDoneSets = ex.sets.filter((s) => s.completed).length;
+                                  const isExDone =
+                                    ex.completed ||
+                                    (ex.sets.length > 0 && exDoneSets === ex.sets.length);
+                                  return (
+                                    <div
+                                      key={ex.exerciseId}
+                                      className="p-3 rounded-2xl neu-inset-sm space-y-2"
+                                    >
+                                      <div className="flex items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                          <span className="neu-section-label font-semibold block">
+                                            {ex.muscle}
+                                          </span>
+                                          <p className="text-xs font-bold text-[#F4F6FB] leading-snug mt-0.5">
+                                            {ex.name}
+                                          </p>
+                                        </div>
+                                        <span
+                                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold font-stats shrink-0 ${
+                                            isExDone
+                                              ? 'neu-btn-primary text-[#F4F6FB]'
+                                              : 'neu-raised-sm text-[#7C829D]'
+                                          }`}
+                                        >
+                                          {isExDone && <Check className="w-2.5 h-2.5" />}
+                                          <span>
+                                            {exDoneSets}/{ex.sets.length} sets
+                                          </span>
+                                        </span>
+                                      </div>
+
+                                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                                        {ex.sets.map((st) => (
+                                          <div
+                                            key={st.setId}
+                                            className="px-2.5 py-1.5 rounded-xl bg-[#1B1D29]/80 border border-white/[0.03] flex items-center justify-between gap-1.5 text-[11px]"
+                                          >
+                                            <span className="font-stats font-semibold text-[#7C829D]">
+                                              S{st.setNumber}
+                                            </span>
+                                            <span className="font-stats font-bold text-[#F4F6FB] tabular-nums">
+                                              {st.weightKg}
+                                              <span className="text-[9px] text-[#7C829D] font-normal ml-0.5">
+                                                kg
+                                              </span>
+                                              {' × '}
+                                              {st.reps}
+                                            </span>
+                                            {st.completed ? (
+                                              <Check className="w-3 h-3 text-[#FFD15C] shrink-0" />
+                                            ) : (
+                                              <span className="w-1.5 h-1.5 rounded-full bg-[#7C829D]/40 shrink-0" />
+                                            )}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  );
+                                })
+                              )}
+
+                              {/* Daily Recovery Snapshot */}
+                              <div className="grid grid-cols-3 gap-2 pt-1 text-center">
+                                <div className="p-2 rounded-xl neu-inset-sm">
+                                  <p className="text-[9px] text-[#7C829D] uppercase tracking-wider">
+                                    Steps
+                                  </p>
+                                  <p className="text-xs font-bold font-stats text-[#F4F6FB] mt-0.5">
+                                    {entry.steps.toLocaleString()}
+                                  </p>
+                                </div>
+                                <div className="p-2 rounded-xl neu-inset-sm">
+                                  <p className="text-[9px] text-[#7C829D] uppercase tracking-wider">
+                                    Water
+                                  </p>
+                                  <p className="text-xs font-bold font-stats text-[#F4F6FB] mt-0.5">
+                                    {entry.waterMl.toLocaleString()} ml
+                                  </p>
+                                </div>
+                                <div className="p-2 rounded-xl neu-inset-sm">
+                                  <p className="text-[9px] text-[#7C829D] uppercase tracking-wider">
+                                    Sleep
+                                  </p>
+                                  <p className="text-xs font-bold font-stats text-[#F4F6FB] mt-0.5">
+                                    {entry.sleepHours.toFixed(1)} hrs
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </StaggerCard>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Log Weight & Measurements Modal */}
       <AnimatePresence>

@@ -1093,7 +1093,21 @@ export default function App() {
                       scheduleDebouncedDailyLogSync(updated, {
                         dayIndex: dayIdx,
                         includePlan: true,
+                        delayMs: 800,
                         contextLabel: 'exercise set',
+                        onResult: trackWriteResult,
+                      });
+                    }
+                  }}
+                  onAddSet={(dayIdx, exId) => {
+                    const updated = db.addExerciseSet(activeUser.id, dayIdx, exId);
+                    syncUsers(updated);
+                    if (updated) {
+                      scheduleDebouncedDailyLogSync(updated, {
+                        dayIndex: dayIdx,
+                        includePlan: true,
+                        delayMs: 800,
+                        contextLabel: 'add exercise set',
                         onResult: trackWriteResult,
                       });
                     }

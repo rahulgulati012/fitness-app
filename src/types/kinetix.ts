@@ -179,3 +179,41 @@ export interface ToastMessage {
   body: string;
   category: 'info' | 'hype' | 'alert' | 'success';
 }
+
+export interface LoggedSetEntry {
+  setId: string;
+  setNumber: number;
+  weightKg: number;
+  reps: number;
+  completed: boolean;
+}
+
+export interface ExerciseLogEntry {
+  exerciseId: string;
+  name: string;
+  muscle: string;
+  completed: boolean;
+  sets: LoggedSetEntry[];
+}
+
+export interface DailyExerciseLogsPayload {
+  date: string;
+  dayIndex: number;
+  dayLabel: string;
+  splitTitle: string;
+  updatedAt: string;
+  exercises: ExerciseLogEntry[];
+}
+
+export interface DailyLogHistoryEntry {
+  dateKey: string;
+  dayLabel: string;
+  splitName: string;
+  workoutCompleted: boolean;
+  waterMl: number;
+  steps: number;
+  sleepHours: number;
+  bodyWeight?: number;
+  exercises: ExerciseLogEntry[];
+}
+

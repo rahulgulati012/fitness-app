@@ -150,6 +150,8 @@ export function resetSplitCheckmarksForNewWeek(split: WorkoutDay[]): WorkoutDay[
       ...ex,
       sets: ex.sets.map((setRow) => ({
         ...setRow,
+        weightKg: 0,
+        reps: 0,
         completed: false,
       })),
     })),

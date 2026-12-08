@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Calendar,
@@ -18,6 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { ThemeTokens, UserProfile } from '../types/kinetix';
+import { supabase } from '../lib/supabase';
 import {
   calculateSleepTargetHours,
   calculateStepTarget,
@@ -64,8 +65,37 @@ export function SquadTab({
   const [discoverableCloudUsers, setDiscoverableCloudUsers] = useState<UserProfile[]>([]);
 
   const todayIdx = getTodaySplitDayIndex();
-  const [loadingDiscover, setLoadingDiscover] = useState<boolean>(true);
+  const [loadingDiscover, setLoadingDiscover] = useState<boolean>(
+    () => allUsers.filter((u) => !u.id.startsWith('demo-') && u.id !== activeUser.id).length === 0
+  );
   const [cloudError, setCloudError] = useState<string | null>(null);
+
+  const squadIdsRef = useRef<string[]>(activeUser.squadIds);
+  const activeUserIdRef = useRef<string>(activeUser.id);
+  const onSyncRemoteUsersRef = useRef(onSyncRemoteUsers);
+  const onSupabaseErrorRef = useRef(onSupabaseError);
+
+  squadIdsRef.current = activeUser.squadIds;
+  activeUserIdRef.current = activeUser.id;
+  onSyncRemoteUsersRef.current = onSyncRemoteUsers;
+  onSupabaseErrorRef.current = onSupabaseError;
+
+  const silentRefreshSquad = async (includeDirectory = false) => {
+    const currentSquadIds = squadIdsRef.current;
+    if (currentSquadIds.length > 0) {
+      const { users } = await refreshSquadLiveStatuses(currentSquadIds);
+      if (users.length > 0) {
+        onSyncRemoteUsersRef.current?.(users);
+      }
+    }
+    if (includeDirectory) {
+      const { results } = await fetchDiscoverableSupabaseAthletes(activeUserIdRef.current);
+      setDiscoverableCloudUsers(results);
+      if (results.length > 0) {
+        onSyncRemoteUsersRef.current?.(results);
+      }
+    }
+  };
 
   const loadLiveDirectory = () => {
     setLoadingDiscover(true);
@@ -91,7 +121,11 @@ export function SquadTab({
 
   useEffect(() => {
     let cancelled = false;
-    setLoadingDiscover(true);
+    const hasCachedUsers =
+      allUsers.filter((u) => !u.id.startsWith('demo-') && u.id !== activeUser.id).length > 0;
+    if (!hasCachedUsers) {
+      setLoadingDiscover(true);
+    }
     setCloudError(null);
 
     fetchDiscoverableSupabaseAthletes(activeUser.id)
@@ -99,13 +133,13 @@ export function SquadTab({
         if (cancelled) return;
         if (error) {
           setCloudError(error);
-          onSupabaseError?.(error);
+          onSupabaseErrorRef.current?.(error);
         } else {
-          onSupabaseError?.(null);
+          onSupabaseErrorRef.current?.(null);
         }
         setDiscoverableCloudUsers(results);
         if (results.length > 0) {
-          onSyncRemoteUsers?.(results);
+          onSyncRemoteUsersRef.current?.(results);
         }
       })
       .finally(() => {
@@ -117,10 +151,10 @@ export function SquadTab({
         if (cancelled) return;
         if (error) {
           setCloudError(error);
-          onSupabaseError?.(error);
+          onSupabaseErrorRef.current?.(error);
         }
         if (users.length > 0) {
-          onSyncRemoteUsers?.(users);
+          onSyncRemoteUsersRef.current?.(users);
         }
       });
     }
@@ -129,6 +163,91 @@ export function SquadTab({
       cancelled = true;
     };
   }, [activeUser.id, activeUser.squadIds.join(',')]);
+
+  // Supabase Realtime channel ('squad-live') + visibilitychange silent re-fetch
+  useEffect(() => {
+    let refreshDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+    let directoryDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const scheduleSilentFriendRefresh = () => {
+      if (refreshDebounceTimer) clearTimeout(refreshDebounceTimer);
+      refreshDebounceTimer = setTimeout(() => {
+        refreshDebounceTimer = null;
+        void silentRefreshSquad(false);
+      }, 150);
+    };
+
+    const scheduleSilentDirectoryRefresh = () => {
+      if (directoryDebounceTimer) clearTimeout(directoryDebounceTimer);
+      directoryDebounceTimer = setTimeout(() => {
+        directoryDebounceTimer = null;
+        void silentRefreshSquad(true);
+      }, 250);
+    };
+
+    const handleRealtimeRow = (
+      table: 'daily_logs' | 'profiles',
+      payload: { new?: Record<string, unknown> | null }
+    ) => {
+      const row = payload.new;
+      const changedUserId =
+        typeof row?.user_id === 'string'
+          ? row.user_id
+          : typeof row?.id === 'string'
+            ? row.id
+            : null;
+
+      if (!changedUserId) {
+        scheduleSilentFriendRefresh();
+        return;
+      }
+
+      if (squadIdsRef.current.includes(changedUserId)) {
+        scheduleSilentFriendRefresh();
+      } else if (table === 'profiles' && changedUserId !== activeUserIdRef.current) {
+        scheduleSilentDirectoryRefresh();
+      }
+    };
+
+    const channel = supabase
+      .channel('squad-live')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'daily_logs' },
+        (payload) => handleRealtimeRow('daily_logs', payload)
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'daily_logs' },
+        (payload) => handleRealtimeRow('daily_logs', payload)
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'profiles' },
+        (payload) => handleRealtimeRow('profiles', payload)
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'profiles' },
+        (payload) => handleRealtimeRow('profiles', payload)
+      )
+      .subscribe();
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void silentRefreshSquad(false);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      if (refreshDebounceTimer) clearTimeout(refreshDebounceTimer);
+      if (directoryDebounceTimer) clearTimeout(directoryDebounceTimer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      void supabase.removeChannel(channel);
+    };
+  }, [activeUser.id]);
 
   useEffect(() => {
     const clean = searchQuery.trim();
@@ -536,16 +655,39 @@ export function SquadTab({
                     </span>
                   </div>
 
-                  {/* Row 2: Current Training Split Day Badge */}
-                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl neu-inset-sm">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Dumbbell className="w-3.5 h-3.5 shrink-0 text-[#FF6B6B]" />
-                      <span className="text-[11px] font-medium text-[#F4F6FB] truncate">
-                        {getTodaySplitBadge(athlete)}
-                      </span>
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-[#7C829D] shrink-0" />
-                  </div>
+                  {/* Row 2: Current Training Split Day Badge + Live Sets */}
+                  {(() => {
+                    const todaySplit = athlete.split[todayIdx] ?? athlete.split[0];
+                    const totalFriendSets =
+                      todaySplit && !todaySplit.isRestDay
+                        ? todaySplit.exercises.reduce((s, ex) => s + ex.sets.length, 0)
+                        : 0;
+                    const doneFriendSets =
+                      todaySplit && !todaySplit.isRestDay
+                        ? todaySplit.exercises.reduce(
+                            (s, ex) => s + ex.sets.filter((st) => st.completed).length,
+                            0
+                          )
+                        : 0;
+                    return (
+                      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl neu-inset-sm">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Dumbbell className="w-3.5 h-3.5 shrink-0 text-[#FF6B6B]" />
+                          <span className="text-[11px] font-medium text-[#F4F6FB] truncate">
+                            {getTodaySplitBadge(athlete)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {totalFriendSets > 0 && (
+                            <span className="text-[10px] font-stats font-bold text-[#FFD15C]">
+                              {doneFriendSets}/{totalFriendSets} sets
+                            </span>
+                          )}
+                          <ChevronRight className="w-3.5 h-3.5 text-[#7C829D]" />
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Row 3: Mini Progress Bars for Water, Steps, Sleep */}
                   <div className="grid grid-cols-3 gap-2.5">
